@@ -1,0 +1,1948 @@
+{
+  "dataset_name": "student_topic_performance.csv & learning_content.csv",
+  "dataset_provenance": "Synthetic student mastery assessment records and 50 candidate learning resources.",
+  "dataset_type": "development_data",
+  "evaluation_category": "Development Diagnostics on Synthetic/Development Relevance Judgments",
+  "official_held_out_relevance_note": "Official PS-4 held-out relevance evaluation is pending AMYPO-provided evaluation data.",
+  "students_evaluated_count": 35,
+  "relevance_judgment_source": "Derived directly from student assessment weakness & unresolved prerequisite topics in student_topic_performance.csv.",
+  "circularity_audit_note": "Relevance labels are derived from student weakness topics, which are also prioritized by PersonalizationService. High scores verify correct algorithm execution, but represent Development Diagnostics rather than held-out evaluation.",
+  "macro_precision_at_5": 0.4286,
+  "macro_recall_at_5": 0.6838,
+  "macro_ndcg_at_10": 0.9295,
+  "engagement_replay_evaluation": {
+    "status": "PENDING_OFFICIAL_DATA",
+    "message": "Offline engagement replay framework is implemented and ready for AMYPO evaluation, but pending official engagement_logs.csv.",
+    "policies_supported": [
+      "1. TrustLearn Personalized Policy (Deterministic Topic+Difficulty+Prerequisite+Format Scoring)",
+      "2. Popularity Baseline Policy (Ranks content by historical completion frequency across all users)",
+      "3. Random Baseline Policy (Uniform random recommendation sampling)"
+    ],
+    "proxy_reward_metric": "Logged content completion rate (completed == 1 / True)",
+    "benchmark_dataset_required": "engagement_logs.csv (or interactions.csv)",
+    "engagement_lift_vs_popularity": null,
+    "engagement_lift_vs_random": null
+  },
+  "latency_profile": {
+    "mean_ms": 13.03,
+    "min_ms": 8.65,
+    "max_ms": 53.67,
+    "p50_ms": 9.94,
+    "p95_ms": 26.66,
+    "p95_seconds": 0.02666,
+    "p99_ms": 53.67,
+    "official_requirement": "< 1.0 second (p95)",
+    "requirement_satisfied": true,
+    "latency_compliance_note": "p95 recommendation latency is 26.66 ms (0.02666 seconds), which easily satisfies the official PS-4 requirement of < 1.0 second."
+  },
+  "resource_footprint": {
+    "incremental_traced_heap_alloc_mb": 0.28,
+    "measured_process_rss_mb": 70.14,
+    "official_ram_limit_mb": 4096.0,
+    "ram_limit_compliant": true,
+    "latency_p95_compliant": true,
+    "memory_measurement_method": "incremental_traced_heap_alloc_mb measures Python heap memory allocated during recommendation execution (via tracemalloc); measured_process_rss_mb represents actual OS process Resident Set Size (RSS) / Working Set RAM. Both easily satisfy the <= 4096.0 MB (4.0 GB RAM) limit."
+  },
+  "student_level_evaluations": [
+    {
+      "student_id": "STU_001",
+      "student_name": "Aarav Sharma",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_002",
+        "TOPIC_005"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 14,
+      "precision_at_5": 0.8,
+      "recall_at_5": 0.2857,
+      "ndcg_at_10": 0.5638,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_013",
+          "title": "Foundations of Strings",
+          "topic_id": "TOPIC_002",
+          "personalization_score": 0.985,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_025",
+          "title": "Foundations of Hashing",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.985,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_009",
+          "title": "Foundations of Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_001",
+          "title": "Python Official Data Structures Guide - Lists & Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_004",
+          "title": "Wikipedia Entry: Binary Search Algorithm",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_002",
+      "student_name": "Ananya Verma",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_004",
+          "title": "Wikipedia Entry: Binary Search Algorithm",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_005",
+          "title": "NIST DADS: Hash Table Definition",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_006",
+          "title": "Wikipedia Entry: Linked List",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_018",
+          "title": "Mastering Searching Operations",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_019",
+          "title": "Searching Comprehensive Quiz",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_003",
+      "student_name": "Rohan Gupta",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_030",
+          "title": "Mastering Linked Lists Operations",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_031",
+          "title": "Linked Lists Comprehensive Quiz",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_042",
+          "title": "Mastering Recursion Operations",
+          "topic_id": "TOPIC_009",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_043",
+          "title": "Recursion Comprehensive Quiz",
+          "topic_id": "TOPIC_009",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_006",
+          "title": "Wikipedia Entry: Linked List",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_004",
+      "student_name": "Priya Patel",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_006",
+        "TOPIC_007",
+        "TOPIC_009",
+        "TOPIC_010"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 24,
+      "precision_at_5": 0.8,
+      "recall_at_5": 0.1667,
+      "ndcg_at_10": 0.7631,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_001",
+          "title": "Python Official Data Structures Guide - Lists & Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_009",
+          "title": "Foundations of Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_029",
+          "title": "Foundations of Linked Lists",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_033",
+          "title": "Foundations of Stacks",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_005",
+          "title": "NIST DADS: Hash Table Definition",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_005",
+      "student_name": "Aditya Kumar",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_006"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 10,
+      "precision_at_5": 0.8,
+      "recall_at_5": 0.4,
+      "ndcg_at_10": 0.8416,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_010",
+          "title": "Mastering Arrays Operations",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_011",
+          "title": "Arrays Comprehensive Quiz",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_029",
+          "title": "Foundations of Linked Lists",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.935,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_050",
+          "title": "Mastering Graphs Operations",
+          "topic_id": "TOPIC_011",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_030",
+          "title": "Mastering Linked Lists Operations",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.885,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_006",
+      "student_name": "Sneha Reddy",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_002",
+          "title": "Wikipedia Entry: Stack (Abstract Data Type)",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_034",
+          "title": "Mastering Stacks Operations",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_035",
+          "title": "Stacks Comprehensive Quiz",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_046",
+          "title": "Mastering Trees Operations",
+          "topic_id": "TOPIC_010",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_047",
+          "title": "Trees Comprehensive Quiz",
+          "topic_id": "TOPIC_010",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_007",
+      "student_name": "Vikram Singh",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_013",
+          "title": "Foundations of Strings",
+          "topic_id": "TOPIC_002",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_017",
+          "title": "Foundations of Searching",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_021",
+          "title": "Foundations of Sorting",
+          "topic_id": "TOPIC_004",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_025",
+          "title": "Foundations of Hashing",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_029",
+          "title": "Foundations of Linked Lists",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_008",
+      "student_name": "Kavya Nair",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_002",
+        "TOPIC_008",
+        "TOPIC_011"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 16,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.3125,
+      "ndcg_at_10": 0.9364,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_013",
+          "title": "Foundations of Strings",
+          "topic_id": "TOPIC_002",
+          "personalization_score": 0.985,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_049",
+          "title": "Foundations of Graphs",
+          "topic_id": "TOPIC_011",
+          "personalization_score": 0.985,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_010",
+          "title": "Mastering Arrays Operations",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_011",
+          "title": "Arrays Comprehensive Quiz",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_038",
+          "title": "Mastering Queues Operations",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_009",
+      "student_name": "Rahul Joshi",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_004",
+          "title": "Wikipedia Entry: Binary Search Algorithm",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_014",
+          "title": "Mastering Strings Operations",
+          "topic_id": "TOPIC_002",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_015",
+          "title": "Strings Comprehensive Quiz",
+          "topic_id": "TOPIC_002",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_018",
+          "title": "Mastering Searching Operations",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_019",
+          "title": "Searching Comprehensive Quiz",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_010",
+      "student_name": "Meera Iyer",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_050",
+          "title": "Mastering Graphs Operations",
+          "topic_id": "TOPIC_011",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_049",
+          "title": "Foundations of Graphs",
+          "topic_id": "TOPIC_011",
+          "personalization_score": 0.7725,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_025",
+          "title": "Foundations of Hashing",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.76,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_029",
+          "title": "Foundations of Linked Lists",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.76,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_033",
+          "title": "Foundations of Stacks",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.76,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_011",
+      "student_name": "Siddharth Rao",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_003",
+        "TOPIC_004",
+        "TOPIC_009",
+        "TOPIC_012"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 19,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.2632,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_009",
+          "title": "Foundations of Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_001",
+          "title": "Python Official Data Structures Guide - Lists & Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_042",
+          "title": "Mastering Recursion Operations",
+          "topic_id": "TOPIC_009",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_043",
+          "title": "Recursion Comprehensive Quiz",
+          "topic_id": "TOPIC_009",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_041",
+          "title": "Foundations of Recursion",
+          "topic_id": "TOPIC_009",
+          "personalization_score": 0.9075,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_012",
+      "student_name": "Diya Malhotra",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_003"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 10,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "ndcg_at_10": 0.7223,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_017",
+          "title": "Foundations of Searching",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.985,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_010",
+          "title": "Mastering Arrays Operations",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_011",
+          "title": "Arrays Comprehensive Quiz",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_001",
+          "title": "Python Official Data Structures Guide - Lists & Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9075,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_009",
+          "title": "Foundations of Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9075,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_013",
+      "student_name": "Devansh Mehta",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_022",
+          "title": "Mastering Sorting Operations",
+          "topic_id": "TOPIC_004",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_023",
+          "title": "Sorting Comprehensive Quiz",
+          "topic_id": "TOPIC_004",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_034",
+          "title": "Mastering Stacks Operations",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_035",
+          "title": "Stacks Comprehensive Quiz",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_002",
+          "title": "Wikipedia Entry: Stack (Abstract Data Type)",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_014",
+      "student_name": "Ishita Saxena",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_002",
+          "title": "Wikipedia Entry: Stack (Abstract Data Type)",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_034",
+          "title": "Mastering Stacks Operations",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_035",
+          "title": "Stacks Comprehensive Quiz",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_033",
+          "title": "Foundations of Stacks",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.7725,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_036",
+          "title": "Advanced Stacks Problem Solving",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.7725,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_015",
+      "student_name": "Arjun Bhat",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_004",
+        "TOPIC_005",
+        "TOPIC_006",
+        "TOPIC_008"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 24,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.2083,
+      "ndcg_at_10": 0.9364,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_030",
+          "title": "Mastering Linked Lists Operations",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_031",
+          "title": "Linked Lists Comprehensive Quiz",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_021",
+          "title": "Foundations of Sorting",
+          "topic_id": "TOPIC_004",
+          "personalization_score": 0.935,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_025",
+          "title": "Foundations of Hashing",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.935,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_037",
+          "title": "Foundations of Queues",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.935,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_016",
+      "student_name": "Riya Kapoor",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_003",
+          "title": "Wikipedia Entry: Queue (Abstract Data Type)",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_005",
+          "title": "NIST DADS: Hash Table Definition",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_006",
+          "title": "Wikipedia Entry: Linked List",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_026",
+          "title": "Mastering Hashing Operations",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_027",
+          "title": "Hashing Comprehensive Quiz",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_017",
+      "student_name": "Kabir Das",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_003",
+          "title": "Wikipedia Entry: Queue (Abstract Data Type)",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_038",
+          "title": "Mastering Queues Operations",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_039",
+          "title": "Queues Comprehensive Quiz",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_037",
+          "title": "Foundations of Queues",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.8225,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_004",
+          "title": "Wikipedia Entry: Binary Search Algorithm",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_018",
+      "student_name": "Tanvi Deshmukh",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_006",
+        "TOPIC_007",
+        "TOPIC_009",
+        "TOPIC_010",
+        "TOPIC_012"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 25,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.2,
+      "ndcg_at_10": 0.8701,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_033",
+          "title": "Foundations of Stacks",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_041",
+          "title": "Foundations of Recursion",
+          "topic_id": "TOPIC_009",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_012",
+          "title": "Advanced Arrays Problem Solving",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_032",
+          "title": "Advanced Linked Lists Problem Solving",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_010",
+          "title": "Mastering Arrays Operations",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9075,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_019",
+      "student_name": "Yash Wardhan",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_009",
+        "TOPIC_012"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 10,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "ndcg_at_10": 0.9364,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_010",
+          "title": "Mastering Arrays Operations",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_011",
+          "title": "Arrays Comprehensive Quiz",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_042",
+          "title": "Mastering Recursion Operations",
+          "topic_id": "TOPIC_009",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_043",
+          "title": "Recursion Comprehensive Quiz",
+          "topic_id": "TOPIC_009",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_001",
+          "title": "Python Official Data Structures Guide - Lists & Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.8575,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_020",
+      "student_name": "Pooja Hegde",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_010",
+          "title": "Mastering Arrays Operations",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_011",
+          "title": "Arrays Comprehensive Quiz",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_042",
+          "title": "Mastering Recursion Operations",
+          "topic_id": "TOPIC_009",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_043",
+          "title": "Recursion Comprehensive Quiz",
+          "topic_id": "TOPIC_009",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_046",
+          "title": "Mastering Trees Operations",
+          "topic_id": "TOPIC_010",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_021",
+      "student_name": "Karan Agarwal",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_024",
+          "title": "Advanced Sorting Problem Solving",
+          "topic_id": "TOPIC_004",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_028",
+          "title": "Advanced Hashing Problem Solving",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_032",
+          "title": "Advanced Linked Lists Problem Solving",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_036",
+          "title": "Advanced Stacks Problem Solving",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_040",
+          "title": "Advanced Queues Problem Solving",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_022",
+      "student_name": "Nisha Choudhury",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_002"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 9,
+      "precision_at_5": 0.8,
+      "recall_at_5": 0.4444,
+      "ndcg_at_10": 0.6755,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_001",
+          "title": "Python Official Data Structures Guide - Lists & Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_009",
+          "title": "Foundations of Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_013",
+          "title": "Foundations of Strings",
+          "topic_id": "TOPIC_002",
+          "personalization_score": 0.895,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_050",
+          "title": "Mastering Graphs Operations",
+          "topic_id": "TOPIC_011",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_010",
+          "title": "Mastering Arrays Operations",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.8325,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_023",
+      "student_name": "Aman Tripathi",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_004",
+          "title": "Wikipedia Entry: Binary Search Algorithm",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_014",
+          "title": "Mastering Strings Operations",
+          "topic_id": "TOPIC_002",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_015",
+          "title": "Strings Comprehensive Quiz",
+          "topic_id": "TOPIC_002",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_018",
+          "title": "Mastering Searching Operations",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_019",
+          "title": "Searching Comprehensive Quiz",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_024",
+      "student_name": "Shreya Pillai",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_005",
+          "title": "NIST DADS: Hash Table Definition",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_014",
+          "title": "Mastering Strings Operations",
+          "topic_id": "TOPIC_002",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_015",
+          "title": "Strings Comprehensive Quiz",
+          "topic_id": "TOPIC_002",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_026",
+          "title": "Mastering Hashing Operations",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_027",
+          "title": "Hashing Comprehensive Quiz",
+          "topic_id": "TOPIC_005",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_025",
+      "student_name": "Harsh Vardhan",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_002",
+        "TOPIC_003",
+        "TOPIC_004",
+        "TOPIC_006",
+        "TOPIC_007"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 28,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.1786,
+      "ndcg_at_10": 0.8572,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_013",
+          "title": "Foundations of Strings",
+          "topic_id": "TOPIC_002",
+          "personalization_score": 0.935,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_017",
+          "title": "Foundations of Searching",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.935,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_021",
+          "title": "Foundations of Sorting",
+          "topic_id": "TOPIC_004",
+          "personalization_score": 0.935,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_001",
+          "title": "Python Official Data Structures Guide - Lists & Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_009",
+          "title": "Foundations of Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_026",
+      "student_name": "Neha Kulkarni",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_003",
+        "TOPIC_006"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 15,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.3333,
+      "ndcg_at_10": 0.8643,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_017",
+          "title": "Foundations of Searching",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.985,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_029",
+          "title": "Foundations of Linked Lists",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.985,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_010",
+          "title": "Mastering Arrays Operations",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_011",
+          "title": "Arrays Comprehensive Quiz",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_009",
+          "title": "Foundations of Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9075,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_027",
+      "student_name": "Varun Shenoy",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_002",
+          "title": "Wikipedia Entry: Stack (Abstract Data Type)",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_006",
+          "title": "Wikipedia Entry: Linked List",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_030",
+          "title": "Mastering Linked Lists Operations",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_031",
+          "title": "Linked Lists Comprehensive Quiz",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_034",
+          "title": "Mastering Stacks Operations",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_028",
+      "student_name": "Simran Bajaj",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_009",
+          "title": "Foundations of Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_013",
+          "title": "Foundations of Strings",
+          "topic_id": "TOPIC_002",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_017",
+          "title": "Foundations of Searching",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_021",
+          "title": "Foundations of Sorting",
+          "topic_id": "TOPIC_004",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_049",
+          "title": "Foundations of Graphs",
+          "topic_id": "TOPIC_011",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_029",
+      "student_name": "Manish Pandey",
+      "target_relevant_topics": [
+        "TOPIC_006",
+        "TOPIC_007",
+        "TOPIC_008",
+        "TOPIC_010"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 20,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.25,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_037",
+          "title": "Foundations of Queues",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.935,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_006",
+          "title": "Wikipedia Entry: Linked List",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_030",
+          "title": "Mastering Linked Lists Operations",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_031",
+          "title": "Linked Lists Comprehensive Quiz",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_033",
+          "title": "Foundations of Stacks",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_030",
+      "student_name": "Deepika Roy",
+      "target_relevant_topics": [
+        "TOPIC_006",
+        "TOPIC_007"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 10,
+      "precision_at_5": 0.8,
+      "recall_at_5": 0.4,
+      "ndcg_at_10": 0.7631,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_033",
+          "title": "Foundations of Stacks",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.935,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_032",
+          "title": "Advanced Linked Lists Problem Solving",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_030",
+          "title": "Mastering Linked Lists Operations",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.9075,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_031",
+          "title": "Linked Lists Comprehensive Quiz",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.9075,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_038",
+          "title": "Mastering Queues Operations",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.8975,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_031",
+      "student_name": "Gaurav Tiwari",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_003",
+          "title": "Wikipedia Entry: Queue (Abstract Data Type)",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_038",
+          "title": "Mastering Queues Operations",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_039",
+          "title": "Queues Comprehensive Quiz",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_050",
+          "title": "Mastering Graphs Operations",
+          "topic_id": "TOPIC_011",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_037",
+          "title": "Foundations of Queues",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.8225,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_032",
+      "student_name": "Bhavna Mishra",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_006",
+        "TOPIC_007",
+        "TOPIC_008",
+        "TOPIC_009",
+        "TOPIC_010",
+        "TOPIC_011",
+        "TOPIC_012"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 32,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.1562,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_002",
+          "title": "Wikipedia Entry: Stack (Abstract Data Type)",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_003",
+          "title": "Wikipedia Entry: Queue (Abstract Data Type)",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_006",
+          "title": "Wikipedia Entry: Linked List",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_041",
+          "title": "Foundations of Recursion",
+          "topic_id": "TOPIC_009",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_045",
+          "title": "Foundations of Trees",
+          "topic_id": "TOPIC_010",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_033",
+      "student_name": "Rishabh Bose",
+      "target_relevant_topics": [
+        "TOPIC_001",
+        "TOPIC_003",
+        "TOPIC_009",
+        "TOPIC_012"
+      ],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 15,
+      "precision_at_5": 1.0,
+      "recall_at_5": 0.3333,
+      "ndcg_at_10": 0.8007,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_017",
+          "title": "Foundations of Searching",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.985,
+          "is_relevant": true
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_010",
+          "title": "Mastering Arrays Operations",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_011",
+          "title": "Arrays Comprehensive Quiz",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9825,
+          "is_relevant": true
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_044",
+          "title": "Advanced Recursion Problem Solving",
+          "topic_id": "TOPIC_009",
+          "personalization_score": 0.9325,
+          "is_relevant": true
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_009",
+          "title": "Foundations of Arrays",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.9075,
+          "is_relevant": true
+        }
+      ]
+    },
+    {
+      "student_id": "STU_034",
+      "student_name": "Swati Nambiar",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_004",
+          "title": "Wikipedia Entry: Binary Search Algorithm",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_010",
+          "title": "Mastering Arrays Operations",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_011",
+          "title": "Arrays Comprehensive Quiz",
+          "topic_id": "TOPIC_001",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_018",
+          "title": "Mastering Searching Operations",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_019",
+          "title": "Searching Comprehensive Quiz",
+          "topic_id": "TOPIC_003",
+          "personalization_score": 0.8475,
+          "is_relevant": false
+        }
+      ]
+    },
+    {
+      "student_id": "STU_035",
+      "student_name": "Utkarsh Srivastava",
+      "target_relevant_topics": [],
+      "total_candidates_evaluated": 50,
+      "total_relevant_in_catalog": 0,
+      "precision_at_5": 0.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_10": 1.0,
+      "top_5_recommendations": [
+        {
+          "rank": 1,
+          "content_id": "CNT_030",
+          "title": "Mastering Linked Lists Operations",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 2,
+          "content_id": "CNT_031",
+          "title": "Linked Lists Comprehensive Quiz",
+          "topic_id": "TOPIC_006",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 3,
+          "content_id": "CNT_034",
+          "title": "Mastering Stacks Operations",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 4,
+          "content_id": "CNT_035",
+          "title": "Stacks Comprehensive Quiz",
+          "topic_id": "TOPIC_007",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        },
+        {
+          "rank": 5,
+          "content_id": "CNT_038",
+          "title": "Mastering Queues Operations",
+          "topic_id": "TOPIC_008",
+          "personalization_score": 0.81,
+          "is_relevant": false
+        }
+      ]
+    }
+  ]
+}

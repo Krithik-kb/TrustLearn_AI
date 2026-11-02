@@ -1,0 +1,35 @@
+# Docker Ignore File for TrustLearn MVP Backend
+
+# Python Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python Cache & Bytecode
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# Testing, Reports & Scratches
+.pytest_cache/
+.coverage
+htmlcov/
+tests/
+reports/
+scratch/
+
+# Non-Runtime Evaluation Datasets (Keep production datasets evidence.csv, learning_content.csv, student_topic_performance.csv, students.csv, topics.csv)
+datasets/verification_benchmark.csv
+
+# Git & IDE Metadata
+.git/
+.gitignore
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Frontend build artifacts & node_modules (Backend API image focus)
+frontend/

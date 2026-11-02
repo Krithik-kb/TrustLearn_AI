@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TrustLearn - Student Performance &amp; Trust Analytics Dashboard</title>
+<!-- Fonts & Tailwind CSS CDN with plugins -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+            surface: {
+              bg: '#f6f8fc',
+              card: '#ffffff',
+              border: '#e8edf5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: Custom Dashboard Styling -->
+<style data-purpose="custom-layout">
+    body {
+      background-color: #f6f8fc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #1e293b;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .card-shadow {
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03), 0 1px 3px rgba(15, 23, 42, 0.02);
+    }
+  </style>
+<!-- END: Custom Dashboard Styling -->
+</head>
+<body class="min-h-screen antialiased flex flex-col md:flex-row text-slate-700 bg-[#f6f8fc]">
+<!-- BEGIN: Sidebar Navigation -->
+<aside class="w-full md:w-64 bg-white border-r border-[#e8edf5] flex flex-col justify-between shrink-0 min-h-screen p-5 z-30">
+<div class="space-y-7">
+<!-- Brand Logo Header -->
+<div class="flex items-center gap-3 px-1 pt-1">
+<div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 font-bold text-lg">
+<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+</svg>
+</div>
+<div>
+<span class="font-extrabold text-xl tracking-tight text-slate-800 flex items-center gap-1">
+            Trust<span class="text-blue-600">Learn</span>
+</span>
+<p class="text-[10px] text-slate-400 font-medium leading-none">Learn with confidence</p>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="space-y-1.5" data-purpose="sidebar-menu">
+<!-- Home Link -->
+<button class="nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-all text-left" id="nav-home" onclick="switchTab('home')">
+<svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Home</span>
+</button>
+<!-- Performance Dashboard (Active in Screenshot) -->
+<button class="nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl font-semibold text-sm bg-blue-50 text-blue-600 shadow-sm shadow-blue-500/5 transition-all text-left" id="nav-performance" onclick="switchTab('performance')">
+<svg class="w-5 h-5 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Performance</span>
+</button>
+<!-- Recommendations Link -->
+<button class="nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-all text-left" id="nav-recommendations" onclick="switchTab('recommendations')">
+<svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Recommendations</span>
+</button>
+<!-- Verify a Claim Link -->
+<button class="nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-all text-left" id="nav-verify" onclick="switchTab('verify')">
+<svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Verify a Claim</span>
+</button>
+<!-- My Learning Link -->
+<button class="nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-all text-left" id="nav-learning" onclick="switchTab('learning')">
+<svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>My Learning</span>
+</button>
+<!-- Settings Link -->
+<button class="nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-all text-left" id="nav-settings" onclick="switchTab('settings')">
+<svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Settings</span>
+</button>
+</nav>
+</div>
+<!-- Motivational Box in Sidebar (Exact match to screenshot bottom card) -->
+<div class="mt-8 bg-gradient-to-b from-[#eef4ff] to-[#e4edfd] border border-blue-100 rounded-2xl p-4 relative overflow-hidden text-left" data-purpose="sidebar-motivational-banner">
+<div class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-blue-600 shadow-sm mb-3">
+<!-- Mountain with Flag SVG Icon -->
+<svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M4 20h16M4 20l6.5-11 4.5 7.5L18 12l2 8" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M10.5 9V4l3 1.5-3 1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<h4 class="font-bold text-slate-800 text-sm tracking-tight">Small Steps</h4>
+<h5 class="font-bold text-slate-800 text-sm tracking-tight mb-1.5">Big Progress</h5>
+<p class="text-xs text-slate-500 leading-relaxed">
+        Keep going! Your effort today builds your success tomorrow.
+      </p>
+<div class="mt-3 flex items-center text-emerald-600 text-xs font-semibold gap-1">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M12 19V6M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Consistency +92%</span>
+</div>
+</div>
+</aside>
+<!-- END: Sidebar Navigation -->
+<!-- BEGIN: Main Dashboard Content Area -->
+<main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+<!-- BEGIN: Top Bar Navigation -->
+<header class="bg-white/80 backdrop-blur-md sticky top-0 z-20 border-b border-[#e8edf5] px-6 py-3.5 flex items-center justify-between gap-4">
+<!-- Search Input (Exact placeholder from screenshot) -->
+<div class="relative w-full max-w-md">
+<span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<input class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all" placeholder="Search topics, concepts or questions..." type="text"/>
+</div>
+<!-- Right Actions: System indicator, Notifications, Profile Dropdown -->
+<div class="flex items-center gap-4 shrink-0">
+<!-- API Connection Pill Status -->
+<div class="hidden lg:flex items-center gap-2 px-3 py-1 bg-emerald-50 border border-emerald-200 rounded-full text-xs font-medium text-emerald-700">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span>TrustEngine API v1: Online</span>
+</div>
+<!-- Notification Bell with Red/Pink dot -->
+<button class="relative p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors" title="Notifications">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
+</button>
+<!-- User Profile Pill (John Smith - Student) -->
+<div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+<div class="w-9 h-9 rounded-full bg-[#5d5fe0] text-white flex items-center justify-center font-bold text-xs ring-2 ring-purple-100 shadow-sm">
+            JS
+          </div>
+<div class="hidden sm:block text-left leading-tight">
+<h4 class="text-xs font-bold text-slate-800">John Smith</h4>
+<span class="text-[11px] text-slate-400 font-medium">Student</span>
+</div>
+<svg class="w-4 h-4 text-slate-400 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+</header>
+<!-- END: Top Bar Navigation -->
+<!-- ============================================== -->
+<!-- TAB 1: PERFORMANCE (EXACT SCREENSHOT DASHBOARD) -->
+<!-- ============================================== -->
+<div class="tab-page p-6 space-y-6" id="tab-performance">
+<!-- BEGIN: Welcome Banner Card -->
+<section class="bg-white rounded-2xl p-6 border border-[#e8edf5] card-shadow flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6" data-purpose="welcome-banner">
+<div class="flex items-center gap-5">
+<!-- Student Avatar Illustration (Blue hoodie character representation) -->
+<div class="relative w-16 h-16 rounded-full bg-gradient-to-tr from-blue-100 to-indigo-100 border-2 border-blue-200 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
+<svg class="w-12 h-12 text-blue-600 translate-y-1.5" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M18.685 19.097A9.723 9.723 0 0021.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 003.065 7.097A9.716 9.716 0 0012 21.75a9.716 9.716 0 006.685-2.653zm-12.54-1.285A7.486 7.486 0 0112 15a7.486 7.486 0 015.855 2.812A8.224 8.224 0 0112 20.25a8.224 8.224 0 01-5.855-2.438zM15.75 9a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" fill-rule="evenodd"></path>
+</svg>
+</div>
+<div class="space-y-1.5">
+<h1 class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">Welcome back, John!</h1>
+<p class="text-xs sm:text-sm text-slate-500">Here's a quick look at your learning progress and performance.</p>
+<!-- Metadata tags: Class, Learning Goal, Joined -->
+<div class="flex flex-wrap items-center gap-3 pt-2 text-xs">
+<div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-slate-600">
+<span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 14l9-5-9-5-9 5 9 5z"></path><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path>
+</svg>
+</span>
+<div>
+<div class="text-[10px] text-slate-400 uppercase font-semibold leading-none">Class</div>
+<div class="font-bold text-slate-700">Intermediate</div>
+</div>
+</div>
+<div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-slate-600">
+<span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<div>
+<div class="text-[10px] text-slate-400 uppercase font-semibold leading-none">Learning Goal</div>
+<div class="font-bold text-slate-700">Master Core Concepts</div>
+</div>
+</div>
+<div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-slate-600">
+<span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<div>
+<div class="text-[10px] text-slate-400 uppercase font-semibold leading-none">Joined</div>
+<div class="font-bold text-slate-700">Apr 2025</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Motivational Quote Box with Leaf Icon -->
+<div class="w-full lg:w-80 bg-gradient-to-br from-slate-50 to-blue-50/40 border border-slate-200/80 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
+<div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 shadow-sm">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+<line x1="16" x2="2" y1="8" y2="22"></line>
+</svg>
+</div>
+<p class="text-xs italic text-slate-600 font-medium leading-relaxed">
+            "Progress isn't about being perfect, it's about being better than yesterday."
+          </p>
+</div>
+</section>
+<!-- END: Welcome Banner Card -->
+<!-- BEGIN: 4 Metric Cards in Row -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" data-purpose="summary-stats-grid">
+<!-- Metric 1: Overall Performance -->
+<div class="bg-white rounded-2xl p-5 border border-[#e8edf5] card-shadow flex flex-col justify-between hover:border-emerald-200 transition-all">
+<div class="flex items-center justify-between">
+<div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-0.5">
+              ↑ 8%
+            </span>
+</div>
+<div class="mt-4">
+<p class="text-xs font-semibold text-slate-400">Overall Performance</p>
+<div class="text-2xl font-extrabold text-slate-800 tracking-tight mt-1">72%</div>
+<p class="text-[11px] text-slate-400 mt-0.5">compared to last month</p>
+</div>
+<div class="mt-4 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-emerald-500 rounded-full" style="width: 72%"></div>
+</div>
+</div>
+<!-- Metric 2: Topics Mastered -->
+<div class="bg-white rounded-2xl p-5 border border-[#e8edf5] card-shadow flex flex-col justify-between hover:border-blue-200 transition-all">
+<div class="flex items-center justify-between">
+<div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<span class="text-xs font-medium text-slate-400">Target: 15</span>
+</div>
+<div class="mt-4">
+<p class="text-xs font-semibold text-slate-400">Topics Mastered</p>
+<div class="text-2xl font-extrabold text-slate-800 tracking-tight mt-1">8 / 15</div>
+<p class="text-[11px] text-slate-400 mt-0.5">53% completed</p>
+</div>
+<div class="mt-4 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-blue-600 rounded-full" style="width: 53%"></div>
+</div>
+</div>
+<!-- Metric 3: Areas Needing Focus -->
+<div class="bg-white rounded-2xl p-5 border border-[#e8edf5] card-shadow flex flex-col justify-between hover:border-purple-200 transition-all">
+<div class="flex items-center justify-between">
+<div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+<circle cx="12" cy="12" r="6" stroke-width="2"></circle>
+<circle cx="12" cy="12" r="2" stroke-width="2"></circle>
+</svg>
+</div>
+<span class="text-xs font-semibold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">High Priority</span>
+</div>
+<div class="mt-4">
+<p class="text-xs font-semibold text-slate-400">Areas Needing Focus</p>
+<div class="text-2xl font-extrabold text-slate-800 tracking-tight mt-1">4</div>
+<p class="text-[11px] text-slate-400 mt-0.5">topics to improve</p>
+</div>
+<div class="mt-4 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-purple-600 rounded-full" style="width: 45%"></div>
+</div>
+</div>
+<!-- Metric 4: Average Quiz Score -->
+<div class="bg-white rounded-2xl p-5 border border-[#e8edf5] card-shadow flex flex-col justify-between hover:border-amber-200 transition-all">
+<div class="flex items-center justify-between">
+<div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24">
+<path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path>
+</svg>
+</div>
+<span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-0.5">
+              ↑ 12%
+            </span>
+</div>
+<div class="mt-4">
+<p class="text-xs font-semibold text-slate-400">Average Quiz Score</p>
+<div class="text-2xl font-extrabold text-slate-800 tracking-tight mt-1">78%</div>
+<p class="text-[11px] text-slate-400 mt-0.5">compared to last month</p>
+</div>
+<div class="mt-4 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-amber-500 rounded-full" style="width: 78%"></div>
+</div>
+</div>
+</section>
+<!-- END: 4 Metric Cards in Row -->
+<!-- BEGIN: Mid Section: Learning Progress & Subject-wise Performance -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6" data-purpose="charts-mid-section">
+<!-- Left: Learning Progress Overview (8 Cols) -->
+<div class="lg:col-span-8 bg-white rounded-2xl p-6 border border-[#e8edf5] card-shadow flex flex-col justify-between">
+<div class="flex items-center justify-between pb-4 border-b border-slate-100">
+<div>
+<h2 class="text-base font-bold text-slate-800">Learning Progress Overview</h2>
+<p class="text-xs text-slate-400">Daily learning mastery tracking curve</p>
+</div>
+<div class="relative">
+<select class="text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-600 rounded-xl px-3 py-1.5 pr-7 appearance-none focus:outline-none focus:ring-1 focus:ring-blue-500">
+<option>Last 7 Days</option>
+<option>Last 14 Days</option>
+<option>Last 30 Days</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6 pt-4 items-center">
+<!-- Line Graph with SVG (Apr 16 - Apr 22) -->
+<div class="md:col-span-8 relative">
+<div class="h-56 w-full flex flex-col justify-between">
+<!-- SVG Chart with Gradient and Tooltip Pill -->
+<svg class="w-full h-full overflow-visible" data-purpose="trend-line-chart" viewbox="0 0 500 220">
+<defs>
+<lineargradient id="areaGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#3b82f6" stop-opacity="0.25"></stop>
+<stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Horizontal Grid lines -->
+<line stroke="#f1f5f9" stroke-dasharray="4" stroke-width="1" x1="35" x2="480" y1="20" y2="20"></line>
+<line stroke="#f1f5f9" stroke-dasharray="4" stroke-width="1" x1="35" x2="480" y1="65" y2="65"></line>
+<line stroke="#f1f5f9" stroke-dasharray="4" stroke-width="1" x1="35" x2="480" y1="115" y2="115"></line>
+<line stroke="#f1f5f9" stroke-width="1" x1="35" x2="480" y1="165" y2="165"></line>
+<!-- Y-Axis labels -->
+<text fill="#94a3b8" font-size="10" text-anchor="end" x="25" y="24">100%</text>
+<text fill="#94a3b8" font-size="10" text-anchor="end" x="25" y="69">75%</text>
+<text fill="#94a3b8" font-size="10" text-anchor="end" x="25" y="119">50%</text>
+<text fill="#94a3b8" font-size="10" text-anchor="end" x="25" y="169">25%</text>
+<!-- Filled Area under Curve -->
+<path d="M 45,170 Q 115,160 185,165 T 325,120 T 395,100 T 465,70 L 465,170 L 45,170 Z" fill="url(#areaGradient)"></path>
+<!-- Main Blue Trend Line -->
+<path d="M 45,170 Q 115,160 185,165 T 325,120 T 395,100 T 465,70" fill="none" stroke="#3b82f6" stroke-linecap="round" stroke-width="3"></path>
+<!-- Points on curve -->
+<circle class="hover:r-5 transition-all" cx="45" cy="170" fill="#3b82f6" r="3.5"></circle>
+<circle cx="115" cy="162" fill="#3b82f6" r="3.5"></circle>
+<circle cx="185" cy="165" fill="#3b82f6" r="3.5"></circle>
+<circle cx="255" cy="140" fill="#3b82f6" r="3.5"></circle>
+<circle cx="325" cy="120" fill="#3b82f6" r="3.5"></circle>
+<circle cx="395" cy="100" fill="#3b82f6" r="3.5"></circle>
+<!-- Highlighted Final Point on Apr 22 -->
+<circle cx="465" cy="70" fill="#ffffff" r="5" stroke="#2563eb" stroke-width="3"></circle>
+<!-- Tooltip Pill Badge '72%' (as seen in screenshot) -->
+<g transform="translate(445, 38)">
+<rect fill="#2563eb" height="20" rx="6" width="38" x="0" y="0"></rect>
+<text fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" x="19" y="14">72%</text>
+</g>
+<!-- X-Axis Labels -->
+<text fill="#94a3b8" font-size="10" text-anchor="middle" x="45" y="195">Apr 16</text>
+<text fill="#94a3b8" font-size="10" text-anchor="middle" x="115" y="195">Apr 17</text>
+<text fill="#94a3b8" font-size="10" text-anchor="middle" x="185" y="195">Apr 18</text>
+<text fill="#94a3b8" font-size="10" text-anchor="middle" x="255" y="195">Apr 19</text>
+<text fill="#94a3b8" font-size="10" text-anchor="middle" x="325" y="195">Apr 20</text>
+<text fill="#94a3b8" font-size="10" text-anchor="middle" x="395" y="195">Apr 21</text>
+<text fill="#94a3b8" font-size="10" text-anchor="middle" x="465" y="195">Apr 22</text>
+</svg>
+</div>
+</div>
+<!-- Right Sub-panel: Key Takeaways -->
+<div class="md:col-span-4 bg-slate-50/70 border border-slate-100 rounded-xl p-4 space-y-3.5" data-purpose="key-takeaways">
+<h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Key Takeaways</h3>
+<!-- Takeaway 1 -->
+<div class="flex items-start gap-2.5">
+<span class="w-6 h-6 rounded-md bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+<polyline points="17 6 23 6 23 12"></polyline>
+</svg>
+</span>
+<p class="text-xs text-slate-600 leading-snug">
+                  Your performance has improved by <span class="font-bold text-slate-800">8% this week</span>.
+                </p>
+</div>
+<!-- Takeaway 2 -->
+<div class="flex items-start gap-2.5">
+<span class="w-6 h-6 rounded-md bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<polyline points="20 6 9 17 4 12"></polyline>
+</svg>
+</span>
+<p class="text-xs text-slate-600 leading-snug">
+                  You completed <span class="font-bold text-slate-800">5 new topics</span>.
+                </p>
+</div>
+<!-- Takeaway 3 -->
+<div class="flex items-start gap-2.5">
+<span class="w-6 h-6 rounded-md bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<p class="text-xs text-slate-600 leading-snug">
+                  Focus on weak areas in <span class="font-bold text-slate-800">Data Structures and Algorithms</span>.
+                </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Subject-wise Performance (4 Cols) -->
+<div class="lg:col-span-4 bg-white rounded-2xl p-6 border border-[#e8edf5] card-shadow flex flex-col justify-between" data-purpose="subject-wise-card">
+<div class="flex items-center justify-between pb-3 border-b border-slate-100">
+<h2 class="text-base font-bold text-slate-800">Subject-wise Performance</h2>
+<button class="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1" onclick="switchTab('learning')">
+              View Details <span class="text-sm">→</span>
+</button>
+</div>
+<div class="space-y-4 pt-2">
+<!-- Subject 1: Mathematics -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<span class="font-bold text-slate-700">Mathematics</span>
+</div>
+<span class="font-bold text-slate-800">85%</span>
+</div>
+<div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-blue-600 rounded-full transition-all duration-700" style="width: 85%"></div>
+</div>
+</div>
+<!-- Subject 2: Computer Science -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<span class="font-bold text-slate-700">Computer Science</span>
+</div>
+<span class="font-bold text-slate-800">72%</span>
+</div>
+<div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-emerald-500 rounded-full transition-all duration-700" style="width: 72%"></div>
+</div>
+</div>
+<!-- Subject 3: Physics -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center shrink-0">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<span class="font-bold text-slate-700">Physics</span>
+</div>
+<span class="font-bold text-slate-800">60%</span>
+</div>
+<div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-purple-600 rounded-full transition-all duration-700" style="width: 60%"></div>
+</div>
+</div>
+<!-- Subject 4: English -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<span class="font-bold text-slate-700">English</span>
+</div>
+<span class="font-bold text-slate-800">45%</span>
+</div>
+<div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-amber-500 rounded-full transition-all duration-700" style="width: 45%"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: Mid Section -->
+<!-- BEGIN: Bottom Section (4 Multi-column Cards) -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" data-purpose="analytics-quad-grid">
+<!-- Card 1: Learning Style (Donut Chart) -->
+<div class="bg-white rounded-2xl p-5 border border-[#e8edf5] card-shadow flex flex-col justify-between" data-purpose="learning-style-card">
+<h2 class="text-sm font-bold text-slate-800 mb-3">Learning Style</h2>
+<div class="relative flex items-center justify-center my-2">
+<!-- SVG Donut Chart -->
+<svg class="w-36 h-36 transform -rotate-90" viewbox="0 0 120 120">
+<!-- Background Circle -->
+<circle cx="60" cy="60" fill="none" r="46" stroke="#f1f5f9" stroke-width="14"></circle>
+<!-- Video Lectures 42% (blue) -->
+<circle cx="60" cy="60" fill="none" r="46" stroke="#3b82f6" stroke-dasharray="289" stroke-dashoffset="167" stroke-linecap="round" stroke-width="14"></circle>
+<!-- Practice Questions 28% (teal/green) -->
+<circle cx="60" cy="60" fill="none" r="46" stroke="#10b981" stroke-dasharray="289" stroke-dashoffset="208" stroke-linecap="round" stroke-width="14" transform="rotate(151 60 60)"></circle>
+<!-- Reading Material 18% (purple) -->
+<circle cx="60" cy="60" fill="none" r="46" stroke="#8b5cf6" stroke-dasharray="289" stroke-dashoffset="237" stroke-linecap="round" stroke-width="14" transform="rotate(252 60 60)"></circle>
+<!-- Others 12% (amber) -->
+<circle cx="60" cy="60" fill="none" r="46" stroke="#f59e0b" stroke-dasharray="289" stroke-dashoffset="254" stroke-linecap="round" stroke-width="14" transform="rotate(316 60 60)"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+<span class="text-sm font-extrabold text-slate-800 leading-none">7h 24m</span>
+<span class="text-[9px] text-slate-400 font-semibold mt-1">Total Study Time</span>
+</div>
+</div>
+<!-- Donut Chart Legend -->
+<div class="space-y-1.5 text-[11px] pt-2">
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Video Lectures</span>
+<span class="font-bold text-slate-700">42%</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Practice Questions</span>
+<span class="font-bold text-slate-700">28%</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-500"></span>Reading Material</span>
+<span class="font-bold text-slate-700">18%</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Others</span>
+<span class="font-bold text-slate-700">12%</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Topic-wise Performance -->
+<div class="bg-white rounded-2xl p-5 border border-[#e8edf5] card-shadow flex flex-col justify-between" data-purpose="topic-performance-table">
+<div class="flex items-center justify-between mb-2">
+<h2 class="text-sm font-bold text-slate-800">Topic-wise Performance</h2>
+<button class="text-xs font-semibold text-blue-600 hover:text-blue-700" onclick="switchTab('learning')">View All →</button>
+</div>
+<div class="divide-y divide-slate-100 text-xs">
+<!-- Header row -->
+<div class="grid grid-cols-12 py-1.5 text-[10px] text-slate-400 font-semibold uppercase">
+<div class="col-span-6">Topic</div>
+<div class="col-span-4 text-right">Performance</div>
+<div class="col-span-2 text-right">Trend</div>
+</div>
+<!-- Topic 1 -->
+<div class="grid grid-cols-12 py-2 items-center">
+<div class="col-span-6 flex items-center gap-1.5 font-medium text-slate-700 truncate">
+<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+<span class="truncate">Arrays &amp; Strings</span>
+</div>
+<div class="col-span-4 text-right font-bold text-slate-800">85%</div>
+<div class="col-span-2 text-right text-emerald-600 font-bold">↑</div>
+</div>
+<!-- Topic 2 -->
+<div class="grid grid-cols-12 py-2 items-center">
+<div class="col-span-6 flex items-center gap-1.5 font-medium text-slate-700 truncate">
+<span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
+<span class="truncate">Linked Lists</span>
+</div>
+<div class="col-span-4 text-right font-bold text-slate-800">70%</div>
+<div class="col-span-2 text-right text-emerald-600 font-bold">↑</div>
+</div>
+<!-- Topic 3 -->
+<div class="grid grid-cols-12 py-2 items-center">
+<div class="col-span-6 flex items-center gap-1.5 font-medium text-slate-700 truncate">
+<span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>
+<span class="truncate">Trees</span>
+</div>
+<div class="col-span-4 text-right font-bold text-slate-800">65%</div>
+<div class="col-span-2 text-right text-slate-400 font-bold">—</div>
+</div>
+<!-- Topic 4 -->
+<div class="grid grid-cols-12 py-2 items-center">
+<div class="col-span-6 flex items-center gap-1.5 font-medium text-slate-700 truncate">
+<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+<span class="truncate">Graphs</span>
+</div>
+<div class="col-span-4 text-right font-bold text-slate-800">58%</div>
+<div class="col-span-2 text-right text-rose-500 font-bold">↓</div>
+</div>
+<!-- Topic 5 -->
+<div class="grid grid-cols-12 py-2 items-center">
+<div class="col-span-6 flex items-center gap-1.5 font-medium text-slate-700 truncate">
+<span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+<span class="truncate">Dynamic Programming</span>
+</div>
+<div class="col-span-4 text-right font-bold text-slate-800">45%</div>
+<div class="col-span-2 text-right text-rose-500 font-bold">↓</div>
+</div>
+<!-- Topic 6 -->
+<div class="grid grid-cols-12 py-2 items-center">
+<div class="col-span-6 flex items-center gap-1.5 font-medium text-slate-700 truncate">
+<span class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span>
+<span class="truncate">Databases</span>
+</div>
+<div class="col-span-4 text-right font-bold text-slate-800">80%</div>
+<div class="col-span-2 text-right text-emerald-600 font-bold">↑</div>
+</div>
+</div>
+</div>
+<!-- Card 3: Skill Strengths (Radar / Spider Chart) -->
+<div class="bg-white rounded-2xl p-5 border border-[#e8edf5] card-shadow flex flex-col justify-between" data-purpose="skill-strengths-radar">
+<h2 class="text-sm font-bold text-slate-800 mb-2">Skill Strengths</h2>
+<div class="relative flex items-center justify-center my-auto py-2">
+<!-- SVG Radar Polygon Chart (5 dimensions) -->
+<svg class="w-48 h-48 overflow-visible" viewbox="0 0 200 200">
+<!-- Radial Grid Concentric Polygons -->
+<polygon fill="none" points="100,20 176,75 147,165 53,165 24,75" stroke="#e2e8f0" stroke-width="1"></polygon>
+<polygon fill="none" points="100,45 153,83 133,145 67,145 47,83" stroke="#f1f5f9" stroke-width="1"></polygon>
+<polygon fill="none" points="100,70 130,92 118,127 82,127 70,92" stroke="#f8fafc" stroke-width="1"></polygon>
+<!-- Axis lines from center (100, 100) -->
+<line stroke="#e2e8f0" stroke-width="0.8" x1="100" x2="100" y1="100" y2="20"></line>
+<line stroke="#e2e8f0" stroke-width="0.8" x1="100" x2="176" y1="100" y2="75"></line>
+<line stroke="#e2e8f0" stroke-width="0.8" x1="100" x2="147" y1="100" y2="165"></line>
+<line stroke="#e2e8f0" stroke-width="0.8" x1="100" x2="53" y1="100" y2="165"></line>
+<line stroke="#e2e8f0" stroke-width="0.8" x1="100" x2="24" y1="100" y2="75"></line>
+<!-- Student Data Area (Filled Polygon) -->
+<!-- Points based on: PS:78%, Logic:72%, Coding:68%, Math:65%, Concept:70% -->
+<polygon fill="rgba(59, 130, 246, 0.2)" points="100,38 155,82 132,144 69,142 46,82" stroke="#3b82f6" stroke-width="2"></polygon>
+<!-- Data Points (Circles) -->
+<circle cx="100" cy="38" fill="#3b82f6" r="3.5"></circle>
+<circle cx="155" cy="82" fill="#3b82f6" r="3.5"></circle>
+<circle cx="132" cy="144" fill="#3b82f6" r="3.5"></circle>
+<circle cx="69" cy="142" fill="#3b82f6" r="3.5"></circle>
+<circle cx="46" cy="82" fill="#3b82f6" r="3.5"></circle>
+<!-- Axis Labels with Percentages -->
+<text fill="#475569" font-size="8" font-weight="700" text-anchor="middle" x="100" y="10">Problem Solving (78%)</text>
+<text fill="#475569" font-size="8" font-weight="700" text-anchor="start" x="186" y="78">Logic/Reas. (72%)</text>
+<text fill="#475569" font-size="8" font-weight="700" text-anchor="middle" x="148" y="178">Coding (68%)</text>
+<text fill="#475569" font-size="8" font-weight="700" text-anchor="middle" x="50" y="178">Math (65%)</text>
+<text fill="#475569" font-size="8" font-weight="700" text-anchor="end" x="14" y="78">Concept Clarity (70%)</text>
+</svg>
+</div>
+<div class="text-[11px] text-center text-slate-400">
+            Top strength: <span class="font-bold text-blue-600">Problem Solving (+4% vs cohort)</span>
+</div>
+</div>
+<!-- Card 4: Recent Activity -->
+<div class="bg-white rounded-2xl p-5 border border-[#e8edf5] card-shadow flex flex-col justify-between" data-purpose="recent-activity-card">
+<div class="flex items-center justify-between mb-2">
+<h2 class="text-sm font-bold text-slate-800">Recent Activity</h2>
+<button class="text-xs font-semibold text-blue-600 hover:text-blue-700" onclick="switchTab('learning')">View All →</button>
+</div>
+<div class="space-y-3.5 pt-1 text-xs">
+<!-- Activity 1 -->
+<div class="flex items-start gap-3">
+<span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<div>
+<p class="font-bold text-slate-700 leading-snug">Completed: Arrays &amp; Strings Quiz</p>
+<span class="text-[10px] text-slate-400 font-medium">2 hours ago</span>
+</div>
+</div>
+<!-- Activity 2 -->
+<div class="flex items-start gap-3">
+<span class="w-6 h-6 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center shrink-0 mt-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<polygon points="5 3 19 12 5 21 5 3"></polygon>
+</svg>
+</span>
+<div>
+<p class="font-bold text-slate-700 leading-snug">Watched: Binary Search (Video)</p>
+<span class="text-[10px] text-slate-400 font-medium">4 hours ago</span>
+</div>
+</div>
+<!-- Activity 3 -->
+<div class="flex items-start gap-3">
+<span class="w-6 h-6 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<div>
+<p class="font-bold text-slate-700 leading-snug">Attempted: Graphs Practice Set</p>
+<span class="text-[10px] text-slate-400 font-medium">6 hours ago</span>
+</div>
+</div>
+<!-- Activity 4 -->
+<div class="flex items-start gap-3">
+<span class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<div>
+<p class="font-bold text-slate-700 leading-snug">Read: Dynamic Programming Notes</p>
+<span class="text-[10px] text-slate-400 font-medium">1 day ago</span>
+</div>
+</div>
+<!-- Activity 5 -->
+<div class="flex items-start gap-3">
+<span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<div>
+<p class="font-bold text-slate-700 leading-snug">Viewed Recommendation</p>
+<span class="text-[10px] text-slate-400 font-medium">1 day ago</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: Bottom Section -->
+<!-- BEGIN: 'Your Next Steps' Footer Banner -->
+<section class="bg-gradient-to-r from-[#eef2ff] via-[#f5f3ff] to-[#eff6ff] rounded-2xl p-5 border border-indigo-100 card-shadow flex flex-col md:flex-row items-center justify-between gap-4" data-purpose="next-steps-banner">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-500/20">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<circle cx="12" cy="12" r="6"></circle>
+<circle cx="12" cy="12" r="2"></circle>
+</svg>
+</div>
+<div>
+<h4 class="text-sm font-bold text-slate-800">Your Next Steps</h4>
+<p class="text-xs text-slate-500">Based on your performance, here are your suggested focus areas:</p>
+<!-- Focus Action Pill Tags -->
+<div class="flex flex-wrap gap-2 mt-2">
+<button class="text-xs font-semibold px-3 py-1 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-full shadow-sm transition-colors" onclick="switchTab('recommendations')">
+                Practice Graph Algorithms
+              </button>
+<button class="text-xs font-semibold px-3 py-1 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-full shadow-sm transition-colors" onclick="switchTab('recommendations')">
+                Review Dynamic Programming
+              </button>
+<span class="text-xs font-semibold px-3 py-1 bg-emerald-100/70 border border-emerald-200 text-emerald-800 rounded-full">
+                Complete 3 more topics to reach your goal
+              </span>
+</div>
+</div>
+</div>
+<!-- Call to action button -->
+<button class="shrink-0 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-md shadow-blue-500/20 flex items-center gap-1.5 transition-all" onclick="switchTab('recommendations')">
+<span>View Recommendations</span>
+<span>→</span>
+</button>
+</section>
+<!-- END: 'Your Next Steps' Footer Banner -->
+</div>
+<!-- END: TAB 1: PERFORMANCE -->
+<!-- ============================================== -->
+<!-- TAB 2: RECOMMENDATIONS                         -->
+<!-- ============================================== -->
+<div class="tab-page hidden p-6 space-y-6" id="tab-recommendations">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h2 class="text-2xl font-extrabold text-slate-800">Personalized Learning Recommendations</h2>
+<p class="text-sm text-slate-500">Ranked by Personalization Score with TrustScore reliability factors</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-xs font-semibold text-slate-500">Filter format:</span>
+<select class="text-xs font-medium bg-white border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none">
+<option>All Formats</option>
+<option>Video Tutorials</option>
+<option>Practice Sets</option>
+<option>Reading Notes</option>
+</select>
+</div>
+</div>
+<!-- Recommendation Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Rec Card 1 (High Trust) -->
+<div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between hover:shadow-md transition-all">
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[11px] font-bold flex items-center gap-1">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fill-rule="evenodd"></path></svg>
+                High Trust (94%)
+              </span>
+<span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">Rank #1</span>
+</div>
+<h3 class="font-bold text-slate-800 text-base leading-snug">Graph Traversal: Dijkstra's Algorithm Visualized</h3>
+<p class="text-xs text-slate-500 leading-relaxed">
+              Targeted to strengthen your Graphs score (58%). Includes interactive memory tracing and complexity analysis.
+            </p>
+<div class="pt-2 flex flex-wrap gap-2 text-[11px]">
+<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Format: Interactive Simulation</span>
+<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Difficulty: Intermediate</span>
+</div>
+</div>
+<div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+<span class="text-xs text-slate-500">Personalization match: <strong class="text-slate-800">98%</strong></span>
+<button class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors">Start Learning</button>
+</div>
+</div>
+<!-- Rec Card 2 (Moderate Trust) -->
+<div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between hover:shadow-md transition-all">
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-[11px] font-bold flex items-center gap-1">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                Moderate Trust (81%)
+              </span>
+<span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">Rank #2</span>
+</div>
+<h3 class="font-bold text-slate-800 text-base leading-snug">Dynamic Programming: 0/1 Knapsack &amp; Memoization</h3>
+<p class="text-xs text-slate-500 leading-relaxed">
+              Addresses weak area (45%). Step-by-step breakdown of optimal substructure and overlapping subproblems.
+            </p>
+<div class="pt-2 flex flex-wrap gap-2 text-[11px]">
+<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Format: Practice Problem Set</span>
+<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Difficulty: Advanced</span>
+</div>
+</div>
+<div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+<span class="text-xs text-slate-500">Personalization match: <strong class="text-slate-800">95%</strong></span>
+<button class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors">Start Learning</button>
+</div>
+</div>
+<!-- Rec Card 3 (High Trust) -->
+<div class="bg-white rounded-2xl p-5 border border-slate-200/80 card-shadow flex flex-col justify-between hover:shadow-md transition-all">
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[11px] font-bold flex items-center gap-1">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fill-rule="evenodd"></path></svg>
+                High Trust (91%)
+              </span>
+<span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">Rank #3</span>
+</div>
+<h3 class="font-bold text-slate-800 text-base leading-snug">Binary Search Trees &amp; Self-Balancing AVL Trees</h3>
+<p class="text-xs text-slate-500 leading-relaxed">
+              Reinforces Trees understanding from 65% up to 80% mastery target.
+            </p>
+<div class="pt-2 flex flex-wrap gap-2 text-[11px]">
+<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Format: Video Lecture</span>
+<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Difficulty: Intermediate</span>
+</div>
+</div>
+<div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+<span class="text-xs text-slate-500">Personalization match: <strong class="text-slate-800">89%</strong></span>
+<button class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors">Start Learning</button>
+</div>
+</div>
+</div>
+</div>
+<!-- END: TAB 2: RECOMMENDATIONS -->
+<!-- ============================================== -->
+<!-- TAB 3: VERIFY A CLAIM (AI WORKBENCH)           -->
+<!-- ============================================== -->
+<div class="tab-page hidden p-6 space-y-6" id="tab-verify">
+<div>
+<h2 class="text-2xl font-extrabold text-slate-800">TrustLearn Claim &amp; AI Fact Verifier</h2>
+<p class="text-sm text-slate-500">Detect hallucinations, cross-examine educational explanations, and verify citations against peer-reviewed corpus.</p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Input Form Area -->
+<div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200/80 card-shadow space-y-4">
+<div>
+<label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Educational Claim or AI Text to Verify</label>
+<textarea class="w-full text-sm p-3.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" id="claim-input" placeholder="e.g. Dijkstra's algorithm always finds the shortest path on graphs containing negative cycle edges." rows="4">Dijkstra's algorithm can accurately find the shortest path in any graph, even when negative edge cycles are present, without needing Bellman-Ford.</textarea>
+</div>
+<div>
+<label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Subject Context Domain</label>
+<select class="w-full text-sm p-2.5 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500" id="claim-domain">
+<option>Computer Science - Graph Algorithms</option>
+<option>Computer Science - Data Structures</option>
+<option>Mathematics - Discrete Math</option>
+<option>Physics - Mechanics</option>
+</select>
+</div>
+<div class="flex items-center gap-3 pt-2">
+<button class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2" id="verify-button" onclick="runVerification()">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span>Analyze &amp; Verify Claim</span>
+</button>
+<button class="px-3.5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition-colors" onclick="document.getElementById('claim-input').value='Binary search requires the input collection to be sorted in monotonic order to guarantee O(log N) lookup time.'">
+              Sample Fact
+            </button>
+</div>
+</div>
+<!-- Verification Results Area -->
+<div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200/80 card-shadow flex flex-col justify-between" id="verification-result-box">
+<div class="space-y-4">
+<div class="flex items-center justify-between pb-3 border-b border-slate-100">
+<span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Verification Verdict</span>
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200" id="verdict-badge">
+                CONTRADICTED (HIGH HALLUCINATION RISK)
+              </span>
+</div>
+<!-- Scores overview -->
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+<span class="text-[11px] font-semibold text-slate-400 block">TrustScore</span>
+<span class="text-2xl font-black text-rose-600" id="verdict-trustscore">12 / 100</span>
+</div>
+<div class="p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+<span class="text-[11px] font-semibold text-slate-400 block">Hallucination Risk</span>
+<span class="text-2xl font-black text-rose-600" id="verdict-risk">88%</span>
+</div>
+</div>
+<!-- Evidence Breakdown -->
+<div class="space-y-2">
+<h4 class="text-xs font-bold text-slate-700 uppercase">Corpus Evidence &amp; Explanation</h4>
+<div class="text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-slate-600 leading-relaxed" id="verdict-explanation">
+<strong class="text-rose-600">Factual Inaccuracy Detected:</strong> Dijkstra's algorithm relies on greedy selection assuming all path additions are non-decreasing in weight. When negative edge cycles are introduced, it may cycle indefinitely or produce invalid shortest paths. The <strong class="text-slate-800">Bellman-Ford algorithm</strong> or Floyd-Warshall must be utilized instead.
+              </div>
+</div>
+<!-- Authority Citation -->
+<div class="text-[11px] text-slate-500 pt-1">
+              Verified against: <span class="font-bold text-slate-700">Introduction to Algorithms (CLRS), Chapter 24 (Single-Source Shortest Paths)</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 text-right">
+<span class="text-[10px] text-slate-400">Response time: 84ms • Verified by TrustLearn Neural Verifier v2</span>
+</div>
+</div>
+</div>
+</div>
+<!-- END: TAB 3: VERIFY A CLAIM -->
+<!-- ============================================== -->
+<!-- TAB 4: MY LEARNING                             -->
+<!-- ============================================== -->
+<div class="tab-page hidden p-6 space-y-6" id="tab-learning">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="text-2xl font-extrabold text-slate-800">Enrolled Learning Modules</h2>
+<p class="text-sm text-slate-500">Track module completion, syllabus progress, and test readiness</p>
+</div>
+<span class="text-xs font-bold text-blue-600 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl">4 Courses in Progress</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+<!-- Module 1 -->
+<div class="bg-white p-5 rounded-2xl border border-slate-200/80 card-shadow space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">Computer Science</span>
+<span class="text-xs font-bold text-slate-700">85% Complete</span>
+</div>
+<h3 class="font-bold text-slate-800 text-base">Data Structures &amp; Algorithm Mastery</h3>
+<p class="text-xs text-slate-500">12 of 16 lessons completed • Current topic: Graph shortest paths</p>
+<div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-blue-600 rounded-full" style="width: 85%"></div>
+</div>
+</div>
+<!-- Module 2 -->
+<div class="bg-white p-5 rounded-2xl border border-slate-200/80 card-shadow space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">Mathematics</span>
+<span class="text-xs font-bold text-slate-700">72% Complete</span>
+</div>
+<h3 class="font-bold text-slate-800 text-base">Discrete Mathematics &amp; Proof Techniques</h3>
+<p class="text-xs text-slate-500">9 of 14 lessons completed • Current topic: Set theory and induction</p>
+<div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-emerald-500 rounded-full" style="width: 72%"></div>
+</div>
+</div>
+<!-- Module 3 -->
+<div class="bg-white p-5 rounded-2xl border border-slate-200/80 card-shadow space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-lg">Physics</span>
+<span class="text-xs font-bold text-slate-700">60% Complete</span>
+</div>
+<h3 class="font-bold text-slate-800 text-base">Classical Mechanics &amp; Thermodynamics</h3>
+<p class="text-xs text-slate-500">6 of 10 lessons completed • Current topic: Work energy theorem</p>
+<div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-purple-600 rounded-full" style="width: 60%"></div>
+</div>
+</div>
+<!-- Module 4 -->
+<div class="bg-white p-5 rounded-2xl border border-slate-200/80 card-shadow space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg">English</span>
+<span class="text-xs font-bold text-slate-700">45% Complete</span>
+</div>
+<h3 class="font-bold text-slate-800 text-base">Academic Argumentation &amp; Analytical Writing</h3>
+<p class="text-xs text-slate-500">4 of 10 lessons completed • Current topic: Rhetorical strategies</p>
+<div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-amber-500 rounded-full" style="width: 45%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- END: TAB 4: MY LEARNING -->
+<!-- ============================================== -->
+<!-- TAB 5: SETTINGS & BACKEND CONFIG               -->
+<!-- ============================================== -->
+<div class="tab-page hidden p-6 space-y-6" id="tab-settings">
+<div>
+<h2 class="text-2xl font-extrabold text-slate-800">System Settings &amp; API Configuration</h2>
+<p class="text-sm text-slate-500">Manage student environment variables, backend diagnostic endpoints, and telemetry preferences.</p>
+</div>
+<div class="bg-white p-6 rounded-2xl border border-slate-200/80 card-shadow max-w-2xl space-y-5">
+<div>
+<label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Backend API Base URL (VITE_API_BASE_URL)</label>
+<input class="w-full text-sm p-3 border border-slate-200 rounded-xl font-mono focus:ring-2 focus:ring-blue-500" id="api-base-url-input" type="text" value="https://api.trustlearn.internal/v1"/>
+</div>
+<div>
+<label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Selected Student Context ID</label>
+<input class="w-full text-sm p-3 border border-slate-200 rounded-xl bg-slate-50 text-slate-600 font-mono" readonly="" type="text" value="STU-1042 (John Smith)"/>
+</div>
+<div class="pt-2 flex items-center gap-3">
+<button class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm" onclick="pingHealthCheck()">
+            Ping Backend Health (GET /api/v1/health)
+          </button>
+<span class="text-xs font-semibold text-emerald-600 hidden" id="health-result">✓ 200 OK (Latency: 28ms)</span>
+</div>
+</div>
+</div>
+<!-- END: TAB 5: SETTINGS & BACKEND CONFIG -->
+<!-- ============================================== -->
+<!-- TAB 6: HOME OVERVIEW                           -->
+<!-- ============================================== -->
+<div class="tab-page hidden p-6 space-y-6" id="tab-home">
+<div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl p-8 text-white card-shadow">
+<h2 class="text-3xl font-black mb-2">Welcome to TrustLearn Portal</h2>
+<p class="text-blue-100 text-sm max-w-xl leading-relaxed">
+          The verified intelligent learning system designed to help you conquer challenging STEM topics with evidence-grounded feedback and zero hallucinated curriculum.
+        </p>
+<button class="mt-5 px-5 py-2.5 bg-white text-blue-600 rounded-xl text-xs font-extrabold shadow hover:bg-blue-50 transition-colors" onclick="switchTab('performance')">
+          Open Performance Dashboard →
+        </button>
+</div>
+</div>
+<!-- END: TAB 6: HOME OVERVIEW -->
+</main>
+<!-- END: Main Dashboard Content Area -->
+<!-- BEGIN: Interactive Navigation & Claim Verification JavaScript -->
+<script data-purpose="tab-switching-and-verification">
+    // Switch between Sidebar tabs
+    function switchTab(tabId) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-page').forEach(page => {
+        page.classList.add('hidden');
+      });
+
+      // Show selected tab
+      const targetPage = document.getElementById('tab-' + tabId);
+      if (targetPage) {
+        targetPage.classList.remove('hidden');
+      }
+
+      // Update nav button active states
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-50', 'text-blue-600', 'font-semibold', 'shadow-sm');
+        btn.classList.add('text-slate-500', 'font-medium');
+        const icon = btn.querySelector('svg');
+        if (icon) {
+          icon.classList.remove('text-blue-600');
+          icon.classList.add('text-slate-400');
+        }
+      });
+
+      const activeBtn = document.getElementById('nav-' + tabId);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-blue-50', 'text-blue-600', 'font-semibold', 'shadow-sm');
+        activeBtn.classList.remove('text-slate-500', 'font-medium');
+        const activeIcon = activeBtn.querySelector('svg');
+        if (activeIcon) {
+          activeIcon.classList.add('text-blue-600');
+          activeIcon.classList.remove('text-slate-400');
+        }
+      }
+
+      // Scroll window to top when changing tab
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Verify claim interactive handler
+    function runVerification() {
+      const claimText = document.getElementById('claim-input').value.toLowerCase();
+      const verdictBadge = document.getElementById('verdict-badge');
+      const trustScore = document.getElementById('verdict-trustscore');
+      const riskScore = document.getElementById('verdict-risk');
+      const explanation = document.getElementById('verdict-explanation');
+
+      // Visual feedback loading state
+      verdictBadge.innerHTML = 'ANALYZING CORPUS...';
+      verdictBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 animate-pulse';
+
+      setTimeout(() => {
+        if (claimText.includes('negative') || claimText.includes('dijkstra')) {
+          // Contradiction scenario
+          verdictBadge.innerHTML = 'CONTRADICTED (HIGH HALLUCINATION RISK)';
+          verdictBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200';
+          trustScore.innerText = '12 / 100';
+          trustScore.className = 'text-2xl font-black text-rose-600';
+          riskScore.innerText = '88%';
+          riskScore.className = 'text-2xl font-black text-rose-600';
+          explanation.innerHTML = '<strong class="text-rose-600">Factual Inaccuracy Detected:</strong> Dijkstra\'s algorithm operates under greedy non-negative assumption. When negative weight cycles exist, shortest paths can loop to -infinity, causing incorrect termination. Use <strong class="text-slate-800">Bellman-Ford</strong> instead.';
+        } else {
+          // Supported scenario
+          verdictBadge.innerHTML = 'SUPPORTED BY VERIFIED EVIDENCE';
+          verdictBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200';
+          trustScore.innerText = '96 / 100';
+          trustScore.className = 'text-2xl font-black text-emerald-600';
+          riskScore.innerText = '4%';
+          riskScore.className = 'text-2xl font-black text-emerald-600';
+          explanation.innerHTML = '<strong class="text-emerald-600">Corpus Validated:</strong> The stated mathematical definition matches standard computer science literature. High alignment with textbook citations and algorithm proof properties.';
+        }
+      }, 350);
+    }
+
+    // Diagnostic API health check ping simulator
+    function pingHealthCheck() {
+      const resultSpan = document.getElementById('health-result');
+      resultSpan.classList.remove('hidden');
+      resultSpan.innerText = 'Pinging...';
+      resultSpan.className = 'text-xs font-semibold text-slate-500';
+
+      setTimeout(() => {
+        resultSpan.innerText = '✓ 200 OK (GET /health latency: 28ms)';
+        resultSpan.className = 'text-xs font-semibold text-emerald-600';
+      }, 200);
+    }
+  </script>
+<!-- END: Interactive Navigation & Claim Verification JavaScript -->
+</body></html>

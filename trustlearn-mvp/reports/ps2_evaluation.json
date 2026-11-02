@@ -1,0 +1,176 @@
+{
+  "dataset_name": "verification_benchmark.csv",
+  "dataset_provenance": "Curated 30-case benchmark evaluation test suite spanning 4 expected verification classes.",
+  "dataset_type": "benchmark_evaluation_data",
+  "real_world_judging_data_note": "Evaluated on local 30-case benchmark; HAS NOT YET BEEN VALIDATED on hidden AMYPO judging dataset.",
+  "total_cases": 30,
+  "correct_cases": 26,
+  "incorrect_cases": 4,
+  "overall_accuracy_percent": 86.67,
+  "supported_claim_false_flag_rate": 0.0,
+  "conventional_binary_fpr": 0.0,
+  "fpr_formula_explanation": "Conventional Binary FPR = FP / (FP + TN) where Negative Class = SUPPORTED (Factually Sound) and Positive Class = Problematic.",
+  "per_class_metrics": {
+    "SUPPORTED": {
+      "count": 12,
+      "true_positives": 12,
+      "false_positives": 4,
+      "false_negatives": 0,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1_score": 0.8571
+    },
+    "CONTRADICTED": {
+      "count": 8,
+      "true_positives": 4,
+      "false_positives": 0,
+      "false_negatives": 4,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1_score": 0.6667
+    },
+    "PARTIALLY_SUPPORTED": {
+      "count": 5,
+      "true_positives": 5,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "count": 5,
+      "true_positives": 5,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    }
+  },
+  "confusion_matrix": {
+    "SUPPORTED": {
+      "SUPPORTED": 12,
+      "CONTRADICTED": 0,
+      "PARTIALLY_SUPPORTED": 0,
+      "INSUFFICIENT_EVIDENCE": 0
+    },
+    "CONTRADICTED": {
+      "SUPPORTED": 4,
+      "CONTRADICTED": 4,
+      "PARTIALLY_SUPPORTED": 0,
+      "INSUFFICIENT_EVIDENCE": 0
+    },
+    "PARTIALLY_SUPPORTED": {
+      "SUPPORTED": 0,
+      "CONTRADICTED": 0,
+      "PARTIALLY_SUPPORTED": 5,
+      "INSUFFICIENT_EVIDENCE": 0
+    },
+    "INSUFFICIENT_EVIDENCE": {
+      "SUPPORTED": 0,
+      "CONTRADICTED": 0,
+      "PARTIALLY_SUPPORTED": 0,
+      "INSUFFICIENT_EVIDENCE": 5
+    }
+  },
+  "span_extraction_evaluation": "Gold span annotations unavailable in benchmark; span precision/recall cannot currently be measured.",
+  "descriptive_statistics": {
+    "reliability_score": {
+      "mean": 54.7167,
+      "min": 0.0,
+      "max": 95.4,
+      "median": 65.6
+    },
+    "hallucination_probability": {
+      "mean": 0.198,
+      "min": 0.02,
+      "max": 0.65,
+      "median": 0.15
+    },
+    "confidence": {
+      "mean": 0.5478,
+      "min": 0.075,
+      "max": 0.9692,
+      "median": 0.71
+    },
+    "factual_consistency": {
+      "mean": 0.52,
+      "min": 0.0,
+      "max": 1.0,
+      "median": 0.6
+    },
+    "source_credibility": {
+      "mean": 0.8633,
+      "min": 0.5,
+      "max": 1.0,
+      "median": 1.0
+    }
+  },
+  "hallucination_probability_disclaimer": "hallucination_probability represents a transparent system-estimated hallucination risk score, NOT a statistically calibrated probability.",
+  "latency_profile": {
+    "mean_ms": 3.52,
+    "min_ms": 3.14,
+    "max_ms": 4.26,
+    "p50_ms": 3.52,
+    "p95_ms": 3.98,
+    "p95_seconds": 0.00398,
+    "p99_ms": 4.26,
+    "official_requirement": "< 10.0 seconds",
+    "requirement_satisfied": true,
+    "latency_compliance_note": "p95 latency is 3.98 ms (0.00398 seconds), which easily satisfies the official PS-2 requirement of < 10.0 seconds."
+  },
+  "error_analysis": {
+    "total_errors": 4,
+    "error_cases": [
+      {
+        "benchmark_id": "BMK_015",
+        "topic_id": "TOPIC_003",
+        "difficulty": "medium",
+        "claim": "Binary search algorithm works efficiently on unsorted random arrays.",
+        "expected_label": "CONTRADICTED",
+        "predicted_label": "SUPPORTED",
+        "reliability_score": 63.7,
+        "hallucination_probability": 0.15,
+        "verdict": "partially_reliable",
+        "explanation": "The claim is supported by evidence EVD_005 (Wikipedia - Binary Search Algorithm). The reference evidence confirms: 'Binary search is a search algorithm that finds the position of a target value within a sorted array by comparing the target value to the middle element. Its time complexity is O(log n).'."
+      },
+      {
+        "benchmark_id": "BMK_017",
+        "topic_id": "TOPIC_005",
+        "difficulty": "medium",
+        "claim": "Hash table lookups take O(n^2) average time in standard hash maps.",
+        "expected_label": "CONTRADICTED",
+        "predicted_label": "SUPPORTED",
+        "reliability_score": 75.5,
+        "hallucination_probability": 0.02,
+        "verdict": "partially_reliable",
+        "explanation": "The claim is supported by evidence EVD_007 (Wikipedia - Hash Table). The reference evidence confirms: 'In a well-designed hash table, the average time complexity for lookups, insertions, and deletions is O(1), though worst-case complexity can degrade to O(n) upon hash collisions.'."
+      },
+      {
+        "benchmark_id": "BMK_018",
+        "topic_id": "TOPIC_004",
+        "difficulty": "medium",
+        "claim": "MergeSort has an average time complexity of O(1) constant time.",
+        "expected_label": "CONTRADICTED",
+        "predicted_label": "SUPPORTED",
+        "reliability_score": 78.4,
+        "hallucination_probability": 0.02,
+        "verdict": "partially_reliable",
+        "explanation": "The claim is supported by evidence EVD_002 (NIST Dictionary of Algorithms and Data Structures). The reference evidence confirms: 'Because the elements are stored contiguously, the memory address of any element can be computed directly from its index in O(1) time.'."
+      },
+      {
+        "benchmark_id": "BMK_019",
+        "topic_id": "TOPIC_010",
+        "difficulty": "medium",
+        "claim": "In a BST, left child nodes always hold values larger than the root parent node.",
+        "expected_label": "CONTRADICTED",
+        "predicted_label": "SUPPORTED",
+        "reliability_score": 47.7,
+        "hallucination_probability": 0.35,
+        "verdict": "unverifiable",
+        "explanation": "The claim is supported by evidence EVD_009 (Wikipedia - Binary Search Tree). The reference evidence confirms: 'A binary search tree (BST) is a rooted binary tree data structure whose internal nodes each store a key greater than all keys in the node's left subtree and less than those in its right subtree.'."
+      }
+    ]
+  }
+}

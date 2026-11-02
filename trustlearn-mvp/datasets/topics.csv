@@ -1,0 +1,13 @@
+topic_id,topic_name,subject,description,difficulty,prerequisite_topic_ids
+TOPIC_001,Arrays,Data Structures,Fundamental contiguous memory data structures storing ordered elements accessible by index.,easy,
+TOPIC_002,Strings,Data Structures,"Sequence of characters, string immutability, and string pattern searching operations.",easy,TOPIC_001
+TOPIC_003,Searching,Algorithms,Linear search and binary search algorithms for finding elements in collections.,easy,TOPIC_001
+TOPIC_004,Sorting,Algorithms,Comparison and non-comparison sorting algorithms including QuickSort and MergeSort.,medium,TOPIC_001
+TOPIC_005,Hashing,Data Structures,"Hash tables, hash functions, load factors, and collision resolution techniques.",medium,TOPIC_001
+TOPIC_006,Linked Lists,Data Structures,Linear data structures where elements are stored in nodes pointing to adjacent nodes.,medium,TOPIC_001
+TOPIC_007,Stacks,Data Structures,Last-In-First-Out (LIFO) abstract data type for call stacks and expression parsing.,medium,TOPIC_006
+TOPIC_008,Queues,Data Structures,First-In-First-Out (FIFO) abstract data type for task scheduling and buffering.,medium,TOPIC_006
+TOPIC_009,Recursion,Programming Concepts,"Functions calling themselves to solve subproblems, base cases, and stack frames.",medium,TOPIC_007
+TOPIC_010,Trees,Data Structures,"Hierarchical tree structures including binary trees, BSTs, and tree traversals.",hard,TOPIC_006|TOPIC_007
+TOPIC_011,Graphs,Data Structures,"Networks of vertices connected by edges, graph representations, BFS, and DFS.",hard,TOPIC_008|TOPIC_010
+TOPIC_012,Dynamic Programming,Algorithms,Algorithmic technique solving complex problems by breaking them into overlapping subproblems.,hard,TOPIC_001|TOPIC_009

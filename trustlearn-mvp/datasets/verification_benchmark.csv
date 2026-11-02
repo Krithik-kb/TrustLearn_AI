@@ -1,0 +1,31 @@
+benchmark_id,topic_id,claim,expected_label,evidence_id,difficulty,reason
+BMK_001,TOPIC_001,"Array elements are stored in adjacent, contiguous memory locations.",SUPPORTED,EVD_001,easy,Claim directly matches evidence describing array contiguous memory placement.
+BMK_002,TOPIC_001,Computing the memory address of an array element via index runs in constant time.,SUPPORTED,EVD_002,easy,Evidence explicitly confirms index-based address calculation occurs in O(1) time.
+BMK_003,TOPIC_007,A stack follows the Last-In-First-Out (LIFO) protocol.,SUPPORTED,EVD_003,easy,Claim matches stack LIFO definition in evidence EVD_003.
+BMK_004,TOPIC_008,Queues process elements according to First-In-First-Out ordering.,SUPPORTED,EVD_004,easy,Claim aligns with queue FIFO sequence definition.
+BMK_005,TOPIC_003,Binary search algorithm exhibits logarithmic time complexity on sorted input.,SUPPORTED,EVD_005,easy,Evidence explicitly states binary search time complexity is O(log n) on sorted arrays.
+BMK_006,TOPIC_006,Elements in a linked list contain references to neighboring nodes.,SUPPORTED,EVD_006,easy,Evidence explains linked list elements point to next nodes.
+BMK_007,TOPIC_005,Average case lookup time in hash tables is O(1).,SUPPORTED,EVD_007,easy,Evidence explicitly verifies O(1) average lookup time complexity.
+BMK_008,TOPIC_004,MergeSort guarantees O(n log n) performance even in worst-case scenarios.,SUPPORTED,EVD_008,medium,Evidence confirms worst-case MergeSort time complexity is O(n log n).
+BMK_009,TOPIC_010,"In a BST, keys in the left child subtree are smaller than the root key.",SUPPORTED,EVD_009,medium,Evidence defines BST property regarding left subtree key ordering.
+BMK_010,TOPIC_012,Dynamic programming is applicable when problems contain overlapping subproblems.,SUPPORTED,EVD_010,medium,Evidence explicitly states dynamic programming requires overlapping subproblems.
+BMK_011,TOPIC_009,Recursive functions must include a base case to avoid infinite execution.,SUPPORTED,EVD_011,easy,Evidence confirms recursion terminates when base case is met.
+BMK_012,TOPIC_011,Breadth-first graph traversal relies on a FIFO queue data structure.,SUPPORTED,EVD_012,medium,Evidence confirms BFS uses a queue to track frontier vertices.
+BMK_013,TOPIC_007,A stack removes elements in First-In-First-Out order.,CONTRADICTED,EVD_003,easy,"Evidence states stack is LIFO, directly contradicting the FIFO claim."
+BMK_014,TOPIC_008,A queue pops the most recently inserted item first.,CONTRADICTED,EVD_004,easy,"Popping most recently inserted item is LIFO, contradicting queue FIFO behavior in evidence."
+BMK_015,TOPIC_003,Binary search algorithm works efficiently on unsorted random arrays.,CONTRADICTED,EVD_005,medium,Evidence explicitly specifies binary search requires a sorted array.
+BMK_016,TOPIC_001,Array elements are scattered randomly across disconnected heap addresses.,CONTRADICTED,EVD_001,easy,"Evidence specifies array memory is stored contiguously, contradicting disconnected random storage."
+BMK_017,TOPIC_005,Hash table lookups take O(n^2) average time in standard hash maps.,CONTRADICTED,EVD_007,medium,"Evidence states average time complexity is O(1), contradicting O(n^2)."
+BMK_018,TOPIC_004,MergeSort has an average time complexity of O(1) constant time.,CONTRADICTED,EVD_008,medium,"Evidence states MergeSort complexity is O(n log n), contradicting O(1)."
+BMK_019,TOPIC_010,"In a BST, left child nodes always hold values larger than the root parent node.",CONTRADICTED,EVD_009,medium,Evidence specifies left child keys are smaller than root key.
+BMK_020,TOPIC_011,Breadth-First Search (BFS) uses a LIFO stack for level order traversal.,CONTRADICTED,EVD_012,hard,"Evidence specifies BFS uses a FIFO queue, contradicting LIFO stack usage."
+BMK_021,TOPIC_005,Hash tables guarantee O(1) lookup time under all circumstances without exception.,PARTIALLY_SUPPORTED,EVD_007,hard,"Evidence supports O(1) for average cases, but notes worst-case degrades to O(n) under collisions."
+BMK_022,TOPIC_001,Arrays allow constant time access and instant O(1) insertion at any position.,PARTIALLY_SUPPORTED,EVD_002,medium,"Evidence supports O(1) index access, but arbitrary insertion requires O(n) element shifting."
+BMK_023,TOPIC_006,Linked lists consist of pointer nodes and provide O(1) access to any element by index.,PARTIALLY_SUPPORTED,EVD_006,hard,"Evidence supports pointer node structure, but indexed access requires sequential traversal O(n)."
+BMK_024,TOPIC_010,Binary search trees organize keys hierarchically and guarantee O(log n) tree height.,PARTIALLY_SUPPORTED,EVD_009,hard,"Evidence supports key ordering hierarchy, but un-balanced BSTs can degenerate to height O(n)."
+BMK_025,TOPIC_012,Dynamic programming breaks problems into subproblems and always uses recursive memoization.,PARTIALLY_SUPPORTED,EVD_010,medium,"Evidence supports subproblem decomposition, but DP can also be implemented via iterative tabulation."
+BMK_026,TOPIC_001,Quantum arrays execute matrix multiplication in sub-nanosecond speeds.,INSUFFICIENT_EVIDENCE,EVD_001,hard,"Evidence covers classical contiguous array memory storage, containing no quantum speed claim details."
+BMK_027,TOPIC_007,Stack data structures were invented by Alan Turing in 1946 in Cambridge.,INSUFFICIENT_EVIDENCE,EVD_003,medium,"Evidence defines functional LIFO stack mechanics, without mentioning historical inventor facts."
+BMK_028,TOPIC_004,MergeSort is the default sorting algorithm used in all banking software hardware.,INSUFFICIENT_EVIDENCE,EVD_008,medium,"Evidence discusses divide-and-conquer complexity, not industry domain deployment facts."
+BMK_029,TOPIC_011,Graph traversals consume 40% less battery power on mobile GPU hardware.,INSUFFICIENT_EVIDENCE,EVD_012,hard,"Evidence describes BFS queue traversal mechanics, providing no hardware power metrics."
+BMK_030,TOPIC_002,Strings encoded in UTF-32 compress 80% better than UTF-8 in database storage.,INSUFFICIENT_EVIDENCE,EVD_014,hard,"Evidence discusses Python string immutability, not UTF database compression rates."
