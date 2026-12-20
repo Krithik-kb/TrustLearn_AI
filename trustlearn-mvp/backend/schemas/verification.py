@@ -21,6 +21,7 @@ class EvidenceItem(BaseModel):
     source_type: str = Field(..., description="Category of source material")
     source_authority: str = Field(..., description="Trust authority rating (high, medium, low)")
     relevance_score: float = Field(..., ge=0.0, le=1.0, description="Lexical relevance score of evidence to input claim")
+    synthetic: bool = Field(default=False, description="True if evidence record is synthetic rather than externally verified")
 
 
 class VerificationSignals(BaseModel):

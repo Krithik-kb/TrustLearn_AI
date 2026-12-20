@@ -260,3 +260,52 @@ class TestVerificationBenchmarkDataset:
             assert label in allowed_labels, f"Invalid expected_label '{label}' in benchmark {r['benchmark_id']}"
 
 
+class TestVerificationBenchmarkV2Dataset:
+    """Validations for held-out verification_benchmark_v2.csv and gold span annotations."""
+
+    rows: List[Dict[str, str]]
+    topic_ids: Set[str]
+    evidence_ids: Set[str]
+
+    def setup_method(self) -> None:
+        self.rows = load_csv("verification_benchmark_v2.csv")
+        self.topic_ids = {r["topic_id"] for r in load_csv("topics.csv")}
+        self.evidence_ids = {r["evidence_id"] for r in load_csv("evidence.csv")}
+
+    def test_required_columns_and_unique_ids(self) -> None:
+        required = {
+            "benchmark_id", "topic_id", "claim", "expected_label",
+            "evidence_id", "category", "difficulty", "gold_flagged_spans", "reason",
+        }
+        assert len(self.rows) >= 30
+        assert required.issubset(set(self.rows[0].keys()))
+        ids = [r["benchmark_id"] for r in self.rows]
+        assert len(ids) == len(set(ids)), "Duplicate benchmark_id found in verification_benchmark_v2.csv"
+
+    def test_foreign_keys_and_labels(self) -> None:
+        allowed_labels = {"SUPPORTED", "CONTRADICTED", "PARTIALLY_SUPPORTED", "INSUFFICIENT_EVIDENCE"}
+        for r in self.rows:
+            assert r["topic_id"] in self.topic_ids
+            assert r["evidence_id"] in self.evidence_ids
+            assert r["expected_label"] in allowed_labels
+
+    def test_gold_span_bounds_and_exact_substrings(self) -> None:
+        import json
+        allowed_labels = {"CONTRADICTED", "PARTIALLY_SUPPORTED", "INSUFFICIENT_EVIDENCE"}
+        for r in self.rows:
+            claim = r["claim"]
+            spans = json.loads(r["gold_flagged_spans"])
+            assert isinstance(spans, list)
+            if r["expected_label"] == "SUPPORTED":
+                assert spans == []
+            else:
+                assert len(spans) >= 1
+            for s in spans:
+                start, end, lbl = s["start"], s["end"], s["label"]
+                assert lbl in allowed_labels
+                assert isinstance(start, int) and isinstance(end, int)
+                assert 0 <= start < end <= len(claim)
+                sub = claim[start:end]
+                assert sub == sub.strip() and len(sub) > 0
+
+

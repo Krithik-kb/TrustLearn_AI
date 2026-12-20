@@ -1,0 +1,819 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — TrustLearn</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FFF5ED',
+        'secondary-blue': '#EDF7FF',
+        'card-white': '#FFFFFF',
+        'accent-blue': '#3A6EA5',
+        'status-purple': '#6D4AFF',
+        'on-status-purple': '#FFFFFF',
+        'status-purple-container': '#F1EEFF',
+        'on-status-purple-container': '#3B2099',
+        'status-teal': '#0F766E',
+        'on-status-teal': '#FFFFFF',
+        'status-teal-container': '#E6F7F5',
+        'on-status-teal-container': '#0B4F4A',
+        'status-green': '#15803D',
+        'on-status-green': '#FFFFFF',
+        'status-green-container': '#EAF7EE',
+        'on-status-green-container': '#0E5829',
+        'status-orange': '#C2410C',
+        'on-status-orange': '#FFFFFF',
+        'status-orange-container': '#FFF0E6',
+        'on-status-orange-container': '#7C2D12',
+        'light-primary': '#1B558B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3A6EA5',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EDF7FF',
+        'light-on-secondary-container': '#1E293B',
+        'light-tertiary': '#0F766E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E6F7F5',
+        'light-on-tertiary-container': '#0B4F4A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF5ED',
+        'light-on-background': '#111C2D',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F5EAE0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF9F4',
+        'light-surface-container': '#EDF7FF',
+        'light-surface-container-high': '#E2EFFA',
+        'light-surface-container-highest': '#D8E8F7',
+        'light-on-surface': '#111C2D',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#42474F',
+        'light-outline': '#5D6D82',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#1E293B',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#9FCAFF',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+        'dark-primary': '#9FCAFF',
+        'dark-on-primary': '#003259',
+        'dark-primary-container': '#3A6EA5',
+        'dark-on-primary-container': '#E4EEFF',
+        'dark-secondary': '#BEC8D0',
+        'dark-on-secondary': '#283238',
+        'dark-secondary-container': '#1E293B',
+        'dark-on-secondary-container': '#E2E8F0',
+        'dark-tertiary': '#5EEAD4',
+        'dark-on-tertiary': '#042F2E',
+        'dark-tertiary-container': '#134E4A',
+        'dark-on-tertiary-container': '#CCFBF1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#1E293B',
+        'dark-surface-dim': '#0F172A',
+        'dark-surface-bright': '#334155',
+        'dark-surface-container-lowest': '#0F172A',
+        'dark-surface-container-low': '#1E293B',
+        'dark-surface-container': '#243247',
+        'dark-surface-container-high': '#2C3D55',
+        'dark-surface-container-highest': '#334155',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#475569',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#1E293B',
+        'dark-inverse-primary': '#1B558B',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-scrim/40 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 w-[260px] min-h-[1024px] bg-light-surface border-r border-light-outline-variant flex flex-col justify-between p-gutter-md transform -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand Header -->
+        <a href="../home/Home.html" class="flex items-center gap-3 px-2 py-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <div class="w-10 h-10 rounded-md bg-light-surface-container border border-light-outline-variant flex items-center justify-center shrink-0">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6.5C4 5.67157 4.67157 5 5.5 5H11V19H5.5C4.67157 19 4 18.3284 4 17.5V6.5Z" fill="#EDF7FF" stroke="#1B558B" stroke-width="1.75"></path>
+              <path d="M20 6.5C20 5.67157 19.3284 5 18.5 5H13V19H18.5C19.3284 19 20 18.3284 20 17.5V6.5Z" fill="#FFFFFF" stroke="#1B558B" stroke-width="1.75"></path>
+              <path d="M9.5 11.5L11.5 13.5L15 9.5" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface leading-tight">TrustLearn</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline">Learn smarter. Trust what you learn.</span>
+          </div>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+          <a href="../home/Home.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="../performance/Performance.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg">Performance</span>
+          </a>
+          <a href="../recommendations/Recommendations.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg">Recommendations</span>
+          </a>
+          <a href="../verify-claim/VerifyClaim.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="label-lg">Verify a Claim</span>
+            </span>
+            <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-status-teal-container text-on-status-teal-container font-label text-label-sm">AI</span>
+          </a>
+          <a href="../my-learning/MyLearning.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg">My Learning</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Student Summary Card -->
+      <div class="bg-light-surface-container rounded-lg border border-light-outline-variant p-gutter-md flex flex-col gap-2">
+        <div class="flex items-center gap-3">
+          <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-lg shrink-0">ML</div>
+          <div class="min-w-0">
+            <p id="sidebar-student-name" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface truncate">Maya Lin</p>
+            <p id="sidebar-student-meta" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant truncate">B.S. Data Science · Year 2</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Avg TrustScore</span>
+          <span id="sidebar-trust-score" data-design-text-token="label-md" class="font-mono text-mono-sm text-status-teal tabular-nums">94.2%</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Sticky Top Navigation Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-light-surface border-b border-light-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm flex-1 max-w-xl">
+          <button type="button" onclick="toggleSidebar(true)" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="relative flex-1">
+            <span aria-hidden="true" class="material-symbols-outlined text-light-outline text-[20px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+            <input id="global-search" type="search" placeholder="Search topics, recommendations, or verified claims..." class="w-full pl-10 pr-4 py-2 rounded-full bg-light-surface-variant border border-light-outline-variant text-light-on-surface font-body text-body-md placeholder:text-light-outline focus:bg-light-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm relative">
+          <!-- Notifications Button -->
+          <button id="notif-btn" type="button" onclick="togglePopover(&#39;notif-popover&#39;)" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-status-orange border-2 border-light-surface"></span>
+          </button>
+
+          <!-- Student Switcher & Profile Menu -->
+          <button id="profile-btn" type="button" onclick="togglePopover(&#39;profile-popover&#39;)" class="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-light-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+            <div id="topbar-avatar" class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md">ML</div>
+            <span id="topbar-student-name" data-design-text-token="label-lg" class="hidden sm:inline font-label text-label-lg text-light-on-surface">Maya Lin</span>
+            <span class="material-symbols-outlined text-[18px] text-light-outline">expand_more</span>
+          </button>
+
+          <!-- Notifications Popover -->
+          <div id="notif-popover" hidden class="absolute right-12 top-12 w-80 bg-light-surface rounded-lg border border-light-outline-variant shadow-lg p-gutter-md z-30">
+            <div class="flex items-center justify-between pb-2 mb-2 border-b border-light-outline-variant">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Notifications</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">2 unread</span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <div class="p-2.5 rounded-md bg-light-surface-container">
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Claim Verification Complete</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Your climate statistics claim was rated PARTIALLY_SUPPORTED.</p>
+              </div>
+              <div class="p-2.5 rounded-md bg-light-surface-variant">
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">New Adaptive Recommendation</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Bayesian Inference prerequisites unlocked.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile & Student Switcher Popover -->
+          <div id="profile-popover" hidden class="absolute right-0 top-12 w-72 bg-light-surface rounded-lg border border-light-outline-variant shadow-lg p-gutter-md z-30">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-outline mb-2">Switch Student Profile (API Context)</p>
+            <div class="flex flex-col gap-1 mb-3">
+              <button type="button" onclick="selectStudent(&#39;maya&#39;)" class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-light-surface-container text-left">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Maya Lin</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-status-teal">78.4% Mastery</span>
+              </button>
+              <button type="button" onclick="selectStudent(&#39;daniel&#39;)" class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-light-surface-container text-left">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Daniel Okafor</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-status-green">86.2% Mastery</span>
+              </button>
+              <button type="button" onclick="selectStudent(&#39;sofia&#39;)" class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-light-surface-container text-left">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Sofia Alvarez</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-status-orange">54.0% Mastery</span>
+              </button>
+            </div>
+            <div class="pt-2 border-t border-light-outline-variant flex flex-col gap-1">
+              <a href="../settings/Settings.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-light-surface-variant text-light-on-surface font-label text-label-lg">
+                <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+                <span data-design-text-token="label-lg">Account Settings</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-md lg:p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Top Hero Section with 3D Learning Orb Placeholder -->
+        <section class="bg-light-surface rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+          <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-2">
+              <span data-design-text-token="label-md" class="px-3 py-1 rounded-full bg-light-surface-container text-light-primary font-label text-label-md">Adaptive Learning Active</span>
+              <span data-design-text-token="label-md" class="px-3 py-1 rounded-full bg-status-teal-container text-on-status-teal-container font-label text-label-md">Verified Evidence Engine</span>
+            </div>
+            <div>
+              <h1 id="hero-greeting" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">Good morning, Maya</h1>
+              <p id="hero-message" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant mt-1 max-w-prose text-pretty">
+                Your steady progress in Statistical Inference is paying off. Complete today&#39;s prerequisite check to unlock Bayesian Modeling.
+              </p>
+            </div>
+
+            <!-- Current Learning Progress Bar -->
+            <div class="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span id="hero-current-topic" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Current Focus: Hypothesis Testing &amp; p-Values</span>
+                <span id="hero-progress-pct" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">58.0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                <div id="hero-progress-bar" class="h-full rounded-full bg-light-primary transition-all duration-surface-enter" style="width: 58%"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span id="hero-next-step-hint" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Next: Complete 5-question diagnostic check</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <a href="../my-learning/MyLearning.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change shrink-0">
+                    <span data-design-text-token="label-lg">Continue Learning</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                  </a>
+                  <a href="../verify-claim/VerifyClaim.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change shrink-0">
+                    <span class="material-symbols-outlined text-[18px] text-status-teal" aria-hidden="true">verified_user</span>
+                    <span data-design-text-token="label-lg">Verify a Claim</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dedicated 3D Asset Placeholder: Floating Knowledge Sphere / Learning Orb -->
+          <div class="lg:col-span-4 flex flex-col items-center justify-center">
+            <div data-3d-slot="home-learning-orb" data-asset-type="glb-gltf-or-png" class="w-full max-w-[280px] aspect-square rounded-xl bg-light-surface-container border border-light-outline-variant flex flex-col items-center justify-center p-gutter-md relative">
+              <!-- Soft 3D Orb Placeholder Preview (Pastel Blue, Cream, Lavender, Teal) -->
+              <svg viewBox="0 0 200 200" class="w-40 h-40" aria-label="3D Knowledge Sphere Placeholder">
+                <defs>
+                  <radialGradient id="orbGrad" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#FFFFFF"></stop>
+                    <stop offset="45%" stop-color="#D2E4FF"></stop>
+                    <stop offset="85%" stop-color="#9FCAFF"></stop>
+                    <stop offset="100%" stop-color="#6D97C7"></stop>
+                  </radialGradient>
+                </defs>
+                <!-- Subtle orbit rings -->
+                <ellipse cx="100" cy="100" rx="76" ry="26" transform="rotate(-22 100 100)" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 4"></ellipse>
+                <ellipse cx="100" cy="100" rx="72" ry="24" transform="rotate(28 100 100)" fill="none" stroke="#CBD5E1" stroke-width="1.5"></ellipse>
+                <!-- Main 3D Orb -->
+                <circle cx="100" cy="100" r="44" fill="url(#orbGrad)"></circle>
+                <!-- Interconnected Knowledge Nodes -->
+                <circle cx="36" cy="78" r="10" fill="#E6F7F5" stroke="#0F766E" stroke-width="2"></circle>
+                <circle cx="164" cy="74" r="11" fill="#F1EEFF" stroke="#6D4AFF" stroke-width="2"></circle>
+                <circle cx="148" cy="146" r="9" fill="#FFF5ED" stroke="#C2410C" stroke-width="2"></circle>
+                <circle cx="52" cy="138" r="8" fill="#EAF7EE" stroke="#15803D" stroke-width="2"></circle>
+              </svg>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-outline bg-light-surface px-2.5 py-1 rounded-full border border-light-outline-variant mt-2">3D Knowledge Orb · GLB Ready</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Overview Metric Cards -->
+        <section aria-label="Overview Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-gutter-md">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Overall Mastery</span>
+              <span class="w-8 h-8 rounded-md bg-light-surface-container text-light-primary flex items-center justify-center material-symbols-outlined text-[18px]" aria-hidden="true">school</span>
+            </div>
+            <p id="metric-mastery" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">78.4%</p>
+            <span id="metric-mastery-status" data-design-text-token="label-md" class="font-label text-label-md text-status-teal">Developing Tier</span>
+          </article>
+
+          <article class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Topics Mastered</span>
+              <span class="w-8 h-8 rounded-md bg-status-green-container text-on-status-green-container flex items-center justify-center material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            </div>
+            <p id="metric-mastered" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">8</p>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-status-green">80% and above</span>
+          </article>
+
+          <article class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">In Progress</span>
+              <span class="w-8 h-8 rounded-md bg-status-purple-container text-on-status-purple-container flex items-center justify-center material-symbols-outlined text-[18px]" aria-hidden="true">trending_up</span>
+            </div>
+            <p id="metric-developing" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">4</p>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-status-purple">60% – 79.9%</span>
+          </article>
+
+          <article class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Needs Improvement</span>
+              <span class="w-8 h-8 rounded-md bg-status-orange-container text-on-status-orange-container flex items-center justify-center material-symbols-outlined text-[18px]" aria-hidden="true">priority_high</span>
+            </div>
+            <p id="metric-weak" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">2</p>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-status-orange">Below 60%</span>
+          </article>
+
+          <article class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Assessments Logged</span>
+              <span class="w-8 h-8 rounded-md bg-status-teal-container text-on-status-teal-container flex items-center justify-center material-symbols-outlined text-[18px]" aria-hidden="true">assignment_turned_in</span>
+            </div>
+            <p id="metric-assessments" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">14</p>
+            <span id="metric-assessments-sub" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Avg score 81.5%</span>
+          </article>
+        </section>
+
+        <!-- Main Charts & Topic Mastery Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- A. Learning Performance Trend -->
+          <section class="lg:col-span-7 bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Learning Performance Trend</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Recorded assessment mastery across your last 6 submissions</p>
+              </div>
+              <button type="button" onclick="toggleTrendAvailability()" class="px-3 py-1.5 rounded-md bg-light-surface-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container transition-colors">
+                <span data-design-text-token="label-md" id="trend-toggle-label">Simulate Unavailable State</span>
+              </button>
+            </div>
+
+            <!-- Recorded Line Chart -->
+            <div id="trend-chart-container" class="w-full pt-2">
+              <svg viewBox="0 0 600 220" class="w-full h-52 overflow-visible" role="img" aria-label="Learning performance trend line chart">
+                <!-- Horizontal Grid Lines -->
+                <line x1="48" y1="20" x2="580" y2="20" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+                <line x1="48" y1="65" x2="580" y2="65" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+                <line x1="48" y1="110" x2="580" y2="110" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+                <line x1="48" y1="155" x2="580" y2="155" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+                <!-- Y-Axis Labels -->
+                <text x="38" y="24" text-anchor="end" fill="#5D6D82" font-size="11" font-family="Source Code Pro">100%</text>
+                <text x="38" y="69" text-anchor="end" fill="#5D6D82" font-size="11" font-family="Source Code Pro">80%</text>
+                <text x="38" y="114" text-anchor="end" fill="#5D6D82" font-size="11" font-family="Source Code Pro">60%</text>
+                <text x="38" y="159" text-anchor="end" fill="#5D6D82" font-size="11" font-family="Source Code Pro">40%</text>
+                <!-- Line Path -->
+                <path id="trend-line-path" d="M 80 120 L 176 104 L 272 92 L 368 96 L 464 78 L 560 68" fill="none" stroke="#1B558B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                <!-- Data Points -->
+                <g id="trend-points"></g>
+                <!-- X-Axis Labels -->
+                <text x="80" y="185" text-anchor="middle" fill="#5D6D82" font-size="11" font-family="Plus Jakarta Sans">Nov 02</text>
+                <text x="176" y="185" text-anchor="middle" fill="#5D6D82" font-size="11" font-family="Plus Jakarta Sans">Nov 11</text>
+                <text x="272" y="185" text-anchor="middle" fill="#5D6D82" font-size="11" font-family="Plus Jakarta Sans">Nov 19</text>
+                <text x="368" y="185" text-anchor="middle" fill="#5D6D82" font-size="11" font-family="Plus Jakarta Sans">Nov 28</text>
+                <text x="464" y="185" text-anchor="middle" fill="#5D6D82" font-size="11" font-family="Plus Jakarta Sans">Dec 06</text>
+                <text x="560" y="185" text-anchor="middle" fill="#5D6D82" font-size="11" font-family="Plus Jakarta Sans">Dec 14</text>
+              </svg>
+              <div id="trend-tooltip" class="mt-2 px-3 py-1.5 rounded-md bg-light-surface-container text-light-on-secondary-container font-body text-body-md flex items-center justify-between">
+                <span>Hover or select any assessment point to inspect recorded score.</span>
+                <span id="trend-tooltip-val" class="font-mono text-mono-sm text-light-primary tabular-nums">Dec 14 · 78.4%</span>
+              </div>
+            </div>
+
+            <!-- Honest Unavailable State -->
+            <div id="trend-unavailable" hidden class="bg-light-surface-variant rounded-lg border border-dashed border-light-outline-variant p-gutter-lg text-center flex flex-col items-center gap-2">
+              <span class="material-symbols-outlined text-[28px] text-light-outline" aria-hidden="true">info</span>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Historical trend unavailable</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-md">
+                No historical assessment time-series is available from the backend for this student yet. Complete at least 2 recorded assessments to view your real progression.
+              </p>
+            </div>
+          </section>
+
+          <!-- B. Subject-wise Performance -->
+          <section class="lg:col-span-5 bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Subject-wise Performance</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Mastery distribution across active academic domains</p>
+            </div>
+            <div id="subject-bars" class="flex flex-col gap-gutter-md">
+              <!-- Populated by JS per student -->
+            </div>
+          </section>
+        </div>
+
+        <!-- C. Topic Mastery Overview + D. Recent Activity + E. Recommended Next Steps + F. Learning Insights -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- C. Topic Mastery Overview -->
+          <section class="lg:col-span-6 bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Topic Mastery Overview</h2>
+              <a href="../performance/Performance.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary hover:underline">Full breakdown</a>
+            </div>
+            <div id="topic-mastery-list" class="flex flex-col gap-3"></div>
+          </section>
+
+          <!-- E. Recommended Next Steps -->
+          <section class="lg:col-span-6 bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Recommended Next Steps</h2>
+              <a href="../recommendations/Recommendations.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary hover:underline">See all</a>
+            </div>
+            <div id="home-recommendations-list" class="flex flex-col gap-3"></div>
+          </section>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- D. Recent Learning Activity -->
+          <section class="lg:col-span-6 bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Recent Learning Activity</h2>
+            <div id="recent-activity-list" class="flex flex-col gap-3"></div>
+          </section>
+
+          <!-- F. Learning Insights -->
+          <section class="lg:col-span-6 bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Learning Insights</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-gutter-md rounded-md bg-status-green-container text-on-status-green-container flex flex-col gap-1">
+                <span data-design-text-token="label-md" class="font-label text-label-md flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">thumb_up</span>
+                  Strengths
+                </span>
+                <p id="insight-strength" data-design-text-token="body-md" class="font-body text-body-md">Strong conceptual accuracy in Probability &amp; Evidence Evaluation (88%).</p>
+              </div>
+              <div class="p-gutter-md rounded-md bg-status-orange-container text-on-status-orange-container flex flex-col gap-1">
+                <span data-design-text-token="label-md" class="font-label text-label-md flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">build</span>
+                  Needs Attention
+                </span>
+                <p id="insight-weakness" data-design-text-token="body-md" class="font-body text-body-md">Hypothesis Testing &amp; p-Value interpretation below 60% threshold.</p>
+              </div>
+            </div>
+            <div class="p-gutter-md rounded-md bg-light-surface-container text-light-on-secondary-container flex items-start gap-3">
+              <span class="material-symbols-outlined text-light-primary text-[20px] mt-0.5" aria-hidden="true">lightbulb</span>
+              <div>
+                <p data-design-text-token="label-md" class="font-label text-label-md">Suggested Action</p>
+                <p id="insight-action" data-design-text-token="body-md" class="font-body text-body-md">Review &#34;Statistical Power &amp; Sample Size&#34; before attempting the Inference assessment.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const STUDENTS = {
+      maya: {
+        initials: 'ML',
+        name: 'Maya Lin',
+        firstName: 'Maya',
+        meta: 'B.S. Data Science · Year 2',
+        trustScore: '94.2%',
+        mastery: '78.4%',
+        masteryStatus: 'Developing Tier',
+        mastered: 8,
+        developing: 4,
+        weak: 2,
+        assessments: 14,
+        assessmentsSub: 'Avg score 81.5%',
+        currentTopic: 'Current Focus: Hypothesis Testing & p-Values',
+        progressPct: 58,
+        message: 'Your steady progress in Statistical Inference is paying off. Complete today\'s prerequisite check to unlock Bayesian Modeling.',
+        nextHint: 'Next: Complete 5-question diagnostic check',
+        trend: [64.0, 68.5, 72.0, 71.2, 76.0, 78.4],
+        subjects: [
+          { name: 'Probability & Foundations', score: 89, color: 'bg-status-green' },
+          { name: 'Critical Inquiry & Claim Eval', score: 84, color: 'bg-status-teal' },
+          { name: 'Statistical Inference', score: 58, color: 'bg-status-orange' },
+          { name: 'Linear Algebra for ML', score: 74, color: 'bg-status-purple' }
+        ],
+        topics: [
+          { name: 'Conditional Probability & Bayes', status: 'Mastery', pct: 91, badge: 'bg-status-green-container text-on-status-green-container' },
+          { name: 'Source Provenance & Bias', status: 'Mastery', pct: 86, badge: 'bg-status-green-container text-on-status-green-container' },
+          { name: 'Eigenvalues & Matrix Norms', status: 'Developing', pct: 72, badge: 'bg-status-purple-container text-on-status-purple-container' },
+          { name: 'Hypothesis Testing & p-Values', status: 'Needs Improvement', pct: 58, badge: 'bg-status-orange-container text-on-status-orange-container' }
+        ],
+        recs: [
+          { title: 'Statistical Power & Sample Size', type: 'Interactive Lab', trust: '96%', reason: 'Addresses your 58% Hypothesis Testing gap before Bayesian Modeling.' },
+          { title: 'Evaluating Peer-Reviewed Claims', type: 'Case Study', trust: '98%', reason: 'Reinforces evidence provenance skills with 3 real-world datasets.' }
+        ],
+        activity: [
+          { title: 'Completed Quiz: Conditional Probability', meta: 'Score 92% · Dec 14, 2026', icon: 'check_circle', tone: 'text-status-green' },
+          { title: 'Verified 2 Claims in Climate Science', meta: '1 Supported, 1 Partially Supported · Dec 13, 2026', icon: 'verified_user', tone: 'text-status-teal' },
+          { title: 'Viewed: Introduction to p-Values', meta: 'In Progress · Dec 12, 2026', icon: 'menu_book', tone: 'text-light-primary' }
+        ],
+        strength: 'Strong conceptual accuracy in Probability & Evidence Evaluation (88%).',
+        weakness: 'Hypothesis Testing & p-Value interpretation below 60% threshold.',
+        action: 'Review "Statistical Power & Sample Size" before attempting the Inference assessment.'
+      },
+      daniel: {
+        initials: 'DO',
+        name: 'Daniel Okafor',
+        firstName: 'Daniel',
+        meta: 'M.S. Bioengineering · Year 1',
+        trustScore: '96.8%',
+        mastery: '86.2%',
+        masteryStatus: 'Mastery Tier',
+        mastered: 11,
+        developing: 2,
+        weak: 1,
+        assessments: 19,
+        assessmentsSub: 'Avg score 87.9%',
+        currentTopic: 'Current Focus: Experimental Design & ANOVA',
+        progressPct: 84,
+        message: 'You are in the Mastery tier across 11 topics. Ready to tackle advanced multi-factor experimental design.',
+        nextHint: 'Next: Take the ANOVA Mastery Assessment',
+        trend: [76.0, 79.5, 81.0, 83.4, 85.1, 86.2],
+        subjects: [
+          { name: 'Biostatistics', score: 91, color: 'bg-status-green' },
+          { name: 'Experimental Design', score: 84, color: 'bg-status-teal' },
+          { name: 'Research Ethics & Claims', score: 88, color: 'bg-status-purple' },
+          { name: 'Signal Processing', score: 59, color: 'bg-status-orange' }
+        ],
+        topics: [
+          { name: 'Randomized Controlled Trials', status: 'Mastery', pct: 93, badge: 'bg-status-green-container text-on-status-green-container' },
+          { name: 'Multi-Factor ANOVA', status: 'Mastery', pct: 84, badge: 'bg-status-green-container text-on-status-green-container' },
+          { name: 'Fourier Transform Basics', status: 'Needs Improvement', pct: 59, badge: 'bg-status-orange-container text-on-status-orange-container' }
+        ],
+        recs: [
+          { title: 'Fourier Analysis for Biomedical Signals', type: 'Video + Lab', trust: '95%', reason: 'Targets your single weak topic (59%) in Signal Processing.' },
+          { title: 'Meta-Analysis Evidence Synthesis', type: 'Reading', trust: '97%', reason: 'Builds on your 93% RCT mastery.' }
+        ],
+        activity: [
+          { title: 'Mastered: Multi-Factor ANOVA', meta: 'Score 88% · Dec 15, 2026', icon: 'check_circle', tone: 'text-status-green' },
+          { title: 'Verified Clinical Trial Abstract', meta: 'SUPPORTED · Dec 14, 2026', icon: 'verified_user', tone: 'text-status-teal' }
+        ],
+        strength: 'Consistent 90%+ mastery in Biostatistics and Clinical Trial Design.',
+        weakness: 'Signal Processing foundations need prerequisite reinforcement (59%).',
+        action: 'Complete the Fourier Analysis interactive lab this week.'
+      },
+      sofia: {
+        initials: 'SA',
+        name: 'Sofia Alvarez',
+        firstName: 'Sofia',
+        meta: 'B.A. Cognitive Science · Year 1',
+        trustScore: '91.0%',
+        mastery: '54.0%',
+        masteryStatus: 'Needs Improvement',
+        mastered: 3,
+        developing: 5,
+        weak: 6,
+        assessments: 7,
+        assessmentsSub: 'Avg score 56.4%',
+        currentTopic: 'Current Focus: Foundations of Scientific Reasoning',
+        progressPct: 42,
+        message: 'Focus on building core foundations one module at a time. Targeted practice will raise your Developing topics into Mastery.',
+        nextHint: 'Next: Review Logical Fallacies & Evidence',
+        trend: [44.0, 47.0, 49.5, 51.0, 52.5, 54.0],
+        subjects: [
+          { name: 'Cognitive Psychology', score: 71, color: 'bg-status-purple' },
+          { name: 'Scientific Reasoning', score: 52, color: 'bg-status-orange' },
+          { name: 'Introductory Statistics', score: 46, color: 'bg-status-orange' },
+          { name: 'Information Literacy', score: 82, color: 'bg-status-green' }
+        ],
+        topics: [
+          { name: 'Primary vs Secondary Sources', status: 'Mastery', pct: 82, badge: 'bg-status-green-container text-on-status-green-container' },
+          { name: 'Memory & Encoding Models', status: 'Developing', pct: 71, badge: 'bg-status-purple-container text-on-status-purple-container' },
+          { name: 'Descriptive Statistics', status: 'Needs Improvement', pct: 46, badge: 'bg-status-orange-container text-on-status-orange-container' }
+        ],
+        recs: [
+          { title: 'Descriptive Statistics Step-by-Step', type: 'Guided Practice', trust: '97%', reason: 'Essential prerequisite for all Cognitive Science lab reports.' },
+          { title: 'Identifying Correlation vs Causation', type: 'Interactive Quiz', trust: '95%', reason: 'Directly supports Scientific Reasoning (52%).' }
+        ],
+        activity: [
+          { title: 'Completed: Primary vs Secondary Sources', meta: 'Score 82% · Dec 15, 2026', icon: 'check_circle', tone: 'text-status-green' },
+          { title: 'Started: Descriptive Statistics', meta: '42% complete · Dec 14, 2026', icon: 'menu_book', tone: 'text-light-primary' }
+        ],
+        strength: 'Strong Information Literacy and source evaluation skills (82%).',
+        weakness: 'Introductory Statistics & Quantitative Reasoning below 60%.',
+        action: 'Start with "Descriptive Statistics Step-by-Step" before the next quiz.'
+      }
+    };
+
+    let trendUnavailable = false;
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('app-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function togglePopover(id) {
+      const el = document.getElementById(id);
+      const other = id === 'notif-popover' ? 'profile-popover' : 'notif-popover';
+      document.getElementById(other).hidden = true;
+      el.hidden = !el.hidden;
+    }
+
+    function toggleTrendAvailability() {
+      trendUnavailable = !trendUnavailable;
+      document.getElementById('trend-chart-container').hidden = trendUnavailable;
+      document.getElementById('trend-unavailable').hidden = !trendUnavailable;
+      document.getElementById('trend-toggle-label').textContent = trendUnavailable ? 'Show Recorded Data' : 'Simulate Unavailable State';
+    }
+
+    function selectStudent(key) {
+      const s = STUDENTS[key] || STUDENTS.maya;
+      try { localStorage.setItem('trustlearn_student', key); } catch (e) {}
+      document.getElementById('profile-popover').hidden = true;
+
+      document.getElementById('sidebar-avatar').textContent = s.initials;
+      document.getElementById('topbar-avatar').textContent = s.initials;
+      document.getElementById('sidebar-student-name').textContent = s.name;
+      document.getElementById('topbar-student-name').textContent = s.name;
+      document.getElementById('sidebar-student-meta').textContent = s.meta;
+      document.getElementById('sidebar-trust-score').textContent = s.trustScore;
+
+      document.getElementById('hero-greeting').textContent = `Good morning, ${s.firstName}`;
+      document.getElementById('hero-message').textContent = s.message;
+      document.getElementById('hero-current-topic').textContent = s.currentTopic;
+      document.getElementById('hero-progress-pct').textContent = `${s.progressPct.toFixed(1)}%`;
+      document.getElementById('hero-progress-bar').style.width = `${s.progressPct}%`;
+      document.getElementById('hero-next-step-hint').textContent = s.nextHint;
+
+      document.getElementById('metric-mastery').textContent = s.mastery;
+      document.getElementById('metric-mastery-status').textContent = s.masteryStatus;
+      document.getElementById('metric-mastered').textContent = s.mastered;
+      document.getElementById('metric-developing').textContent = s.developing;
+      document.getElementById('metric-weak').textContent = s.weak;
+      document.getElementById('metric-assessments').textContent = s.assessments;
+      document.getElementById('metric-assessments-sub').textContent = s.assessmentsSub;
+
+      // Update trend chart
+      const xs = [80, 176, 272, 368, 464, 560];
+      const dates = ['Nov 02', 'Nov 11', 'Nov 19', 'Nov 28', 'Dec 06', 'Dec 14'];
+      const pts = s.trend.map((val, i) => {
+        const y = 155 - ((val - 40) / 60) * 135;
+        return { x: xs[i], y: Math.max(20, Math.min(165, y)), val, date: dates[i] };
+      });
+      document.getElementById('trend-line-path').setAttribute('d', pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y.toFixed(1)}`).join(' '));
+      const ptsGroup = document.getElementById('trend-points');
+      ptsGroup.innerHTML = pts.map(p => `
+        <circle cx="${p.x}" cy="${p.y.toFixed(1)}" r="6" fill="#FFFFFF" stroke="#1B558B" stroke-width="3" class="cursor-pointer"
+          onmouseover="document.getElementById('trend-tooltip-val').textContent='${p.date} · ${p.val.toFixed(1)}%'"
+          onclick="document.getElementById('trend-tooltip-val').textContent='${p.date} · ${p.val.toFixed(1)}%'"></circle>
+      `).join('');
+      document.getElementById('trend-tooltip-val').textContent = `Dec 14 · ${s.trend[s.trend.length - 1].toFixed(1)}%`;
+
+      // Subject bars
+      document.getElementById('subject-bars').innerHTML = s.subjects.map(sub => `
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">${sub.name}</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">${sub.score}%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+            <div class="h-full rounded-full ${sub.color}" style="width: ${sub.score}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Topic mastery
+      document.getElementById('topic-mastery-list').innerHTML = s.topics.map(t => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant">
+          <div class="min-w-0">
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface truncate">${t.name}</p>
+            <span data-design-text-token="label-sm" class="inline-block mt-1 px-2.5 py-0.5 rounded-full ${t.badge} font-label text-label-sm">${t.status}</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-mono text-title-md text-light-on-surface tabular-nums shrink-0">${t.pct}%</span>
+        </div>
+      `).join('');
+
+      // Home recommendations
+      document.getElementById('home-recommendations-list').innerHTML = s.recs.map(r => `
+        <div class="p-3 rounded-md bg-light-surface-container border border-light-outline-variant flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">${r.title}</p>
+            <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-status-teal-container text-on-status-teal-container font-label text-label-sm shrink-0">TrustScore ${r.trust}</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-secondary-container">${r.reason}</p>
+        </div>
+      `).join('');
+
+      // Recent activity
+      document.getElementById('recent-activity-list').innerHTML = s.activity.map(a => `
+        <div class="flex items-start gap-3 p-2.5 rounded-md hover:bg-light-surface-variant transition-colors">
+          <span class="material-symbols-outlined ${a.tone} text-[20px] mt-0.5" aria-hidden="true">${a.icon}</span>
+          <div>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">${a.title}</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">${a.meta}</p>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('insight-strength').textContent = s.strength;
+      document.getElementById('insight-weakness').textContent = s.weakness;
+      document.getElementById('insight-action').textContent = s.action;
+    }
+
+    (function init() {
+      let key = 'maya';
+      try { key = localStorage.getItem('trustlearn_student') || 'maya'; } catch (e) {}
+      selectStudent(key);
+    })();
+  </script>
+
+
+</body></html>

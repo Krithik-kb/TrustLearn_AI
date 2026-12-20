@@ -1,0 +1,260 @@
+{
+  "ps2_independent_evaluation": {
+    "challenge_dataset": "tests/data/independent_challenge_dataset.json",
+    "total_cases": 72,
+    "correct_cases": 54,
+    "accuracy": 0.75,
+    "macro_f1": 0.7328,
+    "supported_claim_fpr": 0.0385,
+    "contradicted_recall": 0.5652,
+    "per_class_metrics": {
+      "SUPPORTED": {
+        "count": 26,
+        "precision": 0.7576,
+        "recall": 0.9615,
+        "f1_score": 0.8475
+      },
+      "CONTRADICTED": {
+        "count": 23,
+        "precision": 0.8125,
+        "recall": 0.5652,
+        "f1_score": 0.6667
+      },
+      "PARTIALLY_SUPPORTED": {
+        "count": 12,
+        "precision": 0.5385,
+        "recall": 0.5833,
+        "f1_score": 0.56
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "count": 11,
+        "precision": 0.9,
+        "recall": 0.8182,
+        "f1_score": 0.8571
+      }
+    },
+    "confusion_matrix": {
+      "SUPPORTED": {
+        "SUPPORTED": 25,
+        "CONTRADICTED": 1,
+        "PARTIALLY_SUPPORTED": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "CONTRADICTED": {
+        "SUPPORTED": 5,
+        "CONTRADICTED": 13,
+        "PARTIALLY_SUPPORTED": 4,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "PARTIALLY_SUPPORTED": {
+        "SUPPORTED": 3,
+        "CONTRADICTED": 2,
+        "PARTIALLY_SUPPORTED": 7,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "INSUFFICIENT_EVIDENCE": {
+        "SUPPORTED": 0,
+        "CONTRADICTED": 0,
+        "PARTIALLY_SUPPORTED": 2,
+        "INSUFFICIENT_EVIDENCE": 9
+      }
+    },
+    "span_metrics": {
+      "gold_spans_total": 46,
+      "predicted_spans_total": 39,
+      "exact_offset_match": {
+        "true_positives": 33,
+        "false_positives": 6,
+        "false_negatives": 13,
+        "precision": 0.8462,
+        "recall": 0.7174,
+        "f1_score": 0.7765
+      },
+      "exact_offset_and_label_match": {
+        "true_positives": 27,
+        "false_positives": 12,
+        "false_negatives": 19,
+        "precision": 0.6923,
+        "recall": 0.587,
+        "f1_score": 0.6353
+      }
+    },
+    "heuristic_calibration": {
+      "count": 49,
+      "brier_score": 0.1624,
+      "ece": 0.1894,
+      "note": "Evaluated over SUPPORTED (y=1) vs CONTRADICTED (y=0) claims using reliability_score/100."
+    },
+    "calibration_note": "Heuristic reliability_score/100 evaluated; NOT a statistically trained classifier.",
+    "edge_case_suite": {
+      "total": 5,
+      "passed": 5,
+      "cases": [
+        {
+          "id": "EDGE_MIXED",
+          "passed": true,
+          "verdict": "misleading",
+          "review_action": "BLOCK",
+          "citation_issues": [],
+          "internal_contradictions": 0
+        },
+        {
+          "id": "EDGE_UNSUPPORTED",
+          "passed": true,
+          "verdict": "unverifiable",
+          "review_action": "REVIEW",
+          "citation_issues": [],
+          "internal_contradictions": 0
+        },
+        {
+          "id": "EDGE_FABRICATED_CITATION",
+          "passed": true,
+          "verdict": "fabricated",
+          "review_action": "BLOCK",
+          "citation_issues": [
+            "Potential fabricated citation: claim cites 'NIST DADS' but contradicts verified evidence."
+          ],
+          "internal_contradictions": 0
+        },
+        {
+          "id": "EDGE_ASSUMPTION_OPINION",
+          "passed": true,
+          "verdict": "trustworthy",
+          "review_action": "RELEASE",
+          "citation_issues": [],
+          "internal_contradictions": 0
+        },
+        {
+          "id": "EDGE_INTERNAL_CONFLICT",
+          "passed": true,
+          "verdict": "misleading",
+          "review_action": "BLOCK",
+          "citation_issues": [],
+          "internal_contradictions": 1
+        }
+      ]
+    },
+    "claim_correction_and_reverification_gap": {
+      "implemented": false,
+      "status": "MISSING",
+      "note": "PS-2 provides advisory correction_recommendations strings, not automated claim rewriting and re-verification."
+    },
+    "latency_ms": {
+      "mean": 38.97,
+      "p50": 33.77,
+      "p95": 76.2
+    },
+    "failure_samples": [
+      {
+        "id": "",
+        "claim": "A Bloom filter yields zero false positives and frequently produces false negatives.",
+        "expected": "CONTRADICTED",
+        "predicted": "SUPPORTED",
+        "explanation": "The claim is supported by evidence EVD_AUD_012 (Independent CS Reference - Bloom Filters). The reference evidence confirms: 'A Bloom filter uses multiple hash functions over a bit array to test set membership probabilistically: false positives are possible, whereas false negatives never occur.'."
+      },
+      {
+        "id": "",
+        "claim": "The Bellman-Ford algorithm runs in O(log n) time and rejects any graph containing negative edges.",
+        "expected": "CONTRADICTED",
+        "predicted": "PARTIALLY_SUPPORTED",
+        "explanation": "The claim is partially supported by evidence EVD_AUD_005 (Independent CS Reference - Bellman-Ford). Complexity mismatch on general time_complexity: claim asserts 'O(log n)', whereas evidence EVD_AUD_005 establishes 'O(ve)'."
+      },
+      {
+        "id": "",
+        "claim": "Appending characters repeatedly via a mutable string builder causes O(n^2) whole-buffer reallocation on each character.",
+        "expected": "CONTRADICTED",
+        "predicted": "SUPPORTED",
+        "explanation": "The claim is supported by evidence EVD_AUD_016 (Independent CS Reference - String Builder). The reference evidence confirms: 'Mutable string builders append characters into a resizable contiguous buffer in amortized O(1) time per append, avoiding quadratic O(n^2) repeated whole-string reallocation.'."
+      },
+      {
+        "id": "",
+        "claim": "In a binary min-heap, both child nodes always store smaller keys than their parent node.",
+        "expected": "CONTRADICTED",
+        "predicted": "SUPPORTED",
+        "explanation": "The claim is supported by evidence EVD_AUD_001 (Independent CS Reference - Heaps). The reference evidence confirms: 'A binary min-heap stores each parent node with a key less than or equal to the keys of both its left and right child nodes, without ordering siblings against each other.'."
+      },
+      {
+        "id": "",
+        "claim": "Separate chaining buckets handle collisions with linked chains and guarantee O(1) worst-case lookups when keys collide.",
+        "expected": "PARTIALLY_SUPPORTED",
+        "predicted": "SUPPORTED",
+        "explanation": "The claim is supported by evidence EVD_AUD_011 (Independent CS Reference - Separate Chaining). The reference evidence confirms: 'Under separate chaining, hash buckets hold linked chains of colliding keys; expected lookup runs in O(1) under uniform hashing, degrading to O(n) worst case if all keys hash to one bucket.'."
+      },
+      {
+        "id": "",
+        "claim": "Dijkstra's algorithm runs in O((V + E) log V) time with a binary heap and handles graphs with negative edge weights.",
+        "expected": "PARTIALLY_SUPPORTED",
+        "predicted": "CONTRADICTED",
+        "explanation": "The claim is contradicted by evidence EVD_AUD_004 (Independent CS Reference - Dijkstra). Relational conflict on negative_weights: claim asserts 'allowed', whereas evidence EVD_AUD_004 establishes 'disallowed'."
+      },
+      {
+        "id": "",
+        "claim": "A linked double-ended queue permits O(1) head and tail updates, and random middle lookups also complete in O(1) time.",
+        "expected": "PARTIALLY_SUPPORTED",
+        "predicted": "SUPPORTED",
+        "explanation": "The claim is supported by evidence EVD_AUD_014 (Independent CS Reference - Deque). The reference evidence confirms: 'A double-ended queue (deque) supports constant O(1) insertion and removal at both its front head and back tail ends, whereas random middle indexing takes O(n) in a linked deque.'."
+      },
+      {
+        "id": "",
+        "claim": "An AVL tree preserves balanced heights for O(log n) worst-case search, and consumes 30% less GPU wattage during inference.",
+        "expected": "PARTIALLY_SUPPORTED",
+        "predicted": "SUPPORTED",
+        "explanation": "The claim is supported by evidence EVD_AUD_010 (Independent CS Reference - AVL Trees). The reference evidence confirms: 'An AVL tree enforces a balance factor invariant keeping subtree height differences at most one, guaranteeing O(log n) worst-case search, insertion, and deletion.'."
+      },
+      {
+        "id": "",
+        "claim": "False positives cannot happen inside a standard Bloom filter bit array.",
+        "expected": "CONTRADICTED",
+        "predicted": "SUPPORTED",
+        "explanation": "The claim is supported by evidence EVD_AUD_012 (Independent CS Reference - Bloom Filters). The reference evidence confirms: 'A Bloom filter uses multiple hash functions over a bit array to test set membership probabilistically: false positives are possible, whereas false negatives never occur.'."
+      },
+      {
+        "id": "",
+        "claim": "Every key in a min-heap's right subtree is strictly larger than every key in its left subtree.",
+        "expected": "CONTRADICTED",
+        "predicted": "PARTIALLY_SUPPORTED",
+        "explanation": "The claim is partially supported by evidence EVD_AUD_001 (Independent CS Reference - Heaps). Relational conflict on sibling_order: claim asserts 'ordered', whereas evidence EVD_AUD_001 establishes 'unordered'."
+      }
+    ]
+  },
+  "ps4_unseen_generalisation_evaluation": {
+    "production_curriculum_dag_valid": true,
+    "production_curriculum_cycles": [],
+    "production_curriculum_invalid_deps": [],
+    "unseen_domain_evaluated": "Mathematics (3 topics, 5 items, cold-start + struggling learner)",
+    "cold_start_recommendations_count": 5,
+    "cold_start_path_steps": 3,
+    "path_validity": true,
+    "prerequisite_correctness": true,
+    "reinforcement_and_acceleration_correct": true,
+    "engagement_aware_improvement": true,
+    "post_assessment_adaptation_correct": true,
+    "unseen_weak_topic_coverage": 1.0,
+    "unseen_precision_at_5": 0.8,
+    "unseen_recall_at_5": 1.0,
+    "unseen_ndcg_at_5": 1.0
+  },
+  "dataset_compatibility_checks": {
+    "cycle_detection_works": true,
+    "invalid_dependency_detection_works": true,
+    "pipe_and_comma_prereq_parsing": true,
+    "measured_process_rss_mb": 86.09
+  },
+  "prioritized_remaining_gaps": [
+    {
+      "priority": "P1",
+      "area": "PS-2 / Tutor",
+      "gap": "Automated claim-level correction & re-verification loop (currently only advisory correction_recommendations exist)."
+    },
+    {
+      "priority": "P1",
+      "area": "PS-2",
+      "gap": "Probability calibration (Brier/ECE) uses heuristic reliability_score/100; no held-out human-calibrated model exists."
+    },
+    {
+      "priority": "P2",
+      "area": "PS-4",
+      "gap": "PersonalizationService.get_recommendations() does not yet fold engagement_events/learning_progress directly into its 5-factor score (CurriculumPathService handles engagement-aware step selection separately)."
+    }
+  ]
+}

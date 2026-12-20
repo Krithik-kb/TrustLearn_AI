@@ -1,7 +1,10 @@
 """Unit and integration tests for the Explainable Personalization Engine (PS-4)."""
 
+from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
+from backend.auth.repository import create_user_account
+from backend.db.seed import seed_database
 from backend.main import app
 from backend.services.personalization_service import (
     PersonalizationService,
@@ -11,6 +14,28 @@ from backend.services.personalization_service import (
 
 client = TestClient(app)
 service = PersonalizationService()
+
+
+@pytest.fixture(autouse=True)
+def _authenticated_admin_session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    db_file = tmp_path / "pers_test.db"
+    monkeypatch.setenv("TRUSTLEARN_DB_PATH", str(db_file))
+    seed_database(db_path=db_file, strict=True)
+    create_user_account(
+        username="pers_admin",
+        email="pers_admin@example.edu",
+        password="AdminTestPass#123",
+        role="admin",
+        db_path=db_file,
+    )
+    client.cookies.clear()
+    client.headers.pop("X-CSRF-Token", None)
+    login_res = client.post(
+        "/api/v1/auth/login",
+        json={"username": "pers_admin", "password": "AdminTestPass#123"},
+    )
+    assert login_res.status_code == 200
+    client.headers["X-CSRF-Token"] = login_res.json()["csrf_token"]
 
 
 class TestPersonalizationService:

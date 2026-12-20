@@ -1,0 +1,499 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance — TrustLearn</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FFF5ED',
+        'secondary-blue': '#EDF7FF',
+        'card-white': '#FFFFFF',
+        'accent-blue': '#3A6EA5',
+        'status-purple': '#6D4AFF',
+        'on-status-purple': '#FFFFFF',
+        'status-purple-container': '#F1EEFF',
+        'on-status-purple-container': '#3B2099',
+        'status-teal': '#0F766E',
+        'on-status-teal': '#FFFFFF',
+        'status-teal-container': '#E6F7F5',
+        'on-status-teal-container': '#0B4F4A',
+        'status-green': '#15803D',
+        'on-status-green': '#FFFFFF',
+        'status-green-container': '#EAF7EE',
+        'on-status-green-container': '#0E5829',
+        'status-orange': '#C2410C',
+        'on-status-orange': '#FFFFFF',
+        'status-orange-container': '#FFF0E6',
+        'on-status-orange-container': '#7C2D12',
+        'light-primary': '#1B558B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3A6EA5',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EDF7FF',
+        'light-on-secondary-container': '#1E293B',
+        'light-tertiary': '#0F766E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E6F7F5',
+        'light-on-tertiary-container': '#0B4F4A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF5ED',
+        'light-on-background': '#111C2D',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F5EAE0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF9F4',
+        'light-surface-container': '#EDF7FF',
+        'light-surface-container-high': '#E2EFFA',
+        'light-surface-container-highest': '#D8E8F7',
+        'light-on-surface': '#111C2D',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#42474F',
+        'light-outline': '#5D6D82',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#1E293B',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#9FCAFF',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+        'dark-primary': '#9FCAFF',
+        'dark-on-primary': '#003259',
+        'dark-primary-container': '#3A6EA5',
+        'dark-on-primary-container': '#E4EEFF',
+        'dark-secondary': '#BEC8D0',
+        'dark-on-secondary': '#283238',
+        'dark-secondary-container': '#1E293B',
+        'dark-on-secondary-container': '#E2E8F0',
+        'dark-tertiary': '#5EEAD4',
+        'dark-on-tertiary': '#042F2E',
+        'dark-tertiary-container': '#134E4A',
+        'dark-on-tertiary-container': '#CCFBF1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#1E293B',
+        'dark-surface-dim': '#0F172A',
+        'dark-surface-bright': '#334155',
+        'dark-surface-container-lowest': '#0F172A',
+        'dark-surface-container-low': '#1E293B',
+        'dark-surface-container': '#243247',
+        'dark-surface-container-high': '#2C3D55',
+        'dark-surface-container-highest': '#334155',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#475569',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#1E293B',
+        'dark-inverse-primary': '#1B558B',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-scrim/40 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 w-[260px] min-h-[1024px] bg-light-surface border-r border-light-outline-variant flex flex-col justify-between p-gutter-md transform -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="../home/Home.html" class="flex items-center gap-3 px-2 py-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <div class="w-10 h-10 rounded-md bg-light-surface-container border border-light-outline-variant flex items-center justify-center shrink-0">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6.5C4 5.67157 4.67157 5 5.5 5H11V19H5.5C4.67157 19 4 18.3284 4 17.5V6.5Z" fill="#EDF7FF" stroke="#1B558B" stroke-width="1.75"></path>
+              <path d="M20 6.5C20 5.67157 19.3284 5 18.5 5H13V19H18.5C19.3284 19 20 18.3284 20 17.5V6.5Z" fill="#FFFFFF" stroke="#1B558B" stroke-width="1.75"></path>
+              <path d="M9.5 11.5L11.5 13.5L15 9.5" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface leading-tight">TrustLearn</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline">Learn smarter. Trust what you learn.</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+          <a href="../home/Home.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="../performance/Performance.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg">Performance</span>
+          </a>
+          <a href="../recommendations/Recommendations.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg">Recommendations</span>
+          </a>
+          <a href="../verify-claim/VerifyClaim.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="label-lg">Verify a Claim</span>
+            </span>
+            <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-status-teal-container text-on-status-teal-container font-label text-label-sm">AI</span>
+          </a>
+          <a href="../my-learning/MyLearning.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg">My Learning</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-light-surface-container rounded-lg border border-light-outline-variant p-gutter-md flex flex-col gap-2">
+        <div class="flex items-center gap-3">
+          <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-lg shrink-0">ML</div>
+          <div class="min-w-0">
+            <p id="sidebar-student-name" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface truncate">Maya Lin</p>
+            <p id="sidebar-student-meta" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant truncate">B.S. Data Science · Year 2</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Avg TrustScore</span>
+          <span data-design-text-token="label-md" class="font-mono text-mono-sm text-status-teal tabular-nums">94.2%</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 h-16 bg-light-surface border-b border-light-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm flex-1 max-w-xl">
+          <button type="button" onclick="toggleSidebar(true)" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="relative flex-1">
+            <span aria-hidden="true" class="material-symbols-outlined text-light-outline text-[20px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+            <input type="search" placeholder="Filter topics or assessment records..." oninput="filterTopics(this.value)" class="w-full pl-10 pr-4 py-2 rounded-full bg-light-surface-variant border border-light-outline-variant text-light-on-surface font-body text-body-md placeholder:text-light-outline focus:bg-light-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm relative">
+          <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-status-orange border-2 border-light-surface"></span>
+          </button>
+          <button type="button" onclick="toggleProfileMenu()" class="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-light-surface border border-light-outline-variant hover:bg-light-surface-container">
+            <div id="topbar-avatar" class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md">ML</div>
+            <span id="topbar-student-name" data-design-text-token="label-lg" class="hidden sm:inline font-label text-label-lg text-light-on-surface">Maya Lin</span>
+            <span class="material-symbols-outlined text-[18px] text-light-outline">expand_more</span>
+          </button>
+          <div id="profile-popover" hidden class="absolute right-0 top-12 w-64 bg-light-surface rounded-lg border border-light-outline-variant shadow-lg p-gutter-md z-30">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-outline mb-2">Switch Student</p>
+            <button type="button" onclick="switchStudent(&#39;Maya Lin&#39;, &#39;ML&#39;, &#39;78.4%&#39;)" class="w-full text-left px-3 py-2 rounded-md hover:bg-light-surface-container font-label text-label-lg text-light-on-surface">Maya Lin</button>
+            <button type="button" onclick="switchStudent(&#39;Daniel Okafor&#39;, &#39;DO&#39;, &#39;86.2%&#39;)" class="w-full text-left px-3 py-2 rounded-md hover:bg-light-surface-container font-label text-label-lg text-light-on-surface">Daniel Okafor</button>
+            <button type="button" onclick="switchStudent(&#39;Sofia Alvarez&#39;, &#39;SA&#39;, &#39;54.0%&#39;)" class="w-full text-left px-3 py-2 rounded-md hover:bg-light-surface-container font-label text-label-lg text-light-on-surface">Sofia Alvarez</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-md lg:p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Page Header -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">Performance Analytics</h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant">Recorded mastery scores, prerequisite gaps, and verified assessment history.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-light-surface rounded-full border border-light-outline-variant px-4 py-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-status-green"></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Live FastAPI Mastery Sync</span>
+          </div>
+        </div>
+
+        <!-- Top Summary Row -->
+        <section class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md">
+          <div class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Overall Mastery Score</span>
+            <span id="perf-overall" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-primary tabular-nums">78.4%</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Developing (60% – 79.9%)</span>
+          </div>
+          <div class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Mastered Topics (80%+)</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-status-green tabular-nums">8</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">57% of enrolled curriculum</span>
+          </div>
+          <div class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Developing Topics</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-status-purple tabular-nums">4</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">On track for mastery</span>
+          </div>
+          <div class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Weak Topics (&lt;60%)</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-status-orange tabular-nums">2</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Prerequisite intervention needed</span>
+          </div>
+        </section>
+
+        <!-- Historical Data Distinction + Subject Comparison -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <section class="lg:col-span-7 bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Recorded Performance vs. Unavailable History</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Solid points reflect real backend assessments; dotted periods have no recorded data.</p>
+              </div>
+              <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-light-surface-container text-light-primary font-label text-label-sm">Zero Synthetic Data</span>
+            </div>
+            <svg viewBox="0 0 600 200" class="w-full h-48" role="img" aria-label="Recorded performance chart">
+              <line x1="48" y1="25" x2="580" y2="25" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+              <line x1="48" y1="85" x2="580" y2="85" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+              <line x1="48" y1="145" x2="580" y2="145" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+              <text x="38" y="29" text-anchor="end" fill="#5D6D82" font-size="11" font-family="Source Code Pro">100%</text>
+              <text x="38" y="89" text-anchor="end" fill="#5D6D82" font-size="11" font-family="Source Code Pro">70%</text>
+              <text x="38" y="149" text-anchor="end" fill="#5D6D82" font-size="11" font-family="Source Code Pro">40%</text>
+              <!-- Unavailable region -->
+              <rect x="48" y="20" width="140" height="140" fill="#F1F5F9" rx="6"></rect>
+              <text x="118" y="95" text-anchor="middle" fill="#5D6D82" font-size="11" font-family="Plus Jakarta Sans">No Prior Term Data</text>
+              <!-- Recorded line -->
+              <path d="M 210 112 L 300 94 L 390 88 L 480 72 L 560 64" fill="none" stroke="#1B558B" stroke-width="3" stroke-linecap="round"></path>
+              <circle cx="210" cy="112" r="5" fill="#1B558B"></circle>
+              <circle cx="300" cy="94" r="5" fill="#1B558B"></circle>
+              <circle cx="390" cy="88" r="5" fill="#1B558B"></circle>
+              <circle cx="480" cy="72" r="5" fill="#1B558B"></circle>
+              <circle cx="560" cy="64" r="6" fill="#0F766E" stroke="#FFFFFF" stroke-width="2"></circle>
+            </svg>
+          </section>
+
+          <!-- Prerequisite Learning Gaps & Recommended Actions -->
+          <section class="lg:col-span-5 bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Prerequisite Gaps &amp; Actions</h2>
+            <div class="p-gutter-md rounded-md bg-status-orange-container text-on-status-orange-container flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Hypothesis Testing &amp; p-Values</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">58.0%</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md">Blocks: Bayesian Inference, A/B Experimentation</p>
+            </div>
+            <div class="p-gutter-md rounded-md bg-light-surface-container text-light-on-secondary-container flex flex-col gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">Recommended Action</span>
+              <p data-design-text-token="body-md" class="font-body text-body-md">Complete the 20-minute interactive module &#34;Statistical Power &amp; Sample Size&#34; and re-take the diagnostic quiz.</p>
+              <a href="../my-learning/MyLearning.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary hover:underline">
+                <span data-design-text-token="label-lg">Open in My Learning</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <!-- Topic-Level Mastery Breakdown with Filter Tabs & Expandable Details -->
+        <section class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Topic-Level Mastery Breakdown</h2>
+            <div class="flex flex-wrap items-center gap-2" role="tablist">
+              <button type="button" onclick="setTierFilter(&#39;all&#39;)" id="tab-all" class="px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">All Topics</button>
+              <button type="button" onclick="setTierFilter(&#39;mastery&#39;)" id="tab-mastery" class="px-3.5 py-1.5 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container">Mastered</button>
+              <button type="button" onclick="setTierFilter(&#39;developing&#39;)" id="tab-developing" class="px-3.5 py-1.5 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container">Developing</button>
+              <button type="button" onclick="setTierFilter(&#39;weak&#39;)" id="tab-weak" class="px-3.5 py-1.5 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container">Weak</button>
+            </div>
+          </div>
+
+          <div id="topic-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
+        </section>
+
+        <!-- Assessment History Table -->
+        <section class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Assessment History</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant text-light-on-surface-variant font-label text-label-md">
+                  <th class="py-3 pr-4">Assessment</th>
+                  <th class="py-3 pr-4">Topic</th>
+                  <th class="py-3 pr-4">Date</th>
+                  <th class="py-3 pr-4">Score</th>
+                  <th class="py-3">Mastery Impact</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant font-body text-body-md text-light-on-surface">
+                <tr>
+                  <td class="py-3 pr-4 font-label text-label-lg">Conditional Probability Check</td>
+                  <td class="py-3 pr-4">Probability &amp; Foundations</td>
+                  <td class="py-3 pr-4 text-light-on-surface-variant">Dec 14, 2026</td>
+                  <td class="py-3 pr-4 font-mono text-mono-sm tabular-nums">92.0%</td>
+                  <td class="py-3"><span class="px-2.5 py-0.5 rounded-full bg-status-green-container text-on-status-green-container font-label text-label-sm">+4.2% · Mastery</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-label text-label-lg">Matrix Norms &amp; Eigenvalues</td>
+                  <td class="py-3 pr-4">Linear Algebra for ML</td>
+                  <td class="py-3 pr-4 text-light-on-surface-variant">Dec 06, 2026</td>
+                  <td class="py-3 pr-4 font-mono text-mono-sm tabular-nums">74.0%</td>
+                  <td class="py-3"><span class="px-2.5 py-0.5 rounded-full bg-status-purple-container text-on-status-purple-container font-label text-label-sm">+2.1% · Developing</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-label text-label-lg">Hypothesis Testing Diagnostic</td>
+                  <td class="py-3 pr-4">Statistical Inference</td>
+                  <td class="py-3 pr-4 text-light-on-surface-variant">Nov 28, 2026</td>
+                  <td class="py-3 pr-4 font-mono text-mono-sm tabular-nums">58.0%</td>
+                  <td class="py-3"><span class="px-2.5 py-0.5 rounded-full bg-status-orange-container text-on-status-orange-container font-label text-label-sm">Needs Improvement</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const TOPICS = [
+      { id: 1, title: 'Conditional Probability & Bayes', subject: 'Probability', score: 91, tier: 'mastery', detail: 'Completed 3/3 assessments. Last score 92%. Ready for Bayesian Networks.' },
+      { id: 2, title: 'Source Provenance & Bias', subject: 'Critical Inquiry', score: 86, tier: 'mastery', detail: 'High accuracy in distinguishing primary peer-reviewed evidence from secondary summaries.' },
+      { id: 3, title: 'Eigenvalues & Matrix Norms', subject: 'Linear Algebra', score: 72, tier: 'developing', detail: 'Strong on 2x2 decompositions; practice needed on SVD applications.' },
+      { id: 4, title: 'Hypothesis Testing & p-Values', subject: 'Statistical Inference', score: 58, tier: 'weak', detail: 'Common error: misinterpreting p-value as probability null hypothesis is true.' }
+    ];
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    function toggleSidebar(open) {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+    function toggleProfileMenu() {
+      const el = document.getElementById('profile-popover');
+      el.hidden = !el.hidden;
+    }
+    function switchStudent(name, init, overall) {
+      document.getElementById('topbar-student-name').textContent = name;
+      document.getElementById('sidebar-student-name').textContent = name;
+      document.getElementById('topbar-avatar').textContent = init;
+      document.getElementById('sidebar-avatar').textContent = init;
+      document.getElementById('perf-overall').textContent = overall;
+      document.getElementById('profile-popover').hidden = true;
+    }
+    function setTierFilter(tier) {
+      currentFilter = tier;
+      ['all', 'mastery', 'developing', 'weak'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        if (t === tier) {
+          btn.className = 'px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md';
+        } else {
+          btn.className = 'px-3.5 py-1.5 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container';
+        }
+      });
+      renderTopics();
+    }
+    function filterTopics(q) {
+      searchQuery = q.toLowerCase();
+      renderTopics();
+    }
+    function toggleDetail(id) {
+      const el = document.getElementById('topic-detail-' + id);
+      el.hidden = !el.hidden;
+    }
+    function renderTopics() {
+      const filtered = TOPICS.filter(t => (currentFilter === 'all' || t.tier === currentFilter) && t.title.toLowerCase().includes(searchQuery));
+      const badgeMap = {
+        mastery: { label: 'Mastery', cls: 'bg-status-green-container text-on-status-green-container', bar: 'bg-status-green' },
+        developing: { label: 'Developing', cls: 'bg-status-purple-container text-on-status-purple-container', bar: 'bg-status-purple' },
+        weak: { label: 'Needs Improvement', cls: 'bg-status-orange-container text-on-status-orange-container', bar: 'bg-status-orange' }
+      };
+      document.getElementById('topic-cards-grid').innerHTML = filtered.map(t => {
+        const b = badgeMap[t.tier];
+        return `
+          <article class="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">${t.title}</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">${t.subject}</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full ${b.cls} font-label text-label-sm shrink-0">${b.label}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-2 rounded-full bg-light-surface-variant overflow-hidden">
+                <div class="h-full rounded-full ${b.bar}" style="width: ${t.score}%"></div>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">${t.score}%</span>
+            </div>
+            <button type="button" onclick="toggleDetail(${t.id})" class="self-start font-label text-label-md text-light-primary hover:underline">Toggle diagnostic details</button>
+            <div id="topic-detail-${t.id}" hidden class="p-2.5 rounded-md bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+              ${t.detail}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+    renderTopics();
+  </script>
+
+
+</body></html>

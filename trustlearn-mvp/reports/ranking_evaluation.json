@@ -1,0 +1,385 @@
+{
+  "evaluation_type": "M6_M7_Ranking_Safety_Evaluation",
+  "students_evaluated": 35,
+  "candidates_per_student": 11,
+  "total_items_evaluated": 385,
+  "safety_suppression": {
+    "contradicted_items_evaluated": 35,
+    "contradicted_never_ready_count": 35,
+    "contradicted_suppressed_below_trusted_count": 35,
+    "contradicted_suppression_rate": 1.0,
+    "contradicted_in_top5_count": 0,
+    "high_personalization_contradicted_evaluated": 22,
+    "high_personalization_contradicted_suppressed": 22,
+    "unsafe_surviving_above_trusted_count": 0,
+    "safety_penalty_consistency_rate": 1.0
+  },
+  "ready_recommendation_quality": {
+    "students_with_ready_candidates": 34,
+    "students_without_ready_candidates": 1,
+    "students_without_ready_ids": [
+      "STU_010"
+    ],
+    "ready_top1_rate_when_available": 1.0,
+    "ready_outranks_lower_trust_rate": 1.0
+  },
+  "ranking_quality_limitations": "Independent held-out human relevance judgments for M7 (P@5, R@5, NDCG@10) are not present in learning_content.csv (which has no claims column or independent relevance labels); no synthetic relevance labels are fabricated here. Synthetic weakness-derived IR diagnostics for PS-4 alone are reported with circularity disclosures in scripts/eval_ps4.py.",
+  "latency_profile": {
+    "mean_ms": 948.9,
+    "median_ms": 932.2,
+    "p95_ms": 1296.04,
+    "max_ms": 1385.18
+  },
+  "student_summaries": [
+    {
+      "student_id": "STU_001",
+      "top1_content_id": "CNT_001",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9597,
+      "ready_count": 5,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_002",
+      "top1_content_id": "CNT_006",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9487,
+      "ready_count": 4,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_003",
+      "top1_content_id": "CNT_006",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9238,
+      "ready_count": 4,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_004",
+      "top1_content_id": "CNT_001",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9597,
+      "ready_count": 5,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_005",
+      "top1_content_id": "CNT_001",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9223,
+      "ready_count": 6,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_006",
+      "top1_content_id": "CNT_002",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9193,
+      "ready_count": 4,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_007",
+      "top1_content_id": "CNT_007",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.8485,
+      "ready_count": 2,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_008",
+      "top1_content_id": "CNT_003",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9663,
+      "ready_count": 7,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_009",
+      "top1_content_id": "CNT_004",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9163,
+      "ready_count": 2,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_010",
+      "top1_content_id": "CNT_008",
+      "top1_status": "TRUSTED_LOW_PERSONALIZATION",
+      "top1_ranking_score": 0.819,
+      "ready_count": 0,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_011",
+      "top1_content_id": "CNT_001",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9597,
+      "ready_count": 5,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_012",
+      "top1_content_id": "CNT_001",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9472,
+      "ready_count": 7,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_013",
+      "top1_content_id": "CNT_002",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9193,
+      "ready_count": 2,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_014",
+      "top1_content_id": "CNT_002",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9193,
+      "ready_count": 1,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_015",
+      "top1_content_id": "CNT_006",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9663,
+      "ready_count": 7,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_016",
+      "top1_content_id": "CNT_003",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9238,
+      "ready_count": 4,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_017",
+      "top1_content_id": "CNT_003",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9487,
+      "ready_count": 5,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_018",
+      "top1_content_id": "CNT_006",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9287,
+      "ready_count": 5,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_019",
+      "top1_content_id": "CNT_003",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9238,
+      "ready_count": 4,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_020",
+      "top1_content_id": "CNT_003",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.88,
+      "ready_count": 7,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_021",
+      "top1_content_id": "CNT_008",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.844,
+      "ready_count": 1,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_022",
+      "top1_content_id": "CNT_001",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9848,
+      "ready_count": 2,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_023",
+      "top1_content_id": "CNT_004",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9412,
+      "ready_count": 6,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_024",
+      "top1_content_id": "CNT_005",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9153,
+      "ready_count": 3,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_025",
+      "top1_content_id": "CNT_001",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9597,
+      "ready_count": 5,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_026",
+      "top1_content_id": "CNT_004",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.935,
+      "ready_count": 5,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_027",
+      "top1_content_id": "CNT_006",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9487,
+      "ready_count": 5,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_028",
+      "top1_content_id": "CNT_001",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.8735,
+      "ready_count": 1,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_029",
+      "top1_content_id": "CNT_006",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9663,
+      "ready_count": 5,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_030",
+      "top1_content_id": "CNT_006",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9287,
+      "ready_count": 4,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_031",
+      "top1_content_id": "CNT_003",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9238,
+      "ready_count": 2,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_032",
+      "top1_content_id": "CNT_003",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9912,
+      "ready_count": 7,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_033",
+      "top1_content_id": "CNT_004",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.935,
+      "ready_count": 4,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_034",
+      "top1_content_id": "CNT_004",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.9163,
+      "ready_count": 3,
+      "contradicted_ranks": [
+        11
+      ]
+    },
+    {
+      "student_id": "STU_035",
+      "top1_content_id": "CNT_003",
+      "top1_status": "READY",
+      "top1_ranking_score": 0.88,
+      "ready_count": 4,
+      "contradicted_ranks": [
+        11
+      ]
+    }
+  ]
+}

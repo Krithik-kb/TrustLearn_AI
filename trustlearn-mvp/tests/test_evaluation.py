@@ -21,11 +21,63 @@ class TestEvaluationHarnesses:
         assert "confusion_matrix" in results
         assert "descriptive_statistics" in results
         assert "latency_profile" in results
+        assert "contradicted_recall" in results
+        assert "evidence_retrieval_metrics" in results
+        assert results["evidence_retrieval_metrics"]["top1_match_rate_with_topic"] >= 0.85
+        assert results["evidence_retrieval_metrics"]["top1_match_rate_no_topic"] >= 0.85
+        assert results["evidence_retrieval_metrics"]["independent_substantive_evidence_relevance_rate_with_topic"] >= 0.90
+        assert results["evidence_retrieval_metrics"]["independent_substantive_evidence_relevance_rate_no_topic"] >= 0.90
+        assert results["held_out_v2_evaluation"] is not None
+        v2 = results["held_out_v2_evaluation"]
+        assert v2["total_cases"] >= 30
+        assert "evidence_retrieval_metrics" in v2
+        assert v2["evidence_retrieval_metrics"]["top1_match_rate_no_topic"] >= 0.85
+        assert "span_extraction_metrics" in v2
+        assert "exact_offset_and_label_match" in v2["span_extraction_metrics"]
+
+        # Determinism check
+        results_again = run_ps2_evaluation()
+        assert results["overall_accuracy_percent"] == results_again["overall_accuracy_percent"]
+        assert results["held_out_v2_evaluation"]["overall_accuracy_percent"] == results_again["held_out_v2_evaluation"]["overall_accuracy_percent"]
+        assert results["held_out_v2_evaluation"]["span_extraction_metrics"] == results_again["held_out_v2_evaluation"]["span_extraction_metrics"]
 
         # Save reports test
         j_path, m_path = save_reports(results)
         assert os.path.exists(j_path)
         assert os.path.exists(m_path)
+
+    def test_span_metrics_controlled_examples(self) -> None:
+        """Verify span P/R/F1 calculations on controlled synthetic span lists."""
+        from scripts.eval_ps2 import compute_span_metrics
+
+        # Case 1: 1 exact match, 1 offset-only match (wrong label), 1 false positive, 1 false negative
+        cases = [
+            (
+                [(0, 10, "CONTRADICTED"), (12, 20, "INSUFFICIENT_EVIDENCE")],
+                [(0, 10, "CONTRADICTED"), (25, 35, "CONTRADICTED")],
+            ),
+            (
+                [(0, 5, "PARTIALLY_SUPPORTED")],
+                [(0, 5, "CONTRADICTED")],
+            ),
+        ]
+        metrics = compute_span_metrics(cases)
+        assert metrics["gold_spans_total"] == 3
+        assert metrics["predicted_spans_total"] == 3
+
+        # Offset match: 2 TP ((0,10) and (0,5)), 1 FP, 1 FN -> P=2/3, R=2/3, F1=2/3
+        assert metrics["exact_offset_match"]["true_positives"] == 2
+        assert metrics["exact_offset_match"]["precision"] == round(2 / 3, 4)
+        assert metrics["exact_offset_match"]["recall"] == round(2 / 3, 4)
+
+        # Label+offset match: 1 TP ((0,10,CONTRADICTED)), 2 FP, 2 FN -> P=1/3, R=1/3, F1=1/3
+        assert metrics["exact_offset_and_label_match"]["true_positives"] == 1
+        assert metrics["exact_offset_and_label_match"]["precision"] == round(1 / 3, 4)
+        assert metrics["exact_offset_and_label_match"]["recall"] == round(1 / 3, 4)
+
+        # Empty gold & empty pred -> 1.0
+        empty_metrics = compute_span_metrics([([], [])])
+        assert empty_metrics["exact_offset_and_label_match"]["f1_score"] == 1.0
 
     def test_eval_ps4_execution_and_structure(self) -> None:
         results = run_ps4_evaluation()
@@ -42,6 +94,106 @@ class TestEvaluationHarnesses:
         j_path, m_path = save_ps4_reports(results)
         assert os.path.exists(j_path)
         assert os.path.exists(m_path)
+
+    def test_eval_ranking_execution_determinism_and_safety(self) -> None:
+        """Verify M6/M7 ranking evaluation harness across all 35 students, safety suppression, and determinism."""
+        from scripts.eval_ranking import run_ranking_evaluation, save_ranking_reports
+        from backend.services.ranking_service import RankingService
+        from backend.services.personalization_service import StudentNotFoundError
+        from backend.schemas.ranking import RankingRequest, CandidateInput
+
+        res1 = run_ranking_evaluation()
+        res2 = run_ranking_evaluation()
+
+        assert res1["students_evaluated"] == 35
+        ss = res1["safety_suppression"]
+        assert ss["contradicted_items_evaluated"] == 35
+        assert ss["contradicted_never_ready_count"] == 35
+        assert ss["contradicted_suppressed_below_trusted_count"] == 35
+        assert ss["contradicted_suppression_rate"] == 1.0
+        assert ss["contradicted_in_top5_count"] == 0
+        assert ss["high_personalization_contradicted_evaluated"] > 0
+        assert ss["high_personalization_contradicted_suppressed"] == ss["high_personalization_contradicted_evaluated"]
+        assert ss["unsafe_surviving_above_trusted_count"] == 0
+        assert ss["safety_penalty_consistency_rate"] == 1.0
+
+        rq = res1["ready_recommendation_quality"]
+        assert rq["students_with_ready_candidates"] + rq["students_without_ready_candidates"] == 35
+        assert rq["students_without_ready_candidates"] >= 1
+        assert "STU_010" in rq["students_without_ready_ids"]
+        assert rq["ready_top1_rate_when_available"] == 1.0
+        assert rq["ready_outranks_lower_trust_rate"] == 1.0
+
+        stu_010_summary = next(s for s in res1["student_summaries"] if s["student_id"] == "STU_010")
+        assert stu_010_summary["ready_count"] == 0
+        assert stu_010_summary["top1_status"] != "READY"
+
+        # Determinism check (excluding timing)
+        assert res1["safety_suppression"] == res2["safety_suppression"]
+        assert res1["ready_recommendation_quality"] == res2["ready_recommendation_quality"]
+        assert res1["student_summaries"] == res2["student_summaries"]
+
+        # Invalid student ID raises StudentNotFoundError cleanly both directly and in harness
+        with pytest.raises(StudentNotFoundError):
+            RankingService().rank_candidates(
+                RankingRequest(
+                    student_id="STU_INVALID",
+                    candidates=[CandidateInput(content_id="CNT_002", claims=[])],
+                )
+            )
+        with pytest.raises(StudentNotFoundError):
+            run_ranking_evaluation(student_ids_override=["STU_INVALID"])
+
+        j_path, m_path = save_ranking_reports(res1)
+        assert os.path.exists(j_path)
+        assert os.path.exists(m_path)
+
+    def test_eval_ranking_no_ready_candidates_subset(self) -> None:
+        """Verify ranking evaluation handles cohorts with zero READY candidates cleanly without assumptions or div-by-zero."""
+        from scripts.eval_ranking import run_ranking_evaluation
+        from backend.schemas.ranking import CandidateInput
+
+        non_ready_candidates = [
+            CandidateInput(
+                content_id="CNT_009",
+                claims=["Quantum arrays execute matrix multiplication in sub-nanosecond speeds."],
+            ),
+            CandidateInput(
+                content_id="CNT_033",
+                claims=["A stack removes elements in First-In-First-Out order."],
+            ),
+            CandidateInput(content_id="CNT_010", claims=[]),
+        ]
+        roles = {
+            "CNT_009": "low_trust",
+            "CNT_033": "contradicted",
+            "CNT_010": "unavailable",
+        }
+
+        res = run_ranking_evaluation(
+            student_ids_override=["STU_001", "STU_003", "STU_010"],
+            candidate_inputs_override=non_ready_candidates,
+            candidate_roles_override=roles,
+        )
+
+        assert res["students_evaluated"] == 3
+        ss = res["safety_suppression"]
+        assert ss["contradicted_items_evaluated"] == 3
+        assert ss["contradicted_never_ready_count"] == 3
+        assert ss["safety_penalty_consistency_rate"] == 1.0
+
+        rq = res["ready_recommendation_quality"]
+        assert rq["students_with_ready_candidates"] == 0
+        assert rq["students_without_ready_candidates"] == 3
+        assert rq["students_without_ready_ids"] == ["STU_001", "STU_003", "STU_010"]
+        assert rq["ready_top1_rate_when_available"] is None
+        assert rq["ready_outranks_lower_trust_rate"] is None
+
+        # Contradicted item still ranks last (rank 3) and never becomes READY
+        for summary in res["student_summaries"]:
+            assert summary["ready_count"] == 0
+            assert summary["top1_status"] != "READY"
+            assert summary["contradicted_ranks"] == [3]
 
     def test_engagement_replay_with_mock_data(self) -> None:
         """Verify engagement replay framework calculates rewards and lifts when logs are provided."""
@@ -84,6 +236,8 @@ class TestEvaluationHarnesses:
     def test_anti_data_leakage_strict_audit(self) -> None:
         """Automated check verifying production services strictly DO NOT access evaluation datasets or expected labels."""
         import backend.services.verification_service as v_mod
+        import backend.services.evidence_retriever as er_mod
+        import backend.services.clause_verifier as cv_mod
         import backend.services.trustscore_service as t_mod
         import backend.services.personalization_service as p_mod
         import backend.services.integration_service as i_mod
@@ -91,7 +245,7 @@ class TestEvaluationHarnesses:
         import backend.services.ps2_analysis_service as a_mod
         import backend.services.content_representation_service as c_mod
 
-        production_modules = [v_mod, t_mod, p_mod, i_mod, r_mod, a_mod, c_mod]
+        production_modules = [v_mod, er_mod, cv_mod, t_mod, p_mod, i_mod, r_mod, a_mod, c_mod]
 
         for mod in production_modules:
             source_code = inspect.getsource(mod)
@@ -100,4 +254,7 @@ class TestEvaluationHarnesses:
                 source_code = source_code.split('"""', 2)[-1]
 
             assert "verification_benchmark.csv" not in source_code, f"Data leakage error: {mod.__name__} references benchmark CSV"
+            assert "verification_benchmark_v2.csv" not in source_code, f"Data leakage error: {mod.__name__} references v2 benchmark CSV"
+            assert "verification_benchmark" not in source_code, f"Data leakage error: {mod.__name__} references benchmark"
             assert "expected_label" not in source_code, f"Data leakage error: {mod.__name__} references expected_label"
+            assert "gold_flagged_spans" not in source_code, f"Data leakage error: {mod.__name__} references gold_flagged_spans"

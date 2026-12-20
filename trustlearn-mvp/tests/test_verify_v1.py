@@ -222,3 +222,25 @@ class TestOfficialApiV1Verify:
         assert response.status_code == 200
         data = response.json()
         assert data["trust_score"] >= 70.0
+
+    # 21. Source context forwarding consistency & absent baseline preservation
+    def test_21_source_context_forwarding_and_absent_baseline(self) -> None:
+        claim = "A custom binary tree algorithm operates with zero latency."
+        no_ctx_res = client.post("/api/v1/verify", json={"response_text": claim})
+        with_ctx_res = client.post(
+            "/api/v1/verify",
+            json={"response_text": claim, "source_context": claim},
+        )
+        assert no_ctx_res.status_code == 200
+        assert with_ctx_res.status_code == 200
+
+        no_ctx_data = no_ctx_res.json()
+        with_ctx_data = with_ctx_res.json()
+
+        # Absent source_context preserves baseline INSUFFICIENT_EVIDENCE / unverifiable
+        assert no_ctx_data["verdict"] == "unverifiable"
+        assert no_ctx_data["flagged_spans"][0]["label"] == "INSUFFICIENT_EVIDENCE"
+
+        # Provided matching source_context boosts both flagged_spans and reliability_score consistently
+        assert with_ctx_data["flagged_spans"][0]["label"] == "PARTIALLY_SUPPORTED"
+        assert with_ctx_data["reliability_score"] > no_ctx_data["reliability_score"]

@@ -111,6 +111,22 @@ export const ExplainabilityPanel: React.FC<ExplainabilityPanelProps> = ({ resour
               </div>
               <span className="factor-val">{(pFactors.preference_match * 100).toFixed(0)}%</span>
             </div>
+
+            {typeof pFactors.semantic_similarity === 'number' &&
+              !Number.isNaN(pFactors.semantic_similarity) && (
+                <div className="factor-row">
+                  <span className="factor-name">Semantic Similarity</span>
+                  <div className="factor-track">
+                    <div
+                      className="factor-fill"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, pFactors.semantic_similarity * 100))}%`,
+                      }}
+                    ></div>
+                  </div>
+                  <span className="factor-val">{(pFactors.semantic_similarity * 100).toFixed(0)}%</span>
+                </div>
+              )}
           </div>
         )}
       </div>
@@ -174,21 +190,102 @@ export const ExplainabilityPanel: React.FC<ExplainabilityPanelProps> = ({ resour
         <div className="explain-section audit-section">
           <h5 className="section-heading">Claim-Level Verification Audit & Evidence Provenance</h5>
           <div className="claims-audit-container">
-            {tSummary.claim_results.map((c, idx) => (
-              <div key={idx} className={`audit-card ${c.predicted_label.toLowerCase()}`}>
-                <div className="audit-card-top">
-                  <span className="audit-claim-text">"{c.claim}"</span>
-                  <span className={`label-chip ${c.predicted_label.toLowerCase()}`}>{c.predicted_label}</span>
+            {tSummary.claim_results.map((c, idx) => {
+              const evidenceList = Array.isArray(c.evidence) ? c.evidence : [];
+              return (
+                <div key={idx} className={`audit-card ${c.predicted_label.toLowerCase()}`}>
+                  <div className="audit-card-top">
+                    <span className="audit-claim-text">"{c.claim}"</span>
+                    <span className={`label-chip ${c.predicted_label.toLowerCase()}`}>{c.predicted_label}</span>
+                  </div>
+                  <p className="audit-claim-exp">{c.explanation}</p>
+                  <div className="audit-metrics-row">
+                    {typeof c.trust_score === 'number' && !Number.isNaN(c.trust_score) && (
+                      <span>TrustScore: {c.trust_score.toFixed(1)}/100</span>
+                    )}
+                    <span>Support: {(c.evidence_support * 100).toFixed(0)}%</span>
+                    <span>Relevance: {(c.evidence_relevance * 100).toFixed(0)}%</span>
+                    <span>Source Authority: {(c.source_authority * 100).toFixed(0)}%</span>
+                    <span>Consistency: {(c.verification_consistency * 100).toFixed(0)}%</span>
+                    {typeof c.contradiction_penalty === 'number' && !Number.isNaN(c.contradiction_penalty) && (
+                      <span className={c.contradiction_penalty > 0 ? 'text-rose-600 font-semibold' : undefined}>
+                        Contradiction Penalty:{' '}
+                        {c.contradiction_penalty > 0
+                          ? `-${c.contradiction_penalty.toFixed(1)} pts`
+                          : '0.0 pts'}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-2.5 pt-2 border-t border-slate-200/70 space-y-1.5">
+                    <div className="text-[11px] font-semibold text-slate-600">
+                      Evidence Provenance ({evidenceList.length})
+                    </div>
+                    {evidenceList.length > 0 ? (
+                      <div className="space-y-1.5">
+                        {evidenceList.map((ev, evIdx) => {
+                          const rawUrl = typeof ev.source_url === 'string' ? ev.source_url.trim() : '';
+                          const hasValidUrl = Boolean(rawUrl && /^https?:\/\//i.test(rawUrl));
+                          const relDisplay =
+                            typeof ev.relevance_score === 'number' && !Number.isNaN(ev.relevance_score)
+                              ? `${(ev.relevance_score * 100).toFixed(0)}%`
+                              : '—';
+
+                          return (
+                            <div
+                              key={ev.evidence_id || evIdx}
+                              className="p-2 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px] space-y-1"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {ev.evidence_id && (
+                                    <span className="font-mono font-semibold text-slate-700 bg-white border border-slate-200 px-1.5 py-0.5 rounded">
+                                      {ev.evidence_id}
+                                    </span>
+                                  )}
+                                  <span className="font-semibold text-slate-700">
+                                    {ev.source_name || 'Unknown source'}
+                                  </span>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2 text-slate-500">
+                                  {ev.source_authority && (
+                                    <span className="capitalize">Authority: {ev.source_authority}</span>
+                                  )}
+                                  <span>Relevance: {relDisplay}</span>
+                                </div>
+                              </div>
+                              {ev.evidence_text && (
+                                <p className="text-slate-600 leading-snug">{ev.evidence_text}</p>
+                              )}
+                              <div>
+                                {hasValidUrl ? (
+                                  <a
+                                    href={rawUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-blue-600 hover:text-blue-700 font-semibold underline"
+                                  >
+                                    View Source ↗
+                                  </a>
+                                ) : (
+                                  <span className="text-slate-400 italic">
+                                    No external URL available
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-slate-400 italic">
+                        No supporting evidence records available.
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <p className="audit-claim-exp">{c.explanation}</p>
-                <div className="audit-metrics-row">
-                  <span>Support: {(c.evidence_support * 100).toFixed(0)}%</span>
-                  <span>Relevance: {(c.evidence_relevance * 100).toFixed(0)}%</span>
-                  <span>Source Authority: {(c.source_authority * 100).toFixed(0)}%</span>
-                  <span>Consistency: {(c.verification_consistency * 100).toFixed(0)}%</span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -202,7 +299,7 @@ export const ExplainabilityPanel: React.FC<ExplainabilityPanelProps> = ({ resour
 
         <div className="decision-callout-box">
           <strong>Decision Policy Summary:</strong>
-          <p>{getStateExplanationText(integration_status)}</p>
+          <p>{iDecision?.explanation || getStateExplanationText(integration_status)}</p>
           {iDecision?.decision_basis && <p className="decision-basis-note">Basis: {iDecision.decision_basis}</p>}
         </div>
 

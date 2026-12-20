@@ -31,6 +31,7 @@ class RankedResource(BaseModel):
     title: Optional[str] = Field(default=None, description="Human-readable content title.")
     topic_id: Optional[str] = Field(default=None, description="Associated topic ID.")
     topic_name: Optional[str] = Field(default=None, description="Associated topic name.")
+    content_type: Optional[str] = Field(default=None, description="Learning content format/type.")
     personalization_score: float = Field(..., description="PS-4 Personalization Score [0.0 - 1.0].")
     trust_score: float = Field(..., description="PS-2 TrustScore [0.0 - 100.0].")
     integration_status: str = Field(..., description="M6 Integration Decision State.")

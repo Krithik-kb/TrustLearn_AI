@@ -1,0 +1,377 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — TrustLearn</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#FFF5ED',
+        'secondary-blue': '#EDF7FF',
+        'card-white': '#FFFFFF',
+        'accent-blue': '#3A6EA5',
+        'status-purple': '#6D4AFF',
+        'on-status-purple': '#FFFFFF',
+        'status-purple-container': '#F1EEFF',
+        'on-status-purple-container': '#3B2099',
+        'status-teal': '#0F766E',
+        'on-status-teal': '#FFFFFF',
+        'status-teal-container': '#E6F7F5',
+        'on-status-teal-container': '#0B4F4A',
+        'status-green': '#15803D',
+        'on-status-green': '#FFFFFF',
+        'status-green-container': '#EAF7EE',
+        'on-status-green-container': '#0E5829',
+        'status-orange': '#C2410C',
+        'on-status-orange': '#FFFFFF',
+        'status-orange-container': '#FFF0E6',
+        'on-status-orange-container': '#7C2D12',
+        'light-primary': '#1B558B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3A6EA5',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EDF7FF',
+        'light-on-secondary-container': '#1E293B',
+        'light-tertiary': '#0F766E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E6F7F5',
+        'light-on-tertiary-container': '#0B4F4A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF5ED',
+        'light-on-background': '#111C2D',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F5EAE0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF9F4',
+        'light-surface-container': '#EDF7FF',
+        'light-surface-container-high': '#E2EFFA',
+        'light-surface-container-highest': '#D8E8F7',
+        'light-on-surface': '#111C2D',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#42474F',
+        'light-outline': '#5D6D82',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#1E293B',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#9FCAFF',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+        'dark-primary': '#9FCAFF',
+        'dark-on-primary': '#003259',
+        'dark-primary-container': '#3A6EA5',
+        'dark-on-primary-container': '#E4EEFF',
+        'dark-secondary': '#BEC8D0',
+        'dark-on-secondary': '#283238',
+        'dark-secondary-container': '#1E293B',
+        'dark-on-secondary-container': '#E2E8F0',
+        'dark-tertiary': '#5EEAD4',
+        'dark-on-tertiary': '#042F2E',
+        'dark-tertiary-container': '#134E4A',
+        'dark-on-tertiary-container': '#CCFBF1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#1E293B',
+        'dark-surface-dim': '#0F172A',
+        'dark-surface-bright': '#334155',
+        'dark-surface-container-lowest': '#0F172A',
+        'dark-surface-container-low': '#1E293B',
+        'dark-surface-container': '#243247',
+        'dark-surface-container-high': '#2C3D55',
+        'dark-surface-container-highest': '#334155',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#475569',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#1E293B',
+        'dark-inverse-primary': '#1B558B',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-scrim/40 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 w-[260px] min-h-[1024px] bg-light-surface border-r border-light-outline-variant flex flex-col justify-between p-gutter-md transform -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="../home/Home.html" class="flex items-center gap-3 px-2 py-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <div class="w-10 h-10 rounded-md bg-light-surface-container border border-light-outline-variant flex items-center justify-center shrink-0">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6.5C4 5.67157 4.67157 5 5.5 5H11V19H5.5C4.67157 19 4 18.3284 4 17.5V6.5Z" fill="#EDF7FF" stroke="#1B558B" stroke-width="1.75"></path>
+              <path d="M20 6.5C20 5.67157 19.3284 5 18.5 5H13V19H18.5C19.3284 19 20 18.3284 20 17.5V6.5Z" fill="#FFFFFF" stroke="#1B558B" stroke-width="1.75"></path>
+              <path d="M9.5 11.5L11.5 13.5L15 9.5" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface leading-tight">TrustLearn</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline">Learn smarter. Trust what you learn.</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+          <a href="../home/Home.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="../performance/Performance.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg">Performance</span>
+          </a>
+          <a href="../recommendations/Recommendations.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg">Recommendations</span>
+          </a>
+          <a href="../verify-claim/VerifyClaim.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="label-lg">Verify a Claim</span>
+            </span>
+            <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-status-teal-container text-on-status-teal-container font-label text-label-sm">AI</span>
+          </a>
+          <a href="../my-learning/MyLearning.html" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg">My Learning</span>
+          </a>
+          <a href="../settings/Settings.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-light-surface-container rounded-lg border border-light-outline-variant p-gutter-md flex flex-col gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-lg shrink-0">ML</div>
+          <div class="min-w-0">
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface truncate">Maya Lin</p>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant truncate">B.S. Data Science · Year 2</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Avg TrustScore</span>
+          <span data-design-text-token="label-md" class="font-mono text-mono-sm text-status-teal tabular-nums">94.2%</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 h-16 bg-light-surface border-b border-light-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm flex-1 max-w-xl">
+          <button type="button" onclick="toggleSidebar(true)" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="relative flex-1">
+            <span aria-hidden="true" class="material-symbols-outlined text-light-outline text-[20px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+            <input type="search" placeholder="Search settings or preferences..." class="w-full pl-10 pr-4 py-2 rounded-full bg-light-surface-variant border border-light-outline-variant text-light-on-surface font-body text-body-md placeholder:text-light-outline focus:bg-light-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-status-orange border-2 border-light-surface"></span>
+          </button>
+          <div class="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-light-surface border border-light-outline-variant">
+            <div class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md">ML</div>
+            <span data-design-text-token="label-lg" class="hidden sm:inline font-label text-label-lg text-light-on-surface">Maya Lin</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-md lg:p-gutter-lg max-w-4xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <div>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">Settings</h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant">Manage your student profile, adaptive learning preferences, and notification controls.</p>
+        </div>
+
+        <form onsubmit="saveSettings(event)" class="flex flex-col gap-gutter-lg">
+          <!-- Student Profile -->
+          <section class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Student Profile</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-1">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Full name</span>
+                <input type="text" value="Maya Lin" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Academic email</span>
+                <input type="email" value="maya.lin@university.edu" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Program &amp; Year</span>
+                <input type="text" value="B.S. Data Science · Year 2" class="px-3.5 py-2 rounded-md bg-light-surface border border-light-outline-variant font-body text-body-md text-light-on-surface focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              </label>
+            </div>
+          </section>
+
+          <!-- Personalization & Learning Preferences -->
+          <section class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Personalization &amp; Learning Preferences</h2>
+            <div class="flex flex-col gap-3">
+              <label class="flex items-center justify-between p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant cursor-pointer">
+                <div>
+                  <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Show Prerequisite Explanations</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Display why each resource is recommended based on your mastery profile.</p>
+                </div>
+                <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary focus:ring-light-primary">
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant cursor-pointer">
+                <div>
+                  <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Strict Evidence Provenance Mode</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Only recommend learning materials with TrustScore ≥ 90%.</p>
+                </div>
+                <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary focus:ring-light-primary">
+              </label>
+            </div>
+          </section>
+
+          <!-- Notification Preferences -->
+          <section class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Notifications</h2>
+            <div class="flex flex-col gap-3">
+              <label class="flex items-center justify-between p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant cursor-pointer">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Claim verification completion alerts</span>
+                <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary focus:ring-light-primary">
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant cursor-pointer">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Weekly mastery summary digest</span>
+                <input type="checkbox" class="w-5 h-5 rounded text-light-primary focus:ring-light-primary">
+              </label>
+            </div>
+          </section>
+
+          <!-- Save / Cancel Actions -->
+          <div class="flex items-center justify-end gap-3">
+            <button type="reset" class="px-4 py-2 rounded-md bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-variant">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">Save Preferences</button>
+          </div>
+        </form>
+
+        <!-- Security & Logout -->
+        <section class="bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-sm flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Security &amp; Session</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Authenticated via University SSO · Last sign-in Dec 16, 2026</p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;logout-modal&#39;).hidden = false" class="px-4 py-2 rounded-md bg-light-error-container text-light-on-error-container font-label text-label-lg hover:opacity-90">
+            Log Out
+          </button>
+        </section>
+
+        <!-- Confirmation Dialog -->
+        <div id="logout-modal" hidden class="fixed inset-0 z-50 bg-light-scrim/40 flex items-center justify-center p-4">
+          <div class="bg-light-surface rounded-xl border border-light-outline-variant p-gutter-lg max-w-sm w-full shadow-xl flex flex-col gap-gutter-md">
+            <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Log out of TrustLearn?</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Your mastery progress and verified claims are saved to your account.</p>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="document.getElementById(&#39;logout-modal&#39;).hidden = true" class="px-4 py-2 rounded-md bg-light-surface-variant text-light-on-surface font-label text-label-lg">Stay Signed In</button>
+              <button type="button" onclick="document.getElementById(&#39;logout-modal&#39;).hidden = true" class="px-4 py-2 rounded-md bg-light-error text-light-on-error font-label text-label-lg">Confirm Log Out</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toast -->
+        <div id="settings-toast" hidden role="status" class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-lg bg-light-inverse-surface text-light-inverse-on-surface shadow-lg font-label text-label-lg flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px] text-status-green" aria-hidden="true">check_circle</span>
+          <span>Preferences saved.</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(open) {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+    function saveSettings(e) {
+      e.preventDefault();
+      const toast = document.getElementById('settings-toast');
+      toast.hidden = false;
+      setTimeout(() => { toast.hidden = true; }, 2400);
+    }
+  </script>
+
+
+</body></html>

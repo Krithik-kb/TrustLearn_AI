@@ -4,39 +4,118 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TrustLearn - Student Performance &amp; Trust Analytics Dashboard</title>
-    <!-- Fonts & Tailwind CSS CDN with plugins -->
+    <title>TrustLearn — Student Performance &amp; Trust Analytics Dashboard</title>
+    <!-- Fonts & Material Symbols -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+      rel="stylesheet"
+    />
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script>
       tailwind.config = {
         theme: {
           extend: {
+            colors: {
+              'warm-cream': '#FFF5ED',
+              'secondary-blue': '#EDF7FF',
+              'forest-green': '#153F34',
+              'forest-green-hover': '#1E5647',
+              'soft-gold': '#E9BD72',
+              'soft-gold-container': '#FAF0DC',
+              'on-soft-gold-container': '#6E4B10',
+              'card-white': '#FFFFFF',
+              'accent-blue': '#2F6F60',
+              'status-purple': '#153F34',
+              'on-status-purple': '#FFFFFF',
+              'status-purple-container': '#EDF7FF',
+              'on-status-purple-container': '#153F34',
+              'status-teal': '#153F34',
+              'on-status-teal': '#FFFFFF',
+              'status-teal-container': '#E6F2EE',
+              'on-status-teal-container': '#153F34',
+              'status-green': '#153F34',
+              'on-status-green': '#FFFFFF',
+              'status-green-container': '#E6F2EE',
+              'on-status-green-container': '#153F34',
+              'status-orange': '#9A5B13',
+              'on-status-orange': '#FFFFFF',
+              'status-orange-container': '#FAF0DC',
+              'on-status-orange-container': '#6E4B10',
+              'light-primary': '#153F34',
+              'light-on-primary': '#FFFFFF',
+              'light-primary-container': '#1E5647',
+              'light-on-primary-container': '#FFFFFF',
+              'light-secondary': '#4B5E58',
+              'light-on-secondary': '#FFFFFF',
+              'light-secondary-container': '#EDF7FF',
+              'light-on-secondary-container': '#25332F',
+              'light-tertiary': '#153F34',
+              'light-on-tertiary': '#FFFFFF',
+              'light-tertiary-container': '#EDF7FF',
+              'light-on-tertiary-container': '#153F34',
+              'light-error': '#B42318',
+              'light-on-error': '#FFFFFF',
+              'light-error-container': '#FEE4E2',
+              'light-on-error-container': '#7A271A',
+              'light-background': '#FFF5ED',
+              'light-on-background': '#25332F',
+              'light-surface': '#FFFFFF',
+              'light-surface-dim': '#F7ECE2',
+              'light-surface-container-lowest': '#FFFFFF',
+              'light-surface-container-low': '#FFF9F4',
+              'light-surface-container': '#EDF7FF',
+              'light-surface-container-high': '#E1F0FC',
+              'light-surface-container-highest': '#D6E8F8',
+              'light-on-surface': '#25332F',
+              'light-surface-variant': '#F5EFE8',
+              'light-on-surface-variant': '#52625D',
+              'light-outline': '#7A8984',
+              'light-outline-variant': '#E2D9CE',
+              'light-inverse-surface': '#153F34',
+              'light-inverse-on-surface': '#FFF5ED',
+              'light-scrim': '#153F34',
+            },
+            spacing: {
+              'gutter-xs': '4px',
+              'gutter-sm': '8px',
+              'gutter-md': '16px',
+              'gutter-lg': '24px',
+              'gutter-xl': '32px',
+            },
             fontFamily: {
+              display: ['"Plus Jakarta Sans"', 'sans-serif'],
+              headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+              title: ['"Plus Jakarta Sans"', 'sans-serif'],
+              body: ['"Source Sans 3"', '"Plus Jakarta Sans"', 'sans-serif'],
+              label: ['"Plus Jakarta Sans"', 'sans-serif'],
+              mono: ['"Source Code Pro"', 'monospace'],
               sans: ['"Plus Jakarta Sans"', 'sans-serif'],
             },
-            colors: {
-              brand: {
-                50: '#eff6ff',
-                100: '#dbeafe',
-                500: '#3b82f6',
-                600: '#2563eb',
-                700: '#1d4ed8',
-              },
-              surface: {
-                bg: '#f6f8fc',
-                card: '#ffffff',
-                border: '#e8edf5',
-              }
-            }
-          }
-        }
-      }
+          },
+        },
+      };
     </script>
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+      }
+    </style>
   </head>
-  <body class="min-h-screen antialiased text-slate-700 bg-[#f6f8fc]">
+  <body class="min-h-screen antialiased text-light-on-background bg-light-background font-body">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -44,6 +44,7 @@ class IntegrationResult(BaseModel):
     title: str = Field(..., description="Content title")
     topic_id: str = Field(..., description="Associated topic identifier")
     topic_name: str = Field(..., description="Associated topic name")
+    content_type: Optional[str] = Field(default=None, description="Learning content format/type")
     personalization: PersonalizationSignalSummary = Field(..., description="Independently computed PS-4 signals")
     trust: TrustSignalSummary = Field(..., description="Independently computed PS-2 signals")
     integration: IntegrationDecision = Field(..., description="Transparent integration state and rationale")

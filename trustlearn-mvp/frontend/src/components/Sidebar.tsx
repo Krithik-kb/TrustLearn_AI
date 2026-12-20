@@ -1,223 +1,262 @@
-import React from 'react';
+import React, { useState } from 'react';
+import type { UserRole } from '../types/api';
 
-export type NavTab = 'home' | 'performance' | 'recommendations' | 'verify' | 'learning' | 'settings';
+export type NavTab =
+  | 'home'
+  | 'learning'
+  | 'recommendations'
+  | 'assessments'
+  | 'assistant'
+  | 'verify'
+  | 'performance'
+  | 'settings'
+  | 'students';
 
 interface SidebarProps {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
+  userRole?: UserRole;
+  studentName?: string;
+  studentMeta?: string;
+  overallScore?: number | null;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab }) => {
-  return (
-    <aside className="w-full md:w-64 bg-white border-r border-[#e8edf5] flex flex-col justify-between shrink-0 min-h-screen p-5 z-30">
-      <div className="space-y-7">
-        {/* Brand Logo Header */}
-        <div className="flex items-center gap-3 px-1 pt-1 cursor-pointer" onClick={() => onSelectTab('home')}>
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 font-bold text-lg">
-            <svg
-              className="w-5 h-5 text-white"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2.2"
-              viewBox="0 0 24 24"
-            >
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
-          </div>
-          <div>
-            <span className="font-extrabold text-xl tracking-tight text-slate-800 flex items-center gap-1">
-              Trust<span className="text-blue-600">Learn</span>
-            </span>
-            <p className="text-[10px] text-slate-400 font-medium leading-none">Learn with confidence</p>
-          </div>
-        </div>
+interface NavItemConfig {
+  id: NavTab;
+  domId: string;
+  label: string;
+  icon: string;
+  badge?: string;
+}
 
-        {/* Navigation Links */}
-        <nav className="space-y-1.5" data-purpose="sidebar-menu">
-          {/* Home Link */}
-          <button
-            id="nav-home"
-            onClick={() => onSelectTab('home')}
-            className={`nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm text-left transition-all ${
-              activeTab === 'home'
-                ? 'bg-blue-50 text-blue-600 font-semibold shadow-sm shadow-blue-500/5'
-                : 'text-slate-500 font-medium hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <svg
-              className={`w-5 h-5 shrink-0 ${activeTab === 'home' ? 'text-blue-600' : 'text-slate-400'}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>Home</span>
-          </button>
+export const Sidebar: React.FC<SidebarProps> = ({
+  activeTab,
+  onSelectTab,
+  userRole,
+  studentName = '',
+  studentMeta = '',
+  overallScore = null,
+}) => {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
-          {/* Performance Dashboard */}
-          <button
-            id="nav-performance"
-            onClick={() => onSelectTab('performance')}
-            className={`nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm text-left transition-all ${
-              activeTab === 'performance'
-                ? 'bg-blue-50 text-blue-600 font-semibold shadow-sm shadow-blue-500/5'
-                : 'text-slate-500 font-medium hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <svg
-              className={`w-5 h-5 shrink-0 ${activeTab === 'performance' ? 'text-blue-600' : 'text-slate-400'}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>Performance</span>
-          </button>
+  const initials = studentName
+    ? studentName
+        .split(' ')
+        .filter(Boolean)
+        .map((part) => part[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase()
+    : 'TL';
 
-          {/* Recommendations Link */}
-          <button
-            id="nav-recommendations"
-            onClick={() => onSelectTab('recommendations')}
-            className={`nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm text-left transition-all ${
-              activeTab === 'recommendations'
-                ? 'bg-blue-50 text-blue-600 font-semibold shadow-sm shadow-blue-500/5'
-                : 'text-slate-500 font-medium hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <svg
-              className={`w-5 h-5 shrink-0 ${activeTab === 'recommendations' ? 'text-blue-600' : 'text-slate-400'}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>Recommendations</span>
-          </button>
+  const handleNav = (tab: NavTab) => {
+    onSelectTab(tab);
+    setMobileOpen(false);
+  };
 
-          {/* Verify a Claim Link */}
-          <button
-            id="nav-verify"
-            onClick={() => onSelectTab('verify')}
-            className={`nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm text-left transition-all ${
-              activeTab === 'verify'
-                ? 'bg-blue-50 text-blue-600 font-semibold shadow-sm shadow-blue-500/5'
-                : 'text-slate-500 font-medium hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <svg
-              className={`w-5 h-5 shrink-0 ${activeTab === 'verify' ? 'text-blue-600' : 'text-slate-400'}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>Verify a Claim</span>
-          </button>
+  const mainItems: NavItemConfig[] = [
+    { id: 'home', domId: 'nav-home', label: 'Dashboard', icon: 'home' },
+    { id: 'learning', domId: 'nav-learning', label: 'My Learning', icon: 'menu_book' },
+    { id: 'recommendations', domId: 'nav-recommendations', label: 'Learning Path', icon: 'route' },
+    { id: 'assessments', domId: 'nav-assessments', label: 'Practice & Assessments', icon: 'quiz' },
+  ];
 
-          {/* My Learning Link */}
-          <button
-            id="nav-learning"
-            onClick={() => onSelectTab('learning')}
-            className={`nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm text-left transition-all ${
-              activeTab === 'learning'
-                ? 'bg-blue-50 text-blue-600 font-semibold shadow-sm shadow-blue-500/5'
-                : 'text-slate-500 font-medium hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <svg
-              className={`w-5 h-5 shrink-0 ${activeTab === 'learning' ? 'text-blue-600' : 'text-slate-400'}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>My Learning</span>
-          </button>
+  const trustItems: NavItemConfig[] = [
+    { id: 'verify', domId: 'nav-verify', label: 'Verify Content', icon: 'verified_user', badge: 'AI' },
+  ];
 
-          {/* Settings Link */}
-          <button
-            id="nav-settings"
-            onClick={() => onSelectTab('settings')}
-            className={`nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm text-left transition-all ${
-              activeTab === 'settings'
-                ? 'bg-blue-50 text-blue-600 font-semibold shadow-sm shadow-blue-500/5'
-                : 'text-slate-500 font-medium hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <svg
-              className={`w-5 h-5 shrink-0 ${activeTab === 'settings' ? 'text-blue-600' : 'text-slate-400'}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span>Settings</span>
-          </button>
-        </nav>
-      </div>
+  const insightsItems: NavItemConfig[] = [
+    { id: 'performance', domId: 'nav-performance', label: 'My Progress', icon: 'analytics' },
+    ...(userRole === 'admin'
+      ? [{ id: 'students' as NavTab, domId: 'nav-students', label: 'Student Directory', icon: 'group' }]
+      : []),
+  ];
 
-      {/* Motivational Box in Sidebar (Exact match to Stitch screenshot bottom card) */}
-      <div
-        className="mt-8 bg-gradient-to-b from-[#eef4ff] to-[#e4edfd] border border-blue-100 rounded-2xl p-4 relative overflow-hidden text-left"
-        data-purpose="sidebar-motivational-banner"
-      >
-        <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-blue-600 shadow-sm mb-3">
-          <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path d="M4 20h16M4 20l6.5-11 4.5 7.5L18 12l2 8" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M10.5 9V4l3 1.5-3 1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-        <h4 className="font-bold text-slate-800 text-sm tracking-tight">Small Steps</h4>
-        <h5 className="font-bold text-slate-800 text-sm tracking-tight mb-1.5">Big Progress</h5>
-        <p className="text-xs text-slate-500 leading-relaxed">
-          Keep going! Your effort today builds your success tomorrow.
+  const accountItems: NavItemConfig[] = [
+    { id: 'settings', domId: 'nav-settings', label: 'Profile & Settings', icon: 'settings' },
+  ];
+
+  const renderSection = (title: string, items: NavItemConfig[]) => (
+    <div className="flex flex-col gap-1">
+      {!collapsed ? (
+        <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#7A8984]">
+          {title}
         </p>
-        <div className="mt-3 flex items-center text-emerald-600 text-xs font-semibold gap-1">
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-            <path d="M12 19V6M5 12l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <span>Consistency +92%</span>
-        </div>
+      ) : (
+        <div className="my-1.5 border-t border-[#E2D9CE]" aria-hidden="true" />
+      )}
+      {items.map((item) => {
+        const isActive = activeTab === item.id;
+        return (
+          <button
+            key={item.id}
+            id={item.domId}
+            type="button"
+            title={collapsed ? item.label : undefined}
+            aria-label={item.label}
+            onClick={() => handleNav(item.id)}
+            className={`nav-btn w-full flex items-center ${
+              collapsed ? 'justify-center px-2' : 'justify-between px-3'
+            } py-2.5 rounded-xl text-[13.5px] font-semibold text-left transition-all cursor-pointer ${
+              isActive
+                ? 'bg-[#153F34] text-white shadow-sm'
+                : 'text-[#25332F] hover:bg-[#EDF7FF] hover:text-[#153F34]'
+            }`}
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <span
+                className={`material-symbols-outlined text-[20px] shrink-0 ${
+                  isActive ? 'text-[#E9BD72]' : 'text-[#7A8984]'
+                }`}
+                aria-hidden="true"
+              >
+                {item.icon}
+              </span>
+              {!collapsed && <span className="truncate">{item.label}</span>}
+            </span>
+            {!collapsed && item.badge && (
+              <span
+                className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                  isActive
+                    ? 'bg-white/20 text-[#FFF5ED]'
+                    : 'bg-[#EDF7FF] text-[#153F34] border border-[#D6E8F8]'
+                }`}
+              >
+                {item.badge}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <>
+      {/* Mobile Sidebar Trigger */}
+      <div className="lg:hidden fixed bottom-4 left-4 z-40">
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          aria-label="Open navigation menu"
+          className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#153F34] text-white shadow-lg hover:bg-[#1E5647] transition-colors cursor-pointer"
+        >
+          <span className="material-symbols-outlined text-[22px]">menu</span>
+        </button>
       </div>
-    </aside>
+
+      {/* Mobile Backdrop */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 bg-[#153F34]/30 backdrop-blur-[1px] z-30 lg:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      <aside
+        id="app-sidebar"
+        className={`fixed lg:sticky top-0 left-0 z-40 ${
+          collapsed ? 'w-[78px]' : 'w-[264px]'
+        } min-h-screen bg-white border-r border-[#E2D9CE] flex flex-col justify-between p-4 transform ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        } lg:translate-x-0 transition-all duration-200 shrink-0`}
+      >
+        <div className="flex flex-col gap-4">
+          {/* Brand Header + Collapse Toggle */}
+          <div className="flex items-center justify-between gap-2 px-1 py-1">
+            <div
+              onClick={() => handleNav(userRole === 'admin' ? 'students' : 'home')}
+              className="flex items-center gap-3 min-w-0 cursor-pointer"
+            >
+              <div className="w-10 h-10 rounded-xl bg-[#153F34] text-white flex items-center justify-center shrink-0 shadow-sm">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 6.5C4 5.67157 4.67157 5 5.5 5H11V19H5.5C4.67157 19 4 18.3284 4 17.5V6.5Z"
+                    fill="#EDF7FF"
+                    stroke="#FFF5ED"
+                    strokeWidth="1.5"
+                  />
+                  <path
+                    d="M20 6.5C20 5.67157 19.3284 5 18.5 5H13V19H18.5C19.3284 19 20 18.3284 20 17.5V6.5Z"
+                    fill="#FFF5ED"
+                    stroke="#FFF5ED"
+                    strokeWidth="1.5"
+                  />
+                  <path
+                    d="M9.5 11.5L11.5 13.5L15 9.5"
+                    stroke="#E9BD72"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+              {!collapsed && (
+                <div className="flex flex-col min-w-0">
+                  <span className="font-bold text-[17px] tracking-tight text-[#153F34] leading-tight">
+                    TrustLearn
+                  </span>
+                  <span className="text-[11px] font-medium text-[#7A8984] truncate">
+                    Verified Adaptive Learning
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setCollapsed((prev) => !prev)}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#7A8984] hover:bg-[#EDF7FF] hover:text-[#153F34] transition-colors cursor-pointer shrink-0"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                {collapsed ? 'chevron_right' : 'chevron_left'}
+              </span>
+            </button>
+          </div>
+
+          {/* Grouped Navigation */}
+          <nav aria-label="Primary Navigation" className="flex flex-col gap-2" data-purpose="sidebar-menu">
+            {renderSection('Main', mainItems)}
+            {renderSection('Trust & Verification', trustItems)}
+            {renderSection('Insights', insightsItems)}
+            {renderSection('Account', accountItems)}
+          </nav>
+        </div>
+
+        {/* Bottom Student Profile Summary Card */}
+        <div
+          className={`mt-6 bg-[#EDF7FF] rounded-xl border border-[#D6E8F8] ${
+            collapsed ? 'p-2.5 items-center' : 'p-3.5'
+          } flex flex-col gap-2.5`}
+        >
+          <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3'}`}>
+            <div className="w-9 h-9 rounded-full bg-[#153F34] text-white flex items-center justify-center text-xs font-bold shrink-0 ring-2 ring-[#E9BD72]/50">
+              {initials}
+            </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <p className="text-[13px] font-bold text-[#25332F] truncate">
+                  {studentName || 'TrustLearn User'}
+                </p>
+                <p className="text-[11px] font-medium text-[#7A8984] truncate capitalize">
+                  {studentMeta || (userRole === 'admin' ? 'Administrator' : 'Student')}
+                </p>
+              </div>
+            )}
+          </div>
+          {!collapsed && (
+            <div className="flex items-center justify-between pt-2 border-t border-[#D6E8F8]">
+              <span className="text-[11px] font-semibold text-[#7A8984]">Overall Mastery</span>
+              <span className="font-mono text-xs font-bold text-[#153F34] bg-[#FAF0DC] border border-[#E9BD72]/60 px-2 py-0.5 rounded-full tabular-nums">
+                {overallScore !== null && overallScore > 0 ? `${overallScore}%` : '—'}
+              </span>
+            </div>
+          )}
+        </div>
+      </aside>
+    </>
   );
 };

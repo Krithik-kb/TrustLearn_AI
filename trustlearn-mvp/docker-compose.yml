@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   api:
     build:
@@ -8,11 +6,23 @@ services:
     image: trustlearn-mvp-api:latest
     container_name: trustlearn-mvp-backend
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       - PORT=8000
       - HOST=0.0.0.0
       - DATASETS_DIR=/app/datasets
+      - TRUSTLEARN_DB_PATH=/app/data/trustlearn.db
+      - TRUSTLEARN_COOKIE_SECURE=${TRUSTLEARN_COOKIE_SECURE:-false}
+      - TRUSTLEARN_CORS_ORIGINS=${TRUSTLEARN_CORS_ORIGINS:-http://localhost:5173}
+      - TRUSTLEARN_ALLOWED_HOSTS=${TRUSTLEARN_ALLOWED_HOSTS:-}
+      - TRUSTLEARN_TRUST_PROXY_HEADERS=${TRUSTLEARN_TRUST_PROXY_HEADERS:-false}
+      - TRUSTLEARN_TRUSTED_PROXY_IPS=${TRUSTLEARN_TRUSTED_PROXY_IPS:-}
+      - TRUSTLEARN_ENABLE_DOCS=${TRUSTLEARN_ENABLE_DOCS:-true}
+      - TRUSTLEARN_LOGIN_RATE_LIMIT=${TRUSTLEARN_LOGIN_RATE_LIMIT:-10}
+      - TRUSTLEARN_URL_VERIFY_RATE_LIMIT=${TRUSTLEARN_URL_VERIFY_RATE_LIMIT:-20}
+      - TRUSTLEARN_SERVICE_TOKEN=${TRUSTLEARN_SERVICE_TOKEN:-}
+    volumes:
+      - trustlearn_data:/app/data
     deploy:
       resources:
         limits:
@@ -24,4 +34,7 @@ services:
       retries: 3
       start_period: 5s
     restart: unless-stopped
+
+volumes:
+  trustlearn_data:
 

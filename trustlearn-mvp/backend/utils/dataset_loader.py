@@ -4,19 +4,27 @@ import csv
 import os
 from typing import Dict, List, Optional
 
-DATASETS_DIR = os.getenv("DATASETS_DIR", os.path.join(os.path.dirname(__file__), "..", "..", "datasets"))
+from backend.db.config import get_datasets_dir as _resolve_datasets_dir
+
+DATASETS_DIR = str(_resolve_datasets_dir())
+
+
+def get_datasets_dir() -> str:
+    """Return the active datasets directory, honoring runtime DATASETS_DIR overrides."""
+    return str(_resolve_datasets_dir())
 
 
 def load_csv_data(filename: str, fallback_filenames: Optional[List[str]] = None) -> List[Dict[str, str]]:
-    """Helper to read CSV dataset file from datasets/ directory with fallback support."""
+    """Helper to read CSV dataset file from active DATASETS_DIR with fallback support."""
+    active_dir = get_datasets_dir()
     candidate_names = [filename] + (fallback_filenames or [])
     for name in candidate_names:
-        filepath = os.path.normpath(os.path.join(DATASETS_DIR, name))
+        filepath = os.path.normpath(os.path.join(active_dir, name))
         if os.path.exists(filepath):
             with open(filepath, mode="r", encoding="utf-8") as f:
                 reader = csv.DictReader(f)
                 return list(reader)
-    raise FileNotFoundError(f"None of the candidate dataset files found: {candidate_names} in {DATASETS_DIR}")
+    raise FileNotFoundError(f"None of the candidate dataset files found: {candidate_names} in {active_dir}")
 
 
 def _normalize_row_keys(rows: List[Dict[str, str]], key_mappings: Dict[str, str]) -> List[Dict[str, str]]:

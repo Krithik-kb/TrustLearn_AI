@@ -1,11 +1,36 @@
 """Integration and contract tests for Official AMYPO API v1 Endpoints."""
 
 from datetime import datetime
+from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
+from backend.auth.repository import create_user_account
+from backend.db.seed import seed_database
 from backend.main import app
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _authenticated_admin_session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    db_file = tmp_path / "api_v1_test.db"
+    monkeypatch.setenv("TRUSTLEARN_DB_PATH", str(db_file))
+    seed_database(db_path=db_file, strict=True)
+    create_user_account(
+        username="v1_admin",
+        email="v1_admin@example.edu",
+        password="AdminTestPass#123",
+        role="admin",
+        db_path=db_file,
+    )
+    client.cookies.clear()
+    client.headers.pop("X-CSRF-Token", None)
+    login_res = client.post(
+        "/api/v1/auth/login",
+        json={"username": "v1_admin", "password": "AdminTestPass#123"},
+    )
+    assert login_res.status_code == 200
+    client.headers["X-CSRF-Token"] = login_res.json()["csrf_token"]
 
 
 class TestOfficialApiV1Health:

@@ -1,0 +1,80 @@
+# Production Docker Compose stack for TrustLearn MVP
+# Usage:
+#   1. Copy .env.production.example to .env and populate real domain/secrets.
+#   2. Build frontend bundle: cd frontend && VITE_API_BASE_URL=https://<your-domain> npm run build
+#   3. Start stack: docker compose -f docker-compose.prod.yml up -d --build
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trustlearn-mvp-api:latest
+    container_name: trustlearn-mvp-backend-prod
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - PORT=8000
+      - HOST=0.0.0.0
+      - DATASETS_DIR=/app/datasets
+      - TRUSTLEARN_DB_PATH=/app/data/trustlearn.db
+      - TRUSTLEARN_COOKIE_SECURE=true
+      - TRUSTLEARN_ENABLE_DOCS=false
+      - TRUSTLEARN_TRUST_PROXY_HEADERS=true
+    expose:
+      - "8000"
+    networks:
+      - trustlearn_internal
+    volumes:
+      - trustlearn_data:/app/data
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/v1/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: trustlearn-mvp-caddy
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - TRUSTLEARN_DOMAIN=${TRUSTLEARN_DOMAIN:-localhost}
+    networks:
+      - trustlearn_internal
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/dist:/srv/frontend:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:2019/config/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+networks:
+  trustlearn_internal:
+    driver: bridge
+
+volumes:
+  trustlearn_data:
+  caddy_data:
+  caddy_config:

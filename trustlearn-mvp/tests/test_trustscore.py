@@ -159,3 +159,43 @@ class TestTrustScoreAPI:
 
         assert data["trust_score"] == 0.0
         assert data["trust_status"] == "CLAIM_DATA_UNAVAILABLE"
+
+    def test_claim_trust_preserves_verification_evidence_provenance(self) -> None:
+        """ClaimTrustResult preserves actual VerificationService evidence records without fabrication."""
+        from backend.services.verification_service import VerificationService
+
+        claim = "A stack operates on a Last-In-First-Out (LIFO) order."
+        v_res = VerificationService().verify_claim(claim=claim, topic_id="TOPIC_007")
+        c_res = service.calculate_claim_trust(claim=claim, topic_id="TOPIC_007")
+
+        assert len(c_res.evidence) == len(v_res.evidence)
+        assert len(c_res.evidence) >= 1
+        top_ev = c_res.evidence[0]
+        assert top_ev.evidence_id == v_res.evidence[0].evidence_id
+        assert top_ev.evidence_text == v_res.evidence[0].evidence_text
+        assert top_ev.source_name == v_res.evidence[0].source_name
+        assert top_ev.source_url == v_res.evidence[0].source_url
+        assert top_ev.source_authority == v_res.evidence[0].source_authority
+        assert top_ev.relevance_score == v_res.evidence[0].relevance_score
+
+    def test_claim_trust_empty_evidence_and_backward_compatible_default(self) -> None:
+        """ClaimTrustResult handles empty evidence and defaults evidence=[] when omitted."""
+        from backend.schemas.trustscore import ClaimTrustResult
+
+        unverified = service.calculate_claim_trust(
+            claim="Quantum arrays execute matrix multiplication in sub-nanosecond speeds."
+        )
+        assert unverified.evidence == []
+
+        minimal = ClaimTrustResult(
+            claim="Test claim",
+            predicted_label="SUPPORTED",
+            trust_score=90.0,
+            evidence_support=0.9,
+            evidence_relevance=0.9,
+            source_authority=1.0,
+            verification_consistency=1.0,
+            contradiction_penalty=0.0,
+            explanation="Test explanation"
+        )
+        assert minimal.evidence == []

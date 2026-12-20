@@ -1,13 +1,38 @@
 """Unit and Integration Tests for Milestone 7 Final Ranking Engine."""
 
+from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
+from backend.auth.repository import create_user_account
+from backend.db.seed import seed_database
 from backend.main import app
 from backend.schemas.ranking import RankingRequest, CandidateInput
 from backend.services.ranking_service import RankingService, InvalidTopKError
 from backend.services.personalization_service import StudentNotFoundError, ContentNotFoundError
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _authenticated_admin_session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    db_file = tmp_path / "rank_test.db"
+    monkeypatch.setenv("TRUSTLEARN_DB_PATH", str(db_file))
+    seed_database(db_path=db_file, strict=True)
+    create_user_account(
+        username="rank_admin",
+        email="rank_admin@example.edu",
+        password="AdminTestPass#123",
+        role="admin",
+        db_path=db_file,
+    )
+    client.cookies.clear()
+    client.headers.pop("X-CSRF-Token", None)
+    login_res = client.post(
+        "/api/v1/auth/login",
+        json={"username": "rank_admin", "password": "AdminTestPass#123"},
+    )
+    assert login_res.status_code == 200
+    client.headers["X-CSRF-Token"] = login_res.json()["csrf_token"]
 
 
 class TestRankingEngine:
@@ -265,3 +290,119 @@ class TestRankingEngine:
 
         assert "verification_benchmark.csv" not in executable_code
         assert "expected_label" not in executable_code
+
+    def test_14_ranked_resource_exposes_catalog_content_type(self) -> None:
+        """TEST 14: RankedResource and integration_detail expose the catalog content_type without altering scores."""
+        req = RankingRequest(
+            student_id="STU_001",
+            candidates=[
+                CandidateInput(
+                    content_id="CNT_002",
+                    claims=["A stack operates on a Last-In-First-Out (LIFO) order."]
+                ),
+                CandidateInput(
+                    content_id="CNT_009",
+                    claims=["Array elements are stored in contiguous memory locations."]
+                ),
+                CandidateInput(
+                    content_id="CNT_012",
+                    claims=["Array elements are stored in contiguous memory locations."]
+                )
+            ]
+        )
+        res = self.service.rank_candidates(req)
+        by_id = {r.content_id: r for r in res.ranked_resources}
+
+        assert by_id["CNT_002"].content_type == "article"
+        assert by_id["CNT_002"].integration_detail.content_type == "article"
+        assert by_id["CNT_009"].content_type == "tutorial"
+        assert by_id["CNT_012"].content_type == "video"
+
+    def test_15_ranked_resource_allows_none_content_type(self) -> None:
+        """TEST 15: RankedResource remains backward-compatible when content_type is omitted or None."""
+        from backend.schemas.ranking import RankedResource
+        from backend.schemas.integration import IntegrationResult
+
+        res = self.service.rank_candidates(
+            RankingRequest(
+                student_id="STU_001",
+                candidates=[CandidateInput(content_id="CNT_002", claims=[])]
+            )
+        )
+        detail_dict = res.ranked_resources[0].integration_detail.model_dump()
+        detail_dict["content_type"] = None
+        integration_without_type = IntegrationResult(**detail_dict)
+        assert integration_without_type.content_type is None
+
+        ranked_dict = res.ranked_resources[0].model_dump()
+        ranked_dict["content_type"] = None
+        ranked_dict["integration_detail"] = detail_dict
+        ranked_without_type = RankedResource(**ranked_dict)
+        assert ranked_without_type.content_type is None
+
+    def test_16_student_specific_ranking_across_profiles_and_formats(self) -> None:
+        """TEST 16: Distinct student profiles produce student-specific rankings while preserving TrustScores and content_type."""
+        # Candidates span multiple topics & formats:
+        # CNT_002 (TOPIC_007 Stacks, article), CNT_009 (TOPIC_001 Arrays, tutorial),
+        # CNT_012 (TOPIC_001 Arrays, video), CNT_026 (TOPIC_005 Hashing, practice)
+        candidates = [
+            {
+                "content_id": "CNT_002",
+                "claims": ["A stack operates on a Last-In-First-Out (LIFO) order."]
+            },
+            {
+                "content_id": "CNT_009",
+                "claims": ["Array elements are stored in contiguous memory locations."]
+            },
+            {
+                "content_id": "CNT_012",
+                "claims": ["Array elements are stored in contiguous memory locations."]
+            },
+            {
+                "content_id": "CNT_026",
+                "claims": ["Hash tables provide O(1) average time complexity for lookups."]
+            }
+        ]
+
+        responses = {}
+        for student_id in ["STU_001", "STU_002", "STU_003", "STU_004"]:
+            resp = client.post("/rank", json={
+                "student_id": student_id,
+                "candidates": candidates,
+                "top_k": 4
+            })
+            assert resp.status_code == 200
+            data = resp.json()
+            assert data["student_id"] == student_id
+            assert data["total_candidates_evaluated"] == 4
+            responses[student_id] = data
+
+        # 1. Verify student-specific personalization & ranking differences:
+        # STU_001 has weakness in TOPIC_005 (Hashing, 50.0%) and beginner exp,
+        # whereas STU_003 has mastered TOPIC_005 (100%) and TOPIC_007 (90.9%).
+        by_id_stu1 = {r["content_id"]: r for r in responses["STU_001"]["ranked_resources"]}
+        by_id_stu2 = {r["content_id"]: r for r in responses["STU_002"]["ranked_resources"]}
+        by_id_stu3 = {r["content_id"]: r for r in responses["STU_003"]["ranked_resources"]}
+        by_id_stu4 = {r["content_id"]: r for r in responses["STU_004"]["ranked_resources"]}
+
+        assert by_id_stu1["CNT_026"]["personalization_score"] != by_id_stu3["CNT_026"]["personalization_score"]
+        assert by_id_stu1["CNT_002"]["personalization_score"] != by_id_stu3["CNT_002"]["personalization_score"]
+        assert by_id_stu4["CNT_012"]["personalization_score"] != by_id_stu2["CNT_012"]["personalization_score"]
+
+        # 2. TrustScore must remain identical across students for the same candidate + claims
+        for cid in ["CNT_002", "CNT_009", "CNT_012", "CNT_026"]:
+            assert by_id_stu1[cid]["trust_score"] == by_id_stu2[cid]["trust_score"]
+            assert by_id_stu2[cid]["trust_score"] == by_id_stu3[cid]["trust_score"]
+            assert by_id_stu3[cid]["trust_score"] == by_id_stu4[cid]["trust_score"]
+
+        # 3. content_type is preserved across every student profile for client-side format filtering
+        expected_types = {
+            "CNT_002": "article",
+            "CNT_009": "tutorial",
+            "CNT_012": "video",
+            "CNT_026": "practice",
+        }
+        for student_id, data in responses.items():
+            for item in data["ranked_resources"]:
+                assert item["content_type"] == expected_types[item["content_id"]]
+                assert item["integration_detail"]["content_type"] == expected_types[item["content_id"]]

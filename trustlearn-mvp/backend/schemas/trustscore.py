@@ -2,6 +2,7 @@
 
 from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
+from backend.schemas.verification import EvidenceItem
 
 
 class ClaimTrustResult(BaseModel):
@@ -15,6 +16,10 @@ class ClaimTrustResult(BaseModel):
     verification_consistency: float = Field(..., ge=0.0, le=1.0, description="Verification consistency score")
     contradiction_penalty: float = Field(..., ge=0.0, le=100.0, description="Applied contradiction penalty points")
     explanation: str = Field(..., description="Deterministic claim-level trust explanation")
+    evidence: List[EvidenceItem] = Field(
+        default_factory=list,
+        description="Retrieved reference evidence items evaluated for this claim"
+    )
 
 
 class ContentTrustRequest(BaseModel):

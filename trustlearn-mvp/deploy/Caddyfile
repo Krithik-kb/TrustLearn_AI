@@ -1,0 +1,32 @@
+# TrustLearn Production Caddyfile
+# Set TRUSTLEARN_DOMAIN in .env (e.g. trustlearn.example.edu) before starting docker-compose.prod.yml.
+# Caddy automatically provisions and renews TLS certificates for public domains and redirects HTTP -> HTTPS.
+
+{$TRUSTLEARN_DOMAIN:localhost} {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    @backend_paths {
+        path /api/* /rank /personalize/* /verify /trustscore /integrate/* /health
+    }
+
+    handle @backend_paths {
+        reverse_proxy api:8000 {
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    handle {
+        root * /srv/frontend
+        try_files {path} /index.html
+        file_server
+    }
+}

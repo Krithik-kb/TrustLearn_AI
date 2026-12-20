@@ -113,6 +113,7 @@ class RankingService:
                     title=i_res.title,
                     topic_id=i_res.topic_id,
                     topic_name=i_res.topic_name,
+                    content_type=i_res.content_type,
                     personalization_score=p_score,
                     trust_score=t_score,
                     integration_status=i_status,

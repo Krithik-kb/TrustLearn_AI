@@ -5,6 +5,7 @@ explainable learning content recommendations using deterministic scoring.
 """
 
 from typing import Dict, List, Set, Tuple, Optional
+import re
 from backend.schemas.personalization import (
     PersonalizationResponse,
     RecommendationItem,
@@ -12,12 +13,14 @@ from backend.schemas.personalization import (
     StudentProfileSummary
 )
 from backend.services.content_representation_service import ContentRepresentationService
-from backend.utils.dataset_loader import (
-    get_student_by_id,
-    get_all_topics,
-    get_student_performance,
-    get_all_learning_content
+from backend.db.repositories import (
+    get_content_by_id_db,
+    get_student_by_id_db,
+    get_student_performance_db,
+    list_content,
+    list_topics_db,
 )
+from backend.db.seed import ensure_database_seeded
 
 
 # Central Configuration for Personalization Scoring Factor Weights
@@ -52,19 +55,45 @@ class PersonalizationService:
         self.weights = PERSONALIZATION_WEIGHTS
         self.rep_service = representation_service or ContentRepresentationService()
 
+    @staticmethod
+    def _safe_positive_int(raw_value: object, default: int, minimum: int = 1) -> int:
+        """Safely parse optional numeric values (handles None, '', malformed strings)."""
+        if raw_value is None:
+            return default
+        if isinstance(raw_value, bool):
+            return default
+        if isinstance(raw_value, (int, float)):
+            val = int(raw_value)
+            return val if val >= minimum else default
+        text = str(raw_value).strip()
+        if not text:
+            return default
+        try:
+            val = int(float(text))
+            return val if val >= minimum else default
+        except (ValueError, TypeError):
+            return default
+
+    @staticmethod
+    def _safe_text_token(raw_value: object, default: str = "") -> str:
+        """Safely normalize optional string metadata without crashing on None."""
+        if raw_value is None:
+            return default
+        text = str(raw_value).strip().lower()
+        return text if text else default
+
     def evaluate_content_by_id(
         self, student_id: str, content_id: str, context_topic: Optional[str] = None
     ) -> RecommendationItem:
         """Evaluates PS-4 Personalization Score and factor breakdown for a single candidate content item."""
-        student = get_student_by_id(student_id)
+        ensure_database_seeded()
+        student = get_student_by_id_db(student_id)
         if not student:
             raise StudentNotFoundError(f"Student with ID '{student_id}' not found.")
 
-        topics = get_all_topics()
-        performance_records = get_student_performance(student_id)
-        candidate_contents = get_all_learning_content()
-
-        content = next((c for c in candidate_contents if c["content_id"] == content_id), None)
+        topics = {t["topic_id"]: t for t in list_topics_db()}
+        performance_records = get_student_performance_db(student_id)
+        content = get_content_by_id_db(content_id)
         if not content:
             raise ContentNotFoundError(f"Learning content with ID '{content_id}' not found.")
 
@@ -87,27 +116,32 @@ class PersonalizationService:
         for weak_tid in primary_weaknesses:
             topic_info = topics.get(weak_tid)
             if topic_info and topic_info.get("prerequisite_topic_ids"):
-                prereqs = [p.strip() for p in topic_info["prerequisite_topic_ids"].split("|") if p.strip()]
+                prereqs = [p.strip() for p in re.split(r"[|,]", topic_info["prerequisite_topic_ids"]) if p.strip()]
                 for prereq_id in prereqs:
                     prereq_perf = perf_map.get(prereq_id)
                     if not prereq_perf or prereq_perf.get("mastery_level") in {"weakness", "developing"}:
                         unresolved_prerequisites.add(prereq_id)
 
-        student_time = int(student.get("time_available_minutes", 60))
-        student_pref = student.get("learning_preference", "").lower()
-        student_exp = student.get("programming_experience", "intermediate").lower()
+        student_time = self._safe_positive_int(student.get("time_available_minutes"), default=60)
+        student_pref = self._safe_text_token(student.get("learning_preference"), default="")
+        student_exp = self._safe_text_token(student.get("programming_experience"), default="intermediate")
+        if student_exp not in {"beginner", "intermediate", "advanced"}:
+            student_exp = "intermediate"
 
         c_id = content["content_id"]
         t_id = content["topic_id"]
         topic_info = topics.get(t_id, {})
-        t_name = topic_info.get("topic_name", "Computer Science")
+        t_name = str(topic_info.get("topic_name") or "General Topic")
+        content_diff = self._safe_text_token(content.get("difficulty"), default="beginner")
+        content_type = self._safe_text_token(content.get("content_type"), default="article")
+        est_minutes = self._safe_positive_int(content.get("estimated_minutes"), default=30)
 
         topic_rel_score, topic_reason_part = self._score_topic_relevance(
             t_id, primary_weaknesses, developing_topics, mastered_topics, unresolved_prerequisites, perf_map
         )
         
         diff_score, diff_reason_part = self._score_difficulty_fit(
-            content["difficulty"].lower(), t_id, perf_map, student_exp
+            content_diff, t_id, perf_map, student_exp
         )
 
         prereq_score, prereq_reason_part = self._score_prerequisite_relevance(
@@ -115,11 +149,11 @@ class PersonalizationService:
         )
 
         time_score, time_reason_part = self._score_time_fit(
-            int(content.get("estimated_minutes", 30)), student_time
+            est_minutes, student_time
         )
 
         pref_score, pref_reason_part = self._score_preference_match(
-            content["content_type"].lower(), student_pref
+            content_type, student_pref
         )
 
         # Content Representation TF-IDF Cosine Similarity
@@ -156,9 +190,9 @@ class PersonalizationService:
 
         explanation = self._generate_explanation(
             t_name=t_name,
-            c_type=content["content_type"],
-            diff=content["difficulty"],
-            est_mins=int(content.get("estimated_minutes", 30)),
+            c_type=content_type,
+            diff=content_diff,
+            est_mins=est_minutes,
             student_time=student_time,
             factors=factors,
             topic_reason=topic_reason_part,
@@ -171,9 +205,9 @@ class PersonalizationService:
             title=content["title"],
             topic_id=t_id,
             topic_name=t_name,
-            content_type=content["content_type"],
-            difficulty=content["difficulty"],
-            estimated_minutes=int(content.get("estimated_minutes", 30)),
+            content_type=content_type,
+            difficulty=content_diff,
+            estimated_minutes=est_minutes,
             personalization_score=comp_score,
             reason=explanation,
             factors=factors
@@ -181,19 +215,22 @@ class PersonalizationService:
 
 
     def get_recommendations(
-        self, student_id: str, top_k: int = 5, context_topic: Optional[str] = None
+        self, student_id: str, top_k: Optional[int] = 5, context_topic: Optional[str] = None
     ) -> PersonalizationResponse:
-        """Main pipeline method returning top_k personalized recommendations for student_id."""
-        if top_k < 1:
+        """Main pipeline method returning top_k (or all when top_k is None) recommendations for student_id."""
+        if top_k is not None and top_k < 1:
             raise InvalidTopKError("top_k must be a positive integer greater than or equal to 1.")
+        if not student_id or not str(student_id).strip():
+            raise StudentNotFoundError("student_id must be a non-empty string.")
 
-        student = get_student_by_id(student_id)
+        ensure_database_seeded()
+        student = get_student_by_id_db(student_id)
         if not student:
             raise StudentNotFoundError(f"Student with ID '{student_id}' not found.")
 
-        topics = get_all_topics()
-        performance_records = get_student_performance(student_id)
-        candidate_contents = get_all_learning_content()
+        topics = {t["topic_id"]: t for t in list_topics_db()}
+        performance_records = get_student_performance_db(student_id)
+        _, candidate_contents = list_content(limit=None, offset=0)
 
         # Step 1: Topic Performance & Weakness Analysis
         perf_map: Dict[str, Dict[str, str]] = {p["topic_id"]: p for p in performance_records}
@@ -222,7 +259,7 @@ class PersonalizationService:
         for weak_tid in primary_weaknesses:
             topic_info = topics.get(weak_tid)
             if topic_info and topic_info.get("prerequisite_topic_ids"):
-                prereqs = [p.strip() for p in topic_info["prerequisite_topic_ids"].split("|") if p.strip()]
+                prereqs = [p.strip() for p in re.split(r"[|,]", topic_info["prerequisite_topic_ids"]) if p.strip()]
                 for prereq_id in prereqs:
                     prereq_perf = perf_map.get(prereq_id)
                     # If prerequisite is unassessed or weak, mark it as unresolved
@@ -231,15 +268,20 @@ class PersonalizationService:
 
         # Step 3: Candidate Content Scoring
         recommendations: List[RecommendationItem] = []
-        student_time = int(student.get("time_available_minutes", 60))
-        student_pref = student.get("learning_preference", "").lower()
-        student_exp = student.get("programming_experience", "intermediate").lower()
+        student_time = self._safe_positive_int(student.get("time_available_minutes"), default=60)
+        student_pref = self._safe_text_token(student.get("learning_preference"), default="")
+        student_exp = self._safe_text_token(student.get("programming_experience"), default="intermediate")
+        if student_exp not in {"beginner", "intermediate", "advanced"}:
+            student_exp = "intermediate"
 
         for content in candidate_contents:
             c_id = content["content_id"]
             t_id = content["topic_id"]
             topic_info = topics.get(t_id, {})
-            t_name = topic_info.get("topic_name", "Computer Science")
+            t_name = str(topic_info.get("topic_name") or "General Topic")
+            content_diff = self._safe_text_token(content.get("difficulty"), default="beginner")
+            content_type = self._safe_text_token(content.get("content_type"), default="article")
+            est_minutes = self._safe_positive_int(content.get("estimated_minutes"), default=30)
 
             # Calculate individual factor scores (0.0 to 1.0)
             topic_rel_score, topic_reason_part = self._score_topic_relevance(
@@ -247,7 +289,7 @@ class PersonalizationService:
             )
             
             diff_score, diff_reason_part = self._score_difficulty_fit(
-                content["difficulty"].lower(), t_id, perf_map, student_exp
+                content_diff, t_id, perf_map, student_exp
             )
 
             prereq_score, prereq_reason_part = self._score_prerequisite_relevance(
@@ -255,11 +297,11 @@ class PersonalizationService:
             )
 
             time_score, time_reason_part = self._score_time_fit(
-                int(content.get("estimated_minutes", 30)), student_time
+                est_minutes, student_time
             )
 
             pref_score, pref_reason_part = self._score_preference_match(
-                content["content_type"].lower(), student_pref
+                content_type, student_pref
             )
 
             # Content Representation TF-IDF Cosine Similarity
@@ -298,9 +340,9 @@ class PersonalizationService:
             # Generate Human-readable Explanation
             explanation = self._generate_explanation(
                 t_name=t_name,
-                c_type=content["content_type"],
-                diff=content["difficulty"],
-                est_mins=int(content.get("estimated_minutes", 30)),
+                c_type=content_type,
+                diff=content_diff,
+                est_mins=est_minutes,
                 student_time=student_time,
                 factors=factors,
                 topic_reason=topic_reason_part,
@@ -314,9 +356,9 @@ class PersonalizationService:
                     title=content["title"],
                     topic_id=t_id,
                     topic_name=t_name,
-                    content_type=content["content_type"],
-                    difficulty=content["difficulty"],
-                    estimated_minutes=int(content.get("estimated_minutes", 30)),
+                    content_type=content_type,
+                    difficulty=content_diff,
+                    estimated_minutes=est_minutes,
                     personalization_score=comp_score,
                     reason=explanation,
                     factors=factors
@@ -327,7 +369,7 @@ class PersonalizationService:
         # Step 4: Deterministic Ranking (Highest score first, tie-break by content_id ascending)
         recommendations.sort(key=lambda r: (-r.personalization_score, r.content_id))
 
-        top_recommendations = recommendations[:top_k]
+        top_recommendations = recommendations[:top_k] if top_k is not None else recommendations
 
         return PersonalizationResponse(
             student_id=student["student_id"],
@@ -407,7 +449,7 @@ class PersonalizationService:
             return 1.0, "builds foundational prerequisite knowledge required before advancing"
 
         topic_info = topics.get(t_id, {})
-        prereq_ids = [p.strip() for p in topic_info.get("prerequisite_topic_ids", "").split("|") if p.strip()]
+        prereq_ids = [p.strip() for p in re.split(r"[|,]", topic_info.get("prerequisite_topic_ids", "")) if p.strip()]
 
         if not prereq_ids:
             return 0.9, "has no prerequisites and is immediately accessible"

@@ -13,6 +13,7 @@ from backend.schemas.trustscore import (
     ContentTrustResult,
     ContentTrustRequest
 )
+from backend.schemas.verification import VerificationResponse
 from backend.services.verification_service import VerificationService
 from backend.utils.dataset_loader import get_all_learning_content
 
@@ -42,9 +43,14 @@ class TrustScoreService:
         self.verifier = verification_service or VerificationService()
         self.weights = TRUST_WEIGHTS
 
-    def calculate_claim_trust(self, claim: str, topic_id: Optional[str] = None) -> ClaimTrustResult:
+    def calculate_claim_trust(
+        self,
+        claim: str,
+        topic_id: Optional[str] = None,
+        verification_result: Optional[VerificationResponse] = None
+    ) -> ClaimTrustResult:
         """Calculates a deterministic claim-level TrustScore [0.0 - 100.0]."""
-        v_res = self.verifier.verify_claim(claim=claim, topic_id=topic_id)
+        v_res = verification_result or self.verifier.verify_claim(claim=claim, topic_id=topic_id)
         
         predicted_label = v_res.predicted_label
         signals = v_res.signals
@@ -124,7 +130,8 @@ class TrustScoreService:
             source_authority=round(auth_factor, 4),
             verification_consistency=round(cons_factor, 4),
             contradiction_penalty=penalty,
-            explanation=explanation
+            explanation=explanation,
+            evidence=list(evidence_list)
         )
 
     def calculate_content_trust(self, request: ContentTrustRequest) -> ContentTrustResult:

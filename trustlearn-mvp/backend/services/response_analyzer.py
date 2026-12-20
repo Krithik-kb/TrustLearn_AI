@@ -5,7 +5,7 @@ classifying basic statement types for deterministic verification processing.
 """
 
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 
 class ExtractedSpan:
@@ -36,14 +36,54 @@ class ResponseAnalyzer:
 
         spans: List[ExtractedSpan] = []
 
-        # Split response into sentence segments while keeping track of character offsets
-        pattern = re.compile(r"([^.!?\n]+[.!?\n]*)", re.MULTILINE)
+        # Split response into sentence/semicolon claim segments while respecting decimals (3.14) and quoted spans ("...")
+        in_quotes = False
+        seg_start = 0
+        n = len(response_text)
+        raw_boundaries: List[Tuple[int, int]] = []
 
-        for match in pattern.finditer(response_text):
-            raw_segment = match.group(1)
-            start_offset = match.start()
+        i = 0
+        while i < n:
+            ch = response_text[i]
+            if ch == '"':
+                was_in_quotes = in_quotes
+                in_quotes = not in_quotes
+                if was_in_quotes and i > seg_start and response_text[i - 1] in {".", "!", "?"}:
+                    raw_boundaries.append((seg_start, i + 1))
+                    seg_start = i + 1
+                    i += 1
+                    continue
+            elif not in_quotes:
+                is_decimal_dot = (
+                    ch == "."
+                    and i > 0
+                    and i + 1 < n
+                    and response_text[i - 1].isdigit()
+                    and response_text[i + 1].isdigit()
+                )
+                is_abbrev_dot = (
+                    ch == "."
+                    and i >= 2
+                    and response_text[i - 2 : i + 1].lower() in {"e.g", "i.e", "dr.", "vs."}
+                )
+                if ch in {"!", "?", "\n", ";"} or (ch == "." and not is_decimal_dot and not is_abbrev_dot):
+                    # Consume consecutive punctuation (e.g. '."', '!')
+                    end_idx = i + 1
+                    while end_idx < n and response_text[end_idx] in {".", "!", "?", '"'}:
+                        if response_text[end_idx] == '"':
+                            in_quotes = False
+                        end_idx += 1
+                    raw_boundaries.append((seg_start, end_idx))
+                    seg_start = end_idx
+                    i = end_idx
+                    continue
+            i += 1
 
-            # Trim leading/trailing whitespace while computing exact text offsets
+        if seg_start < n:
+            raw_boundaries.append((seg_start, n))
+
+        for start_offset, end_offset in raw_boundaries:
+            raw_segment = response_text[start_offset:end_offset]
             stripped = raw_segment.strip()
             if not stripped or len(stripped) < 3:
                 continue
@@ -79,16 +119,32 @@ class ResponseAnalyzer:
         return spans
 
     def _classify_unit_type(self, sentence: str) -> str:
-        """Classifies sentence unit into factual_statement, opinion, assumption_inference, or unsupported_general."""
+        """Classifies sentence unit into factual_statement, opinion, assumption, generated_inference, or unsupported_general."""
         text_lower = sentence.lower()
 
         # Opinion indicators
-        opinion_cues = ["i think", "in my opinion", "arguably", "best", "worst", "feeling", "prefer", "personally"]
+        opinion_cues = ["i think", "in my opinion", "arguably", "feeling", "prefer", "personally"]
         if any(cue in text_lower for cue in opinion_cues):
             return "opinion"
 
         # Assumption/inference indicators
-        assumption_cues = ["assuming", "suppose", "might be", "probably", "presumably", "could be", "it seems"]
+        assumption_cues = [
+            "assuming",
+            "suppose",
+            "let us assume",
+            "if we assume",
+            "might be",
+            "probably",
+            "presumably",
+            "could be",
+            "it seems",
+            "therefore",
+            "thus,",
+            "hence,",
+            "consequently",
+            "this implies",
+            "it follows that",
+        ]
         if any(cue in text_lower for cue in assumption_cues):
             return "assumption_inference"
 
@@ -98,3 +154,18 @@ class ResponseAnalyzer:
             return "unsupported_general"
 
         return "factual_statement"
+
+
+def map_unit_type_to_epistemic_label(unit_type: str, sentence: str = "") -> str:
+    """Map internal ResponseAnalyzer unit_type to user-facing epistemic classification."""
+    if unit_type == "opinion":
+        return "OPINION"
+    if unit_type == "unsupported_general":
+        return "OPINION"
+    if unit_type == "assumption_inference":
+        text_lower = (sentence or "").lower()
+        explicit_assumptions = ("assuming", "suppose", "let us assume", "if we assume", "presumably")
+        if any(cue in text_lower for cue in explicit_assumptions):
+            return "ASSUMPTION"
+        return "GENERATED_INFERENCE"
+    return "FACT"

@@ -114,6 +114,7 @@ class IntegrationService:
             title=p_item.title,
             topic_id=p_item.topic_id,
             topic_name=p_item.topic_name,
+            content_type=p_item.content_type,
             personalization=PersonalizationSignalSummary(
                 score=p_score,
                 factors=p_item.factors,

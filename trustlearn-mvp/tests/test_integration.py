@@ -1,14 +1,39 @@
 """Unit, integration, and security audit tests for the M6 Integration Layer."""
 
 import inspect
+from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
+from backend.auth.repository import create_user_account
+from backend.db.seed import seed_database
 from backend.main import app
 from backend.services.integration_service import IntegrationService, IntegrationRequest
 from backend.services.personalization_service import StudentNotFoundError, ContentNotFoundError
 
 client = TestClient(app)
 service = IntegrationService()
+
+
+@pytest.fixture(autouse=True)
+def _authenticated_admin_session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    db_file = tmp_path / "integration_test.db"
+    monkeypatch.setenv("TRUSTLEARN_DB_PATH", str(db_file))
+    seed_database(db_path=db_file, strict=True)
+    create_user_account(
+        username="int_admin",
+        email="int_admin@example.edu",
+        password="AdminTestPass#123",
+        role="admin",
+        db_path=db_file,
+    )
+    client.cookies.clear()
+    client.headers.pop("X-CSRF-Token", None)
+    login_res = client.post(
+        "/api/v1/auth/login",
+        json={"username": "int_admin", "password": "AdminTestPass#123"},
+    )
+    assert login_res.status_code == 200
+    client.headers["X-CSRF-Token"] = login_res.json()["csrf_token"]
 
 
 class TestIntegrationLayer:
@@ -175,6 +200,7 @@ class TestIntegrationAPI:
 
         assert data["student_id"] == "STU_001"
         assert data["content_id"] == "CNT_002"
+        assert data["content_type"] == "article"
         assert data["integration"]["status"] == "READY"
         assert data["personalization"]["score"] >= 0.70
         assert data["trust"]["score"] >= 70.0

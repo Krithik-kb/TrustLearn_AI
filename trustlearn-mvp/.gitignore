@@ -43,3 +43,15 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local SQLite database & backups
+data/
+backups/
+*.db
+*.db-wal
+*.db-shm
+
+# Production environment secrets & TLS certs
+.env
+.env.production
+.env.*.local
