@@ -44,5 +44,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:8000/api/v1/health || curl -f http://localhost:8000/health || exit 1
 
-# Launch FastAPI backend with single uvicorn worker (SQLite single-writer safe)
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+# Launch FastAPI backend via bootstrap wrapper (single-worker safe; provisions demo account only when explicitly enabled)
+CMD ["python", "-m", "backend.bootstrap"]

@@ -273,7 +273,10 @@ def test_sqlite_online_backup_and_restore_integrity(tmp_path: Path) -> None:
 
 
 def test_dockerfile_uses_non_root_user_and_single_worker() -> None:
-    dockerfile = (Path(__file__).resolve().parent.parent / "Dockerfile").read_text(encoding="utf-8")
+    root = Path(__file__).resolve().parent.parent
+    dockerfile = (root / "Dockerfile").read_text(encoding="utf-8")
+    bootstrap = (root / "backend" / "bootstrap.py").read_text(encoding="utf-8")
     assert "USER trustlearn" in dockerfile
     assert "chown -R trustlearn:trustlearn /app" in dockerfile
-    assert '"--workers", "1"' in dockerfile
+    assert 'CMD ["python", "-m", "backend.bootstrap"]' in dockerfile
+    assert "workers=1" in bootstrap
