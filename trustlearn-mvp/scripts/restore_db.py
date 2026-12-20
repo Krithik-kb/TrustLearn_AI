@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 import sys
+from datetime import datetime, timezone
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -38,6 +39,15 @@ def restore_backup(backup_path: Path, target_db_path: Path) -> None:
     """
     verify_sqlite_backup(backup_path)
     target_db_path.parent.mkdir(parents=True, exist_ok=True)
+    if backup_path.resolve() == target_db_path.resolve():
+        raise RuntimeError("Backup and target database paths must be different.")
+    rollback_path = None
+    if target_db_path.exists():
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%fZ")
+        rollback_path = target_db_path.with_name(
+            f"{target_db_path.stem}.pre_restore_{stamp}{target_db_path.suffix}"
+        )
+        shutil.copy2(target_db_path, rollback_path)
 
     # Remove stale WAL/SHM sidecar files so old WAL frames cannot corrupt/override the restored DB
     for suffix in ("-wal", "-shm"):

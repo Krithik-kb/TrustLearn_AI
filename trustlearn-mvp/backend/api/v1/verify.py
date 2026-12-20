@@ -3,14 +3,21 @@
 import hmac
 import logging
 import os
-from typing import Optional
+import secrets
+from typing import Any, Dict, List, Optional
 import uuid
 from fastapi import APIRouter, File, Form, Header, HTTPException, Query, Request, UploadFile
 from backend.auth.dependencies import get_current_session, require_csrf
 from backend.db.repositories import (
+    cleanup_expired_revision_chains,
+    create_revision_chain,
+    delete_authorized_revision_chain,
     get_pre_delivery_by_idempotency_key,
+    get_authorized_parent_revision,
+    get_authorized_verification_revision,
     list_pre_delivery_history,
     record_pre_delivery_verification,
+    record_verification_revision,
 )
 from backend.db.seed import ensure_database_seeded
 from backend.schemas.api_v1 import (
@@ -20,6 +27,9 @@ from backend.schemas.api_v1 import (
     PreDeliveryPolicyV1,
     PreDeliveryVerifyRequestV1,
     PreDeliveryVerifyResponseV1,
+    RevisionComparisonV1,
+    VerificationRevisionRequestV1,
+    VerificationRevisionResponseV1,
     UrlVerifyRequestV1,
     UrlVerifyResponseV1,
     VerifyRequestV1,
@@ -273,6 +283,244 @@ def run_pre_delivery_verification(request: PreDeliveryVerifyRequestV1) -> PreDel
         result_payload=result_dict,
     )
     return PreDeliveryVerifyResponseV1(**stored)
+
+
+def _revision_guidance(
+    original: VerifyResponseV1,
+    revised: VerifyResponseV1,
+) -> List[str]:
+    guidance: List[str] = []
+    if revised.reliability_score > original.reliability_score:
+        guidance.append(
+            f"TrustScore improved from {original.reliability_score:.1f} to {revised.reliability_score:.1f}."
+        )
+    elif revised.reliability_score == original.reliability_score:
+        guidance.append("TrustScore did not change; preserve only claims that remain evidence-backed.")
+    else:
+        guidance.append(
+            f"TrustScore decreased from {original.reliability_score:.1f} to {revised.reliability_score:.1f}; review the revised assertions carefully."
+        )
+
+    unresolved = [
+        detail.text
+        for detail in revised.claim_details
+        if detail.label in {"CONTRADICTED", "PARTIALLY_SUPPORTED", "INSUFFICIENT_EVIDENCE"}
+    ]
+    if unresolved:
+        guidance.append(
+            "Unresolved claims remain: " + " | ".join(unresolved[:5])
+        )
+    elif revised.correction_recommendations:
+        guidance.extend(revised.correction_recommendations[:5])
+    else:
+        guidance.append("No unresolved claim spans remain in the revised response.")
+    return guidance
+
+
+@router.post("/revision", response_model=VerificationRevisionResponseV1)
+def post_verify_revision_v1(
+    request: VerificationRevisionRequestV1,
+    http_request: Request,
+    x_revision_owner_token: Optional[str] = Header(default=None, alias="X-Revision-Owner-Token"),
+) -> VerificationRevisionResponseV1:
+    """Re-verify an original response and a revised response while preserving both audits."""
+    verify_rate_limiter.check(get_client_ip(http_request))
+    original_text = request.original_response_text.strip()
+    revised_text = request.revised_response_text.strip()
+    if not original_text:
+        raise HTTPException(status_code=422, detail="original_response_text must be a non-empty string.")
+    if not revised_text:
+        raise HTTPException(status_code=422, detail="revised_response_text must be a non-empty string.")
+    if original_text == revised_text:
+        raise HTTPException(status_code=409, detail="Revised response is unchanged from the original response.")
+
+    ensure_database_seeded()
+    owner_token: Optional[str] = None
+    expires_at: Optional[str] = None
+    chain_id = uuid.uuid4().hex
+    if request.parent_revision_id:
+        if not request.chain_id:
+            raise HTTPException(status_code=403, detail="Revision owner capability is missing or invalid.")
+        auth_status, parent = get_authorized_parent_revision(
+            revision_id=request.parent_revision_id,
+            chain_id=request.chain_id,
+            owner_token=x_revision_owner_token or "",
+        )
+        if auth_status in {"missing", "invalid"}:
+            raise HTTPException(status_code=403, detail="Revision owner capability is missing or invalid.")
+        if auth_status == "expired":
+            cleanup_expired_revision_chains()
+            raise HTTPException(status_code=410, detail="Revision chain has expired.")
+        if auth_status == "invalid_parent":
+            raise HTTPException(status_code=403, detail="Revision owner capability is missing or invalid.")
+        if auth_status == "not_found":
+            raise HTTPException(status_code=404, detail="Parent revision was not found.")
+        chain_id = str(parent["chain_id"])
+        parent_text = str(parent["revised_response_text"]).strip()
+        if original_text != parent_text:
+            raise HTTPException(status_code=409, detail="Original response text does not match the parent revision.")
+        original_text = parent_text
+        expires_at = parent.get("expires_at")
+    else:
+        owner_token = secrets.token_urlsafe(32)
+        chain = create_revision_chain(chain_id=chain_id, owner_token=owner_token)
+        expires_at = str(chain["expires_at"])
+
+    original_verification = ps2_service.analyze_response(
+        VerifyRequestV1(
+            response_text=original_text,
+            source_context=request.source_context,
+        )
+    )
+    revised_verification = ps2_service.analyze_response(
+        VerifyRequestV1(
+            response_text=revised_text,
+            source_context=request.source_context,
+        )
+    )
+
+    original_coverage = (
+        original_verification.evidence_coverage.evidence_coverage_percent
+        if original_verification.evidence_coverage
+        else 0.0
+    )
+    revised_coverage = (
+        revised_verification.evidence_coverage.evidence_coverage_percent
+        if revised_verification.evidence_coverage
+        else 0.0
+    )
+    original_correctness = (
+        original_verification.evidence_coverage.factual_correctness_percent
+        if original_verification.evidence_coverage
+        else 0.0
+    )
+    revised_correctness = (
+        revised_verification.evidence_coverage.factual_correctness_percent
+        if revised_verification.evidence_coverage
+        else 0.0
+    )
+
+    comparison = RevisionComparisonV1(
+        trust_score_delta=round(revised_verification.reliability_score - original_verification.reliability_score, 1),
+        verdict_changed=revised_verification.verdict != original_verification.verdict,
+        original_verdict=original_verification.verdict,
+        revised_verdict=revised_verification.verdict,
+        flagged_claim_count_before=len(original_verification.flagged_spans),
+        flagged_claim_count_after=len(revised_verification.flagged_spans),
+        unresolved_issue_count_before=len(original_verification.issues),
+        unresolved_issue_count_after=len(revised_verification.issues),
+        evidence_coverage_delta=round(revised_coverage - original_coverage, 2),
+        factual_correctness_delta=round(revised_correctness - original_correctness, 2),
+        improved=(
+            revised_verification.reliability_score >= original_verification.reliability_score
+            and len(revised_verification.flagged_spans) <= len(original_verification.flagged_spans)
+            and len(revised_verification.issues) <= len(original_verification.issues)
+        ),
+        guidance=_revision_guidance(original_verification, revised_verification),
+    )
+
+    revision_id = uuid.uuid4().hex
+    stored = record_verification_revision(
+        revision_id=revision_id,
+        chain_id=chain_id,
+        parent_revision_id=request.parent_revision_id,
+        original_response_text=original_text,
+        revised_response_text=revised_text,
+        source_context=request.source_context,
+        original_result=original_verification.model_dump(),
+        revised_result=revised_verification.model_dump(),
+    )
+    return VerificationRevisionResponseV1(
+        revision_id=revision_id,
+        chain_id=chain_id,
+        parent_revision_id=request.parent_revision_id,
+        original_response_text=stored["original_response_text"],
+        revised_response_text=stored["revised_response_text"],
+        source_context=request.source_context,
+        owner_token=owner_token,
+        expires_at=expires_at,
+        original_verification=original_verification,
+        revised_verification=revised_verification,
+        comparison=comparison,
+        created_at=stored["created_at"],
+    )
+
+
+@router.get("/revision/{revision_id}", response_model=VerificationRevisionResponseV1)
+def get_verify_revision_v1(
+    revision_id: str,
+    x_revision_owner_token: Optional[str] = Header(default=None, alias="X-Revision-Owner-Token"),
+) -> VerificationRevisionResponseV1:
+    """Retrieve a persisted before-and-after verification revision audit."""
+    auth_status, stored = get_authorized_verification_revision(
+        revision_id=revision_id,
+        owner_token=x_revision_owner_token or "",
+    )
+    if auth_status in {"missing", "invalid"}:
+        raise HTTPException(status_code=403, detail="Revision owner capability is missing or invalid.")
+    if auth_status == "expired":
+        cleanup_expired_revision_chains()
+        raise HTTPException(status_code=410, detail="Revision chain has expired.")
+    if auth_status == "not_found":
+        raise HTTPException(status_code=404, detail="Verification revision was not found.")
+    original = VerifyResponseV1(**stored["original_result"])
+    revised = VerifyResponseV1(**stored["revised_result"])
+    original_coverage = original.evidence_coverage.evidence_coverage_percent if original.evidence_coverage else 0.0
+    revised_coverage = revised.evidence_coverage.evidence_coverage_percent if revised.evidence_coverage else 0.0
+    original_correctness = original.evidence_coverage.factual_correctness_percent if original.evidence_coverage else 0.0
+    revised_correctness = revised.evidence_coverage.factual_correctness_percent if revised.evidence_coverage else 0.0
+    comparison = RevisionComparisonV1(
+        trust_score_delta=round(revised.reliability_score - original.reliability_score, 1),
+        verdict_changed=revised.verdict != original.verdict,
+        original_verdict=original.verdict,
+        revised_verdict=revised.verdict,
+        flagged_claim_count_before=len(original.flagged_spans),
+        flagged_claim_count_after=len(revised.flagged_spans),
+        unresolved_issue_count_before=len(original.issues),
+        unresolved_issue_count_after=len(revised.issues),
+        evidence_coverage_delta=round(revised_coverage - original_coverage, 2),
+        factual_correctness_delta=round(revised_correctness - original_correctness, 2),
+        improved=(
+            revised.reliability_score >= original.reliability_score
+            and len(revised.flagged_spans) <= len(original.flagged_spans)
+            and len(revised.issues) <= len(original.issues)
+        ),
+        guidance=_revision_guidance(original, revised),
+    )
+    return VerificationRevisionResponseV1(
+        revision_id=stored["revision_id"],
+        chain_id=stored["chain_id"],
+        parent_revision_id=stored["parent_revision_id"],
+        original_response_text=stored["original_response_text"],
+        revised_response_text=stored["revised_response_text"],
+        source_context=stored["source_context"],
+        original_verification=original,
+        revised_verification=revised,
+        comparison=comparison,
+        created_at=stored["created_at"],
+    )
+
+
+@router.delete("/revision/chain/{chain_id}")
+def delete_verify_revision_chain_v1(
+    chain_id: str,
+    x_revision_owner_token: Optional[str] = Header(default=None, alias="X-Revision-Owner-Token"),
+) -> Dict[str, Any]:
+    """Delete a complete owner-authorized revision chain transactionally."""
+    auth_status, deleted_count = delete_authorized_revision_chain(
+        chain_id=chain_id,
+        owner_token=x_revision_owner_token or "",
+    )
+    if auth_status in {"missing", "invalid"}:
+        raise HTTPException(status_code=403, detail="Revision owner capability is missing or invalid.")
+    if auth_status == "expired":
+        cleanup_expired_revision_chains()
+        raise HTTPException(status_code=410, detail="Revision chain has expired.")
+    return {
+        "chain_id": chain_id,
+        "deleted": True,
+        "revision_count": deleted_count,
+    }
 
 
 @router.post("/pre-delivery", response_model=PreDeliveryVerifyResponseV1)

@@ -27,10 +27,13 @@ from backend.db.repositories import (
     list_engagement_events,
     list_student_assessments,
     list_student_progress,
+    list_recommendation_history,
+    list_student_goals,
     list_students,
     list_topics_db,
     patch_student_progress,
     submit_student_assessment,
+    upsert_student_goal,
     upsert_student_progress,
 )
 from backend.db.seed import ensure_database_seeded
@@ -48,7 +51,10 @@ from backend.schemas.api_v1 import (
     ProgressPatchRequestV1,
     ProgressStatus,
     ProgressUpsertRequestV1,
+    RecommendationHistoryResponseV1,
     StudentListResponseV1,
+    StudentGoalListResponseV1,
+    StudentGoalUpsertRequestV1,
     StudentStreakResponseV1,
     StudentSummaryV1,
     TopicMasteryItem,
@@ -145,6 +151,103 @@ def get_student_mastery_v1(
         developing_topics=sorted(developing_topics),
         mastered_topics=sorted(mastered_topics),
         topic_mastery=mastery_items
+    )
+
+
+@router.put("/{student_id}/goals", response_model=StudentGoalListResponseV1)
+def upsert_student_goal_v1(
+    payload: StudentGoalUpsertRequestV1,
+    student_id: str = Path(..., description="Target student identifier"),
+    session: AuthenticatedSession = Depends(require_csrf),
+) -> StudentGoalListResponseV1:
+    """Set or update a persistent goal for a student topic."""
+    enforce_student_access(session, student_id)
+    ensure_database_seeded()
+    try:
+        upsert_student_goal(
+            student_id=student_id,
+            topic_id=payload.topic_id.strip(),
+            target_score=payload.target_score,
+        )
+        goals = list_student_goals(student_id)
+    except (StudentNotFoundDBError, TopicNotFoundDBError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    return StudentGoalListResponseV1(
+        student_id=student_id,
+        goals=[
+            {
+                "goal_id": goal["goal_id"],
+                "student_id": goal["student_id"],
+                "topic_id": goal["topic_id"],
+                "topic_name": goal["topic_name"],
+                "target_score": goal["target_score"],
+                "status": goal["status"],
+                "created_at": goal["created_at"],
+                "updated_at": goal["updated_at"],
+            }
+            for goal in goals
+        ],
+    )
+
+
+@router.get("/{student_id}/goals", response_model=StudentGoalListResponseV1)
+def get_student_goals_v1(
+    student_id: str = Path(..., description="Target student identifier"),
+    session: AuthenticatedSession = Depends(get_current_session),
+) -> StudentGoalListResponseV1:
+    """List a student's persisted learning goals."""
+    enforce_student_access(session, student_id)
+    ensure_database_seeded()
+    goals = list_student_goals(student_id)
+    return StudentGoalListResponseV1(
+        student_id=student_id,
+        goals=[
+            {
+                "goal_id": goal["goal_id"],
+                "student_id": goal["student_id"],
+                "topic_id": goal["topic_id"],
+                "topic_name": goal["topic_name"],
+                "target_score": goal["target_score"],
+                "status": goal["status"],
+                "created_at": goal["created_at"],
+                "updated_at": goal["updated_at"],
+            }
+            for goal in goals
+        ],
+    )
+
+
+@router.get("/{student_id}/recommendation-history", response_model=RecommendationHistoryResponseV1)
+def get_recommendation_history_v1(
+    student_id: str = Path(..., description="Target student identifier"),
+    limit: int = Query(20, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    session: AuthenticatedSession = Depends(get_current_session),
+) -> RecommendationHistoryResponseV1:
+    """Return a student's persisted recommendation history."""
+    enforce_student_access(session, student_id)
+    ensure_database_seeded()
+    total, rows = list_recommendation_history(
+        student_id=student_id,
+        limit=limit,
+        offset=offset,
+    )
+    return RecommendationHistoryResponseV1(
+        student_id=student_id,
+        total=total,
+        limit=limit,
+        offset=offset,
+        items=[
+            {
+                "recommendation_id": row["recommendation_id"],
+                "student_id": row["student_id"],
+                "generated_at": row["generated_at"],
+                "context_topic_id": row["context_topic_id"],
+                "top_k": row["top_k"],
+                "recommendations": row["recommendations"],
+            }
+            for row in rows
+        ],
     )
 
 

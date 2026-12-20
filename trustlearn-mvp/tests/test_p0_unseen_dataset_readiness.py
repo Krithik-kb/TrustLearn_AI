@@ -585,3 +585,171 @@ def test_seed_database_handles_blank_and_malformed_optional_csv_numerics(
     # Recommendations also run cleanly on the seeded messy dataset
     p_res = PersonalizationService().get_recommendations(student_id="STU_BLANK", top_k=5)
     assert len(p_res.recommendations) == 2
+
+
+def test_goal_history_persist_restart_and_duplicate_history_dedup(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db_file = tmp_path / "ps4_persist.db"
+    monkeypatch.setenv(DB_PATH_ENV_VAR, str(db_file))
+    seed_database(db_path=db_file, strict=True)
+
+    from backend.db.repositories import (
+        list_recommendation_history,
+        list_student_goals,
+        save_recommendation_history,
+        upsert_student_goal,
+    )
+
+    upsert_student_goal("STU_001", "TOPIC_001", 85.0, db_path=db_file)
+    first = save_recommendation_history(
+        "STU_001",
+        [{"content_id": "CNT_001", "title": "Arrays", "score": 0.9, "reason": "Test"}],
+        top_k=1,
+        context_topic_id="TOPIC_001",
+        db_path=db_file,
+    )
+    second = save_recommendation_history(
+        "STU_001",
+        [{"content_id": "CNT_001", "title": "Arrays", "score": 0.9, "reason": "Test"}],
+        top_k=1,
+        context_topic_id="TOPIC_001",
+        db_path=db_file,
+    )
+    assert first["recommendation_id"] == second["recommendation_id"]
+
+    # Reinitialize the database object and verify persisted rows remain available.
+    from backend.db.schema import init_db
+    assert init_db(db_file) == 10
+    assert len(list_student_goals("STU_001", db_path=db_file)) == 1
+    total, history = list_recommendation_history("STU_001", db_path=db_file)
+    assert total == 1
+    assert history[0]["recommendation_id"] == first["recommendation_id"]
+
+
+def test_external_alias_schema_goals_and_recommendation_history(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ds_dir = tmp_path / "aliased_datasets"
+    ds_dir.mkdir()
+    db_file = tmp_path / "aliased.db"
+
+    _write_csv(
+        ds_dir / "topic_mastery.csv",
+        ["topic_id", "topic_name", "subject", "description", "difficulty", "prerequisite_topic_ids"],
+        [{
+            "topic_id": "ALG_001",
+            "topic_name": "Algebra",
+            "subject": "Mathematics",
+            "description": "Foundational algebra",
+            "difficulty": "easy",
+            "prerequisite_topic_ids": "",
+        }],
+    )
+    _write_csv(
+        ds_dir / "student_profiles.csv",
+        ["id", "student_name", "program", "term", "score", "learning_style", "duration_minutes", "experience"],
+        [{
+            "id": "EXT_STU_1",
+            "student_name": "External Student",
+            "program": "Mathematics",
+            "term": "1",
+            "score": "72",
+            "learning_style": "visual",
+            "duration_minutes": "30",
+            "experience": "beginner",
+        }],
+    )
+    _write_csv(
+        ds_dir / "content_catalog.csv",
+        ["item_id", "name", "topic", "format", "level", "duration", "summary", "objective", "source_type", "source_name", "source_url", "synthetic"],
+        [{
+            "item_id": "EXT_CNT_1",
+            "name": "Algebra Foundations",
+            "topic": "ALG_001",
+            "format": "tutorial",
+            "level": "beginner",
+            "duration": "20",
+            "summary": "Foundational algebra tutorial",
+            "objective": "Solve linear equations",
+            "source_type": "university_course",
+            "source_name": "External University",
+            "source_url": "https://example.edu/algebra",
+            "synthetic": "false",
+        }],
+    )
+    _write_csv(
+        ds_dir / "assessment_scores.csv",
+        ["user_id", "topic", "performance_score", "mastery", "attempted", "correct"],
+        [{
+            "user_id": "EXT_STU_1",
+            "topic": "ALG_001",
+            "performance_score": "55",
+            "mastery": "",
+            "attempted": "10",
+            "correct": "5",
+        }],
+    )
+
+    monkeypatch.setenv(DATASETS_DIR_ENV_VAR, str(ds_dir))
+    monkeypatch.setenv(DB_PATH_ENV_VAR, str(db_file))
+
+    report = seed_database(db_path=db_file, strict=True)
+    assert not report.has_errors
+    assert report.students_inserted == 1
+    assert report.content_inserted == 1
+    assert report.performance_inserted == 1
+
+    with db_session(db_file) as conn:
+        student = conn.execute(
+            "SELECT student_id, learning_preference, time_available_minutes FROM students WHERE student_id = 'EXT_STU_1';"
+        ).fetchone()
+        performance = conn.execute(
+            "SELECT assessment_score, mastery_level FROM student_topic_performance WHERE student_id = 'EXT_STU_1';"
+        ).fetchone()
+    assert student["learning_preference"] == "visual"
+    assert student["time_available_minutes"] == 30
+    assert performance["assessment_score"] == 55.0
+    assert performance["mastery_level"] == "weakness"
+
+    create_user_account(
+        username="ext_student",
+        email="ext_student@example.edu",
+        password="StudentPass#001",
+        role="student",
+        student_id="EXT_STU_1",
+        db_path=db_file,
+    )
+    client = TestClient(app)
+    login_res = client.post(
+        "/api/v1/auth/login",
+        json={"username": "ext_student", "password": "StudentPass#001"},
+    )
+    assert login_res.status_code == 200
+    csrf = login_res.json()["csrf_token"]
+    headers = {"X-CSRF-Token": csrf}
+
+    goal_res = client.put(
+        "/api/v1/students/EXT_STU_1/goals",
+        headers=headers,
+        json={"topic_id": "ALG_001", "target_score": 85.0},
+    )
+    assert goal_res.status_code == 200
+    assert goal_res.json()["goals"][0]["target_score"] == 85.0
+
+    rec_res = client.post(
+        "/api/v1/recommend",
+        headers=headers,
+        json={"student_id": "EXT_STU_1", "top_k": 1, "context": {"current_topic": "ALG_001"}},
+    )
+    assert rec_res.status_code == 200
+
+    history_res = client.get(
+        "/api/v1/students/EXT_STU_1/recommendation-history",
+        headers=headers,
+    )
+    assert history_res.status_code == 200
+    assert history_res.json()["total"] == 1
+    assert history_res.json()["items"][0]["recommendations"][0]["content_id"] == "EXT_CNT_1"

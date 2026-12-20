@@ -41,6 +41,29 @@ class TestRankingEngine:
     def setup_method(self) -> None:
         self.service = RankingService()
 
+    def test_duplicate_candidate_ids_are_evaluated_once(self) -> None:
+        req = RankingRequest(
+            student_id="STU_001",
+            candidates=[
+                CandidateInput(
+                    content_id="CNT_002",
+                    claims=["A stack operates on a Last-In-First-Out (LIFO) order."]
+                ),
+                CandidateInput(
+                    content_id="CNT_002",
+                    claims=["A stack operates on a First-In-First-Out (FIFO) order."]
+                ),
+                CandidateInput(
+                    content_id="CNT_008",
+                    claims=["A queue operates on a First-In-First-Out (FIFO) order."]
+                ),
+            ],
+        )
+        res = self.service.rank_candidates(req)
+        ids = [item.content_id for item in res.ranked_resources]
+        assert res.total_candidates_evaluated == 2
+        assert len(ids) == len(set(ids)) == 2
+
     def test_1_two_good_resources_ready(self) -> None:
         """TEST 1: Two good resources with READY status rank deterministically based on scores."""
         # STU_001 primary weakness is TOPIC_007 (Stacks)

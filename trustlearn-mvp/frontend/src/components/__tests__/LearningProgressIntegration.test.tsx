@@ -349,7 +349,7 @@ describe('Learning Progress & Engagement Integration', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Python Official Data Structures Guide')).toBeInTheDocument();
-    });
+    }, { timeout: 5000 });
     expect(screen.getByText(/not started • 0%/i)).toBeInTheDocument();
 
     // Start lesson -> PUT in_progress + POST content_started

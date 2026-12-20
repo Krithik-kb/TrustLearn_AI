@@ -36,9 +36,13 @@ import type {
   TutorMessageResponseV1,
   VerifyRequestV1,
   VerifyResponseV1,
+  VerificationRevisionRequestV1,
+  VerificationRevisionResponseV1,
 } from '../types/api';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? 'http://localhost:8000' : '');
 
 export function getApiBaseUrl(): string {
   return API_BASE_URL;
@@ -84,6 +88,7 @@ async function apiRequest<T>(
     withCredentials?: boolean;
     requiresAuth?: boolean;
     requiresCsrf?: boolean;
+    revisionOwnerToken?: string;
     networkErrorMessage: string;
     httpErrorPrefix: string;
   }
@@ -99,6 +104,9 @@ async function apiRequest<T>(
     ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
   ) {
     headers['X-CSRF-Token'] = inMemoryCsrfToken;
+  }
+  if (options.revisionOwnerToken) {
+    headers['X-Revision-Owner-Token'] = options.revisionOwnerToken;
   }
 
   let res: Response;
@@ -272,6 +280,52 @@ export async function verifyClaimV1(payload: VerifyRequestV1): Promise<VerifyRes
 }
 
 /**
+ * PS-2 correction: re-verify a revised response and preserve both audit versions.
+ */
+export async function submitVerificationRevisionV1(
+  payload: VerificationRevisionRequestV1,
+  ownerToken?: string
+): Promise<VerificationRevisionResponseV1> {
+  return apiRequest<VerificationRevisionResponseV1>('/api/v1/verify/revision', {
+    method: 'POST',
+    body: payload,
+    revisionOwnerToken: ownerToken,
+    networkErrorMessage: 'Failed to connect to PS-2 Revision Verification API.',
+    httpErrorPrefix: 'Revision verification failed',
+  });
+}
+
+export async function fetchVerificationRevisionV1(
+  revisionId: string,
+  ownerToken: string
+): Promise<VerificationRevisionResponseV1> {
+  return apiRequest<VerificationRevisionResponseV1>(
+    `/api/v1/verify/revision/${encodeURIComponent(revisionId)}`,
+    {
+      method: 'GET',
+      revisionOwnerToken: ownerToken,
+      networkErrorMessage: 'Failed to connect to PS-2 Revision Audit API.',
+      httpErrorPrefix: 'Revision audit fetch failed',
+    }
+  );
+}
+
+export async function deleteVerificationRevisionChainV1(
+  chainId: string,
+  ownerToken: string
+): Promise<{ chain_id: string; deleted: boolean; revision_count: number }> {
+  return apiRequest<{ chain_id: string; deleted: boolean; revision_count: number }>(
+    `/api/v1/verify/revision/chain/${encodeURIComponent(chainId)}`,
+    {
+      method: 'DELETE',
+      revisionOwnerToken: ownerToken,
+      networkErrorMessage: 'Failed to connect to PS-2 Revision Deletion API.',
+      httpErrorPrefix: 'Revision deletion failed',
+    }
+  );
+}
+
+/**
  * PS-2: Document verification via POST /api/v1/verify/document (PDF, DOCX, TXT)
  */
 export async function verifyDocumentV1(
@@ -337,6 +391,59 @@ export async function fetchRecommendationsV1(
     networkErrorMessage: 'Failed to connect to Recommendation Engine.',
     httpErrorPrefix: 'Recommendation request failed',
   });
+}
+
+export async function fetchStudentGoals(
+  studentId: string
+): Promise<import('../types/api').StudentGoalListResponseV1> {
+  return apiRequest<import('../types/api').StudentGoalListResponseV1>(
+    `/api/v1/students/${encodeURIComponent(studentId)}/goals`,
+    {
+      method: 'GET',
+      withCredentials: true,
+      requiresAuth: true,
+      networkErrorMessage: 'Failed to connect to Student Goals API.',
+      httpErrorPrefix: 'Goal fetch failed',
+    }
+  );
+}
+
+export async function upsertStudentGoal(
+  studentId: string,
+  payload: import('../types/api').StudentGoalUpsertRequestV1
+): Promise<import('../types/api').StudentGoalListResponseV1> {
+  return apiRequest<import('../types/api').StudentGoalListResponseV1>(
+    `/api/v1/students/${encodeURIComponent(studentId)}/goals`,
+    {
+      method: 'PUT',
+      body: payload,
+      withCredentials: true,
+      requiresAuth: true,
+      requiresCsrf: true,
+      networkErrorMessage: 'Failed to connect to Student Goals API.',
+      httpErrorPrefix: 'Goal update failed',
+    }
+  );
+}
+
+export async function fetchRecommendationHistory(
+  studentId: string,
+  params?: { limit?: number; offset?: number }
+): Promise<import('../types/api').RecommendationHistoryResponseV1> {
+  const qs = new URLSearchParams();
+  if (params?.limit !== undefined) qs.set('limit', String(params.limit));
+  if (params?.offset !== undefined) qs.set('offset', String(params.offset));
+  const query = qs.toString();
+  return apiRequest<import('../types/api').RecommendationHistoryResponseV1>(
+    `/api/v1/students/${encodeURIComponent(studentId)}/recommendation-history${query ? `?${query}` : ''}`,
+    {
+      method: 'GET',
+      withCredentials: true,
+      requiresAuth: true,
+      networkErrorMessage: 'Failed to connect to Recommendation History API.',
+      httpErrorPrefix: 'Recommendation history fetch failed',
+    }
+  );
 }
 
 /**

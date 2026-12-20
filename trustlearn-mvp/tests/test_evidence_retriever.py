@@ -198,6 +198,32 @@ class TestSubjectAwareEvidenceRetriever:
             assert item.source_url == row["source_url"]
             assert item.source_authority == row["source_authority"]
 
+    def test_expanded_corpus_paraphrased_claim_retrieval(self) -> None:
+        cases = [
+            ("No comparison sort can guarantee fewer than O(n log n) worst-case comparisons.", "EVD_087", None),
+            ("Divide and conquer recursively reduces a problem and combines partial solutions.", "EVD_088", None),
+            ("In 0/1 knapsack every item is either taken once or left out.", "EVD_089", None),
+            ("A longest common subsequence does not need characters to be adjacent.", "EVD_090", None),
+            ("Kruskal joins vertices by lowest-weight edges while preventing cycles.", "EVD_091", None),
+            ("Prim grows a spanning tree from a start vertex using cut edges.", "EVD_092", None),
+            ("Edmonds-Karp uses shortest residual augmenting paths for maximum flow.", "EVD_093", None),
+            ("Hash functions turn keys into bounded integer bucket indices.", "EVD_094", None),
+            ("Heapify transforms a list into a binary heap in linear time.", "EVD_096", "TOPIC_010"),
+        ]
+
+        top_k_hits = 0
+        top_one_hits = 0
+        for claim, expected_evidence_id, topic_id in cases:
+            matches = self.retriever.retrieve(claim, topic_id=topic_id, top_k=3)
+            retrieved_ids = [match.evidence["evidence_id"] for match in matches]
+            if expected_evidence_id in retrieved_ids:
+                top_k_hits += 1
+            if retrieved_ids and retrieved_ids[0] == expected_evidence_id:
+                top_one_hits += 1
+
+        assert top_k_hits == len(cases)
+        assert top_one_hits >= 8
+
     def test_api_compatibility_for_subject_trap_and_standard_endpoints(self) -> None:
         v_resp = client.post(
             "/verify",

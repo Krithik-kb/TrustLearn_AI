@@ -132,6 +132,18 @@ Evaluated production `VerificationService` against `datasets/verification_benchm
 
 ---
 
+## Revision Capability & Retention
+
+Correction revisions use a bearer-capability design, not full user authentication. A newly created revision chain receives a 256-bit random owner token. The plaintext token is returned once and held only in frontend memory for the active workflow. SQLite stores only its SHA-256 hash.
+
+The `X-Revision-Owner-Token` header is required to retrieve, extend, or delete a chain. The HTTP POST, GET, and DELETE paths return the same authorization error for missing or invalid capabilities. The token must not be placed in URLs, browser storage, logs, or error messages.
+
+Revision chains expire after 30 days by default. Set `TRUSTLEARN_REVISION_RETENTION_DAYS` to configure the retention period between 1 and 3650 days. Expired chain cleanup transactionally removes the chain and every associated revision, including original/revised response text and stored verification payloads.
+
+Existing V8 revisions are not migrated with a recoverable capability token because V8 did not store one. The V9 migration creates opaque chain capability hashes for legacy rows and applies the configured retention period; legacy chain plaintext capabilities cannot be recovered. SQLite backups and external database copies remain outside application deletion guarantees.
+
+---
+
 ## ⚠️ Known Limitations & Future Improvements
 
 - **Lexical Overlap Limits:** Complex semantic rewrites (e.g. expressing time complexity without explicit symbols) are harder to detect without dense embeddings.

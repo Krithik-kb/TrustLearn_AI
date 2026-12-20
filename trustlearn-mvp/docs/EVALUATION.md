@@ -139,6 +139,18 @@ The automated leakage test in `tests/test_evaluation.py` inspects all production
 
 ---
 
+## P3 Fixture and Report Integrity
+
+- The independent P3 PS-2 challenge fixture is `tests/data/independent_challenge_dataset.json`. It is test-only evidence and must not be used by production verification services.
+- The fixture is tracked in Git. It contains the frozen independent claims and evidence corpus; ground-truth labels must not be edited or regenerated.
+- The fixture is forced to LF line endings in `.gitattributes` so SHA-256 values remain stable across Windows and Unix checkouts.
+- P3 JSON and Markdown reports include the fixture claim count and SHA-256 digest. The harness validates the fixture metadata count against the loaded `challenge_claims` list.
+- Calling `run_p3_evaluation()` or running P3 pytest tests does not write report files.
+- Use `python scripts/eval_p3_generalisation.py --write-reports` only for an intentional P3 report update. Existing `p3_evaluation.json` and `p3_evaluation.md` files are copied into `reports/history/` before replacement.
+- P0/P2/P3 historical report files remain separate artifacts. Ordinary test execution must not modify or delete them.
+
+---
+
 ## 7. Limitations & Unmeasured Items Summary
 
 1. **Gold Span Annotations**: `verification_benchmark.csv` contains claim-level labels but lacks character span annotations. Span precision/recall cannot be computed until gold span annotations are provided.

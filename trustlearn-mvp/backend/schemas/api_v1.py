@@ -74,6 +74,54 @@ class MasteryResponse(BaseModel):
     topic_mastery: List[TopicMasteryItem] = Field(default_factory=list, description="Detailed per-topic mastery metrics")
 
 
+class StudentGoalUpsertRequestV1(BaseModel):
+    """Request contract for setting or updating a student's topic goal."""
+
+    topic_id: str = Field(..., min_length=1, description="Target topic identifier")
+    target_score: float = Field(..., ge=0.0, le=100.0, description="Target mastery score [0.0-100.0]")
+
+
+class StudentGoalV1(BaseModel):
+    """Persisted student learning goal."""
+
+    goal_id: int
+    student_id: str
+    topic_id: str
+    topic_name: str
+    target_score: float
+    status: Literal["active", "completed", "cancelled"]
+    created_at: str
+    updated_at: str
+
+
+class StudentGoalListResponseV1(BaseModel):
+    """List of persisted goals for one student."""
+
+    student_id: str
+    goals: List[StudentGoalV1] = Field(default_factory=list)
+
+
+class RecommendationHistoryItemV1(BaseModel):
+    """Persisted generated recommendation set."""
+
+    recommendation_id: int
+    student_id: str
+    generated_at: str
+    context_topic_id: Optional[str] = None
+    top_k: int
+    recommendations: List[Dict[str, Any]] = Field(default_factory=list)
+
+
+class RecommendationHistoryResponseV1(BaseModel):
+    """Paginated recommendation history."""
+
+    student_id: str
+    total: int
+    limit: int
+    offset: int
+    items: List[RecommendationHistoryItemV1] = Field(default_factory=list)
+
+
 from backend.schemas.verification import EvidenceItem
 
 
@@ -194,6 +242,47 @@ class VerifyResponseV1(BaseModel):
     reliability_breakdown: Optional[ReliabilityBreakdownV1] = Field(default=None, description="Transparent mathematical breakdown of reliability_score")
     human_review_priority: Optional[HumanReviewPriorityV1] = Field(default=None, description="Explainable human review prioritisation")
     hallucination_probability_limitation: Optional[str] = Field(default=None, description="Calibration limitation notice for heuristic probability estimates")
+
+
+class RevisionComparisonV1(BaseModel):
+    """Transparent before-and-after summary for a corrected verification response."""
+    trust_score_delta: float = Field(..., description="Revised TrustScore minus original TrustScore")
+    verdict_changed: bool
+    original_verdict: str
+    revised_verdict: str
+    flagged_claim_count_before: int = Field(..., ge=0)
+    flagged_claim_count_after: int = Field(..., ge=0)
+    unresolved_issue_count_before: int = Field(..., ge=0)
+    unresolved_issue_count_after: int = Field(..., ge=0)
+    evidence_coverage_delta: float = Field(..., description="Revised evidence coverage percentage minus original")
+    factual_correctness_delta: float = Field(..., description="Revised factual correctness percentage minus original")
+    improved: bool
+    guidance: List[str] = Field(default_factory=list)
+
+
+class VerificationRevisionRequestV1(BaseModel):
+    """Request contract for submitting and re-verifying a revised response."""
+    original_response_text: str = Field(..., min_length=1, description="Original response that was previously verified")
+    revised_response_text: str = Field(..., min_length=1, description="Student or integrator-revised response")
+    source_context: Optional[str] = Field(default=None, description="Optional subject or curriculum context")
+    chain_id: Optional[str] = Field(default=None, max_length=64, description="Revision chain ID for extending an existing chain")
+    parent_revision_id: Optional[str] = Field(default=None, max_length=64, description="Optional prior revision ID in the same correction chain")
+
+
+class VerificationRevisionResponseV1(BaseModel):
+    """Persisted before-and-after PS-2 correction audit."""
+    revision_id: str
+    chain_id: str
+    owner_token: Optional[str] = Field(default=None, description="Owner capability returned only when a new chain is created")
+    expires_at: Optional[str] = None
+    parent_revision_id: Optional[str] = None
+    original_response_text: str
+    revised_response_text: str
+    source_context: Optional[str] = None
+    original_verification: VerifyResponseV1
+    revised_verification: VerifyResponseV1
+    comparison: RevisionComparisonV1
+    created_at: str
 
 
 class DocumentVerifyResponseV1(VerifyResponseV1):

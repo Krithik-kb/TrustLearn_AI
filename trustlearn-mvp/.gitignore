@@ -46,6 +46,8 @@ Thumbs.db
 
 # Local SQLite database & backups
 data/
+!tests/data/
+!tests/data/*.json
 backups/
 *.db
 *.db-wal

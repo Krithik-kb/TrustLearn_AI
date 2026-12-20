@@ -116,6 +116,186 @@ describe('VerifyClaimView', () => {
     expect(screen.getByText(/Verified via POST \/api\/v1\/verify/i)).toBeInTheDocument();
   });
 
+  it('submits a revised response and renders before-and-after revision guidance', async () => {
+    const user = userEvent.setup();
+    const originalPayload = makeVerifyResponse({
+      reliability_score: 39.0,
+      hallucination_probability: 0.65,
+      confidence: 0.7,
+      verdict: 'misleading',
+      claims_evaluated: 1,
+      flagged_spans: [],
+      issues: ['Factually contradicted claim detected.'],
+      correction_recommendations: ['Correct the stack removal semantics.'],
+      explanation: 'Original response contains a contradiction.',
+    });
+    const revisionPayload = {
+      revision_id: 'vrr_test_revision',
+      chain_id: 'vrc_test_chain',
+      owner_token: 'test-owner-token-32bytes-plus',
+      parent_revision_id: null,
+      original_response_text: 'A stack operates on a First-In-First-Out (FIFO) order.',
+      revised_response_text: 'A stack operates on a Last-In-First-Out (LIFO) order.',
+      source_context: 'Computer Science - Data Structures',
+      original_verification: originalPayload,
+      revised_verification: makeVerifyResponse({
+        reliability_score: 98.5,
+        hallucination_probability: 0.02,
+        confidence: 0.95,
+        verdict: 'trustworthy',
+        claims_evaluated: 1,
+        flagged_spans: [],
+        issues: [],
+        correction_recommendations: [],
+        explanation: 'Revised response is supported.',
+      }),
+      comparison: {
+        trust_score_delta: 59.5,
+        verdict_changed: true,
+        original_verdict: 'misleading',
+        revised_verdict: 'trustworthy',
+        flagged_claim_count_before: 1,
+        flagged_claim_count_after: 0,
+        unresolved_issue_count_before: 1,
+        unresolved_issue_count_after: 0,
+        evidence_coverage_delta: 100,
+        factual_correctness_delta: 100,
+        improved: true,
+        guidance: ['TrustScore improved.', 'No unresolved claim spans remain in the revised response.'],
+      },
+      created_at: '2026-12-20T14:00:00+00:00',
+    };
+
+    vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(mockJsonResponse(200, originalPayload))
+      .mockResolvedValueOnce(mockJsonResponse(200, revisionPayload))
+      .mockResolvedValueOnce(mockJsonResponse(200, {
+        chain_id: 'vrc_test_chain',
+        deleted: true,
+        revision_count: 1,
+      }));
+
+    render(<VerifyClaimView />);
+
+    await user.clear(screen.getAllByRole('textbox')[0]);
+    await user.type(screen.getAllByRole('textbox')[0], 'A stack operates on a First-In-First-Out (FIFO) order.');
+    await user.click(screen.getByRole('button', { name: /Verify Claim & Analyze Risk/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/MISLEADING/i)).toBeInTheDocument();
+    });
+
+    const revisionInput = screen.getByRole('textbox', { name: 'Revised response' });
+    await user.clear(revisionInput);
+    await user.type(revisionInput, 'A stack operates on a Last-In-First-Out (LIFO) order.');
+    await user.click(screen.getByRole('button', { name: /Submit Revised Response/i }));
+
+    expect(await screen.findByText(/Revision vrr_test_revision/i)).toBeInTheDocument();
+    expect(screen.getByText('+59.5')).toBeInTheDocument();
+    expect(screen.getAllByText('trustworthy').length).toBeGreaterThan(0);
+    expect(screen.getByText(/No unresolved claim spans remain/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Delete Entire Revision Chain/i }));
+    await waitFor(() => {
+      expect(screen.queryByText(/Revision vrr_test_revision/i)).not.toBeInTheDocument();
+    });
+    expect(window.localStorage.length).toBe(0);
+  });
+
+  it('clears stale revision comparison and displays authorization failure', async () => {
+    const user = userEvent.setup();
+    const originalPayload = makeVerifyResponse({
+      reliability_score: 39.0,
+      verdict: 'misleading',
+      flagged_spans: [],
+      issues: ['Contradiction'],
+      correction_recommendations: ['Correct the assertion'],
+      explanation: 'Original contradiction',
+    });
+
+    vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(mockJsonResponse(200, originalPayload))
+      .mockResolvedValueOnce(mockJsonResponse(403, {
+        detail: 'Revision owner capability is missing or invalid.',
+      }));
+
+    render(<VerifyClaimView />);
+    await user.clear(screen.getAllByRole('textbox')[0]);
+    await user.type(screen.getAllByRole('textbox')[0], 'A stack follows FIFO order.');
+    await user.click(screen.getByRole('button', { name: /Verify Claim & Analyze Risk/i }));
+
+    const revisionInput = await screen.findByRole('textbox', { name: 'Revised response' });
+    await user.clear(revisionInput);
+    await user.type(revisionInput, 'A stack follows LIFO order.');
+    await user.click(screen.getByRole('button', { name: /Submit Revised Response/i }));
+
+    expect(await screen.findByText(/Revision owner capability is missing or invalid/i)).toBeInTheDocument();
+    expect(screen.queryByText(/TrustScore Change/i)).not.toBeInTheDocument();
+  });
+
+  it('renders unresolved revision results and remaining guidance', async () => {
+    const user = userEvent.setup();
+    const originalPayload = makeVerifyResponse({
+      verdict: 'misleading',
+      reliability_score: 39,
+      flagged_spans: [],
+      issues: ['Contradiction'],
+      correction_recommendations: ['Correct the assertion'],
+      explanation: 'Original contradiction',
+    });
+    const unresolvedRevision = {
+      revision_id: 'vrr_unresolved',
+      chain_id: 'vrc_unresolved',
+      owner_token: 'test-owner-token',
+      expires_at: '2026-12-21T00:00:00+00:00',
+      parent_revision_id: null,
+      original_response_text: 'A stack follows FIFO order.',
+      revised_response_text: 'A stack follows FIFO in the queue and LIFO in the stack.',
+      original_verification: originalPayload,
+      revised_verification: makeVerifyResponse({
+        verdict: 'misleading',
+        reliability_score: 42,
+        flagged_spans: [],
+        issues: ['Unresolved claim remains.'],
+        correction_recommendations: ['Add a supported queue-versus-stack scope clarification.'],
+        explanation: 'Revision still has unresolved scope.',
+      }),
+      comparison: {
+        trust_score_delta: 3,
+        verdict_changed: false,
+        original_verdict: 'misleading',
+        revised_verdict: 'misleading',
+        flagged_claim_count_before: 1,
+        flagged_claim_count_after: 1,
+        unresolved_issue_count_before: 1,
+        unresolved_issue_count_after: 1,
+        evidence_coverage_delta: 0,
+        factual_correctness_delta: 0,
+        improved: false,
+        guidance: ['Unresolved claims remain: A stack follows FIFO in the queue and LIFO in the stack.'],
+      },
+      created_at: '2026-12-20T14:00:00+00:00',
+    };
+
+    vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(mockJsonResponse(200, originalPayload))
+      .mockResolvedValueOnce(mockJsonResponse(200, unresolvedRevision));
+
+    render(<VerifyClaimView />);
+    await user.clear(screen.getAllByRole('textbox')[0]);
+    await user.type(screen.getAllByRole('textbox')[0], 'A stack follows FIFO order.');
+    await user.click(screen.getByRole('button', { name: /Verify Claim & Analyze Risk/i }));
+
+    const revisionInput = await screen.findByRole('textbox', { name: 'Revised response' });
+    await user.clear(revisionInput);
+    await user.type(revisionInput, 'A stack follows FIFO in the queue and LIFO in the stack.');
+    await user.click(screen.getByRole('button', { name: /Submit Revised Response/i }));
+
+    expect(await screen.findByText(/Unresolved claims remain/i)).toBeInTheDocument();
+    expect(screen.getByText(/Remaining correction guidance/i)).toBeInTheDocument();
+  });
+
   it('renders contradicted (fabricated) response with flagged spans, issues, corrections, and evidence links', async () => {
     const user = userEvent.setup();
     const contradictedPayload = makeVerifyResponse({

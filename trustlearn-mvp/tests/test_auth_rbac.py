@@ -170,6 +170,8 @@ def test_student_rbac_and_csrf_enforcement(tmp_path: Path, monkeypatch: pytest.M
     assert client.get("/api/v1/students/STU_001/mastery").status_code == 401
     assert client.get("/api/v1/students/STU_001/progress").status_code == 401
     assert client.get("/api/v1/students/STU_001/engagement-events").status_code == 401
+    assert client.get("/api/v1/students/STU_001/goals").status_code == 401
+    assert client.get("/api/v1/students/STU_001/recommendation-history").status_code == 401
     assert client.post("/api/v1/recommend", json={"student_id": "STU_001", "top_k": 3}).status_code == 401
 
     # Public routes remain accessible
@@ -208,6 +210,16 @@ def test_student_rbac_and_csrf_enforcement(tmp_path: Path, monkeypatch: pytest.M
         client.put(
             "/api/v1/students/STU_001/progress/CNT_001",
             json={"status": "in_progress", "progress_percent": 20.0},
+        ).status_code
+        == 403
+    )
+    assert client.get("/api/v1/students/STU_002/goals").status_code == 403
+    assert client.get("/api/v1/students/STU_002/recommendation-history").status_code == 403
+    assert (
+        client.put(
+            "/api/v1/students/STU_002/goals",
+            json={"topic_id": "TOPIC_001", "target_score": 85.0},
+            headers={"X-CSRF-Token": csrf},
         ).status_code
         == 403
     )
@@ -273,3 +285,5 @@ def test_admin_rbac_access(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     assert client.get("/api/v1/students/STU_001/mastery").status_code == 200
     assert client.get("/api/v1/students/STU_002/progress").status_code == 200
     assert client.get("/api/v1/students/STU_002/engagement-events").status_code == 200
+    assert client.get("/api/v1/students/STU_002/goals").status_code == 200
+    assert client.get("/api/v1/students/STU_002/recommendation-history").status_code == 200

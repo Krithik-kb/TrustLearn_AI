@@ -12,9 +12,9 @@ services:
     image: trustlearn-mvp-api:latest
     container_name: trustlearn-mvp-backend-prod
     env_file:
-      - path: .env
-        required: false
+      - .env
     environment:
+      - TRUSTLEARN_PRODUCTION=true
       - PORT=8000
       - HOST=0.0.0.0
       - DATASETS_DIR=/app/datasets
@@ -22,6 +22,9 @@ services:
       - TRUSTLEARN_COOKIE_SECURE=true
       - TRUSTLEARN_ENABLE_DOCS=false
       - TRUSTLEARN_TRUST_PROXY_HEADERS=true
+      - TRUSTLEARN_DOMAIN=${TRUSTLEARN_DOMAIN:?Set TRUSTLEARN_DOMAIN in .env}
+      - TRUSTLEARN_CORS_ORIGINS=${TRUSTLEARN_CORS_ORIGINS:?Set TRUSTLEARN_CORS_ORIGINS in .env}
+      - TRUSTLEARN_ALLOWED_HOSTS=${TRUSTLEARN_ALLOWED_HOSTS:?Set TRUSTLEARN_ALLOWED_HOSTS in .env}
     expose:
       - "8000"
     networks:

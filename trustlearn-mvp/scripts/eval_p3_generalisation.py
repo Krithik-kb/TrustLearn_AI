@@ -11,15 +11,19 @@ Does NOT modify datasets/, verification_benchmark.csv, verification_benchmark_v2
 or tests/data/independent_challenge_dataset.json.
 """
 
+import argparse
 import csv
+import hashlib
 import json
 import math
 import os
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import time
-from typing import Any, Dict, List, Tuple
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -54,10 +58,25 @@ def _write_csv(path: Path, fieldnames: List[str], rows: List[Dict[str, Any]]) ->
 def evaluate_ps2_independent() -> Dict[str, Any]:
     """Evaluate PS-2 on the 72-claim independent challenge + P3 multi-type edge cases."""
     challenge_path = PROJECT_ROOT / "tests" / "data" / "independent_challenge_dataset.json"
-    with challenge_path.open("r", encoding="utf-8") as f:
-        raw_challenge = json.load(f)
+    if not challenge_path.is_file():
+        raise FileNotFoundError(
+            f"P3 independent challenge fixture is missing: {challenge_path}. "
+            "Restore or explicitly manage tests/data/independent_challenge_dataset.json."
+        )
+    fixture_bytes = challenge_path.read_bytes()
+    fixture_sha256 = hashlib.sha256(fixture_bytes).hexdigest()
+    raw_challenge = json.loads(fixture_bytes.decode("utf-8"))
 
     cases = raw_challenge["challenge_claims"] if isinstance(raw_challenge, dict) else raw_challenge
+    if not isinstance(cases, list):
+        raise ValueError("P3 independent challenge fixture must contain a challenge_claims list.")
+    metadata = raw_challenge.get("metadata", {}) if isinstance(raw_challenge, dict) else {}
+    declared_count = metadata.get("total_claims")
+    if declared_count is not None and int(declared_count) != len(cases):
+        raise ValueError(
+            f"P3 independent challenge fixture count mismatch: metadata={declared_count}, "
+            f"challenge_claims={len(cases)}"
+        )
     evidence_records = raw_challenge.get("evidence_corpus") if isinstance(raw_challenge, dict) else None
 
     if evidence_records:
@@ -194,6 +213,8 @@ def evaluate_ps2_independent() -> Dict[str, Any]:
     n_lat = len(sorted_lat)
     return {
         "challenge_dataset": "tests/data/independent_challenge_dataset.json",
+        "challenge_fixture_sha256": fixture_sha256,
+        "challenge_fixture_claim_count": len(cases),
         "total_cases": total,
         "correct_cases": correct,
         "accuracy": round(correct / total, 4) if total else 0.0,
@@ -388,7 +409,228 @@ def evaluate_dataset_compatibility() -> Dict[str, Any]:
     }
 
 
-def run_p3_evaluation() -> Dict[str, Any]:
+def _render_p3_report_text(report: Dict[str, Any]) -> Tuple[str, str]:
+    """Generate complete P3 JSON and Markdown text before touching live reports."""
+    ps2_res = report["ps2_independent_evaluation"]
+    ps4_res = report["ps4_unseen_generalisation_evaluation"]
+    compat_res = report["dataset_compatibility_checks"]
+    json_text = json.dumps(report, indent=2)
+    md_lines = [
+        "# P3 Independent Evaluation & Generalisation Report",
+        "",
+        "## 1. PS-2 Independent Generalisation",
+        f"- **72-Claim Challenge Accuracy**: {ps2_res['accuracy']*100:.2f}% ({ps2_res['correct_cases']}/{ps2_res['total_cases']})",
+        f"- **Fixture SHA-256**: `{ps2_res['challenge_fixture_sha256']}`",
+        f"- **Fixture Claim Count**: {ps2_res['challenge_fixture_claim_count']}",
+        f"- **Macro F1**: {ps2_res['macro_f1']:.4f}",
+        f"- **Supported Claim FPR**: {ps2_res['supported_claim_fpr']*100:.2f}% | **Contradicted Recall**: {ps2_res['contradicted_recall']:.4f}",
+        f"- **Heuristic Calibration**: Brier={ps2_res['heuristic_calibration']['brier_score']} | ECE={ps2_res['heuristic_calibration']['ece']} (*{ps2_res['calibration_note']}*)",
+        f"- **P3 Edge-Case Suite**: {ps2_res['edge_case_suite']['passed']}/{ps2_res['edge_case_suite']['total']} passed",
+        f"- **Latency (ms)**: mean={ps2_res['latency_ms']['mean']} | p50={ps2_res['latency_ms']['p50']} | p95={ps2_res['latency_ms']['p95']}",
+        "",
+        "## 2. PS-4 Unseen Generalisation & Adaptive Path",
+        f"- **Production 12-Topic DAG Valid**: {ps4_res['production_curriculum_dag_valid']}",
+        f"- **Unseen Math DAG Valid**: {ps4_res['path_validity']} | **Prerequisite Order Correct**: {ps4_res['prerequisite_correctness']}",
+        f"- **Reinforcement & Acceleration Roles**: {ps4_res['reinforcement_and_acceleration_correct']}",
+        f"- **Engagement-Aware Improvement**: {ps4_res['engagement_aware_improvement']}",
+        f"- **Post-Assessment Adaptation**: {ps4_res['post_assessment_adaptation_correct']}",
+        f"- **Unseen P@5 / R@5 / NDCG@5 / Coverage**: {ps4_res['unseen_precision_at_5']} / {ps4_res['unseen_recall_at_5']} / {ps4_res['unseen_ndcg_at_5']} / {ps4_res['unseen_weak_topic_coverage']}",
+        "",
+        "## 3. Compatibility & Resource Footprint",
+        f"- **Cycle Detection**: {compat_res['cycle_detection_works']} | **Invalid Dependency Detection**: {compat_res['invalid_dependency_detection_works']}",
+        f"- **Process RSS**: {compat_res['measured_process_rss_mb']} MB",
+    ]
+    md_text = "\n".join(md_lines) + "\n"
+    return json_text, md_text
+
+
+def _archive_existing_report(
+    current_path: Path,
+    history_dir: Path,
+    timestamp: str,
+) -> Optional[Path]:
+    """Archive one report with exclusive creation, never overwriting an existing archive."""
+    if not current_path.is_file():
+        return None
+
+    history_dir.mkdir(parents=True, exist_ok=True)
+    base_name = f"{current_path.stem}_{timestamp}{current_path.suffix}"
+    candidate = history_dir / base_name
+    suffix = 2
+
+    while True:
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+        if hasattr(os, "O_BINARY"):
+            flags |= os.O_BINARY
+        try:
+            fd = os.open(str(candidate), flags, 0o666)
+        except FileExistsError:
+            candidate = history_dir / f"{current_path.stem}_{timestamp}_{suffix}{current_path.suffix}"
+            suffix += 1
+            continue
+        except OSError:
+            raise
+
+        try:
+            with os.fdopen(fd, "wb") as archived:
+                with current_path.open("rb") as source:
+                    shutil.copyfileobj(source, archived)
+                archived.flush()
+                os.fsync(archived.fileno())
+            shutil.copystat(current_path, candidate)
+            return candidate
+        except Exception:
+            try:
+                candidate.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise
+
+
+def _write_report_temp(
+    target_dir: Path,
+    live_name: str,
+    text: str,
+) -> Path:
+    """Create, validate, and return a temporary report file in the target directory."""
+    fd = -1
+    temp_path: Optional[Path] = None
+    try:
+        fd, temp_name = tempfile.mkstemp(
+            prefix=f".{live_name}.",
+            suffix=".tmp",
+            dir=str(target_dir),
+        )
+        temp_path = Path(temp_name)
+        data = text.encode("utf-8")
+        with os.fdopen(fd, "wb") as temp_file:
+            fd = -1
+            temp_file.write(data)
+            temp_file.flush()
+            os.fsync(temp_file.fileno())
+        if not temp_path.is_file():
+            raise OSError(f"Temporary report file was not created: {temp_path}")
+        if temp_path.read_bytes() != data:
+            raise OSError(f"Temporary report file validation failed: {temp_path}")
+        return temp_path
+    except Exception:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        if temp_path is not None:
+            try:
+                temp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        raise
+
+
+def _restore_report_pair(
+    target_dir: Path,
+    live_paths: Dict[Path, Optional[Path]],
+) -> List[str]:
+    """Restore live reports from archived copies; return any restoration errors."""
+    restoration_errors: List[str] = []
+    for live_path, archive_path in live_paths.items():
+        try:
+            if archive_path is None:
+                live_path.unlink(missing_ok=True)
+                continue
+            restore_temp = _write_report_temp(
+                target_dir,
+                live_path.name,
+                archive_path.read_text(encoding="utf-8"),
+            )
+            try:
+                os.replace(str(restore_temp), str(live_path))
+            finally:
+                restore_temp.unlink(missing_ok=True)
+        except Exception as exc:
+            restoration_errors.append(f"{live_path.name}: {exc}")
+    return restoration_errors
+
+
+def save_p3_reports(
+    report: Dict[str, Any],
+    reports_dir: Optional[Union[str, Path]] = None,
+) -> Tuple[str, str]:
+    """Write P3 reports explicitly with archive-backed atomic replacements."""
+    target_dir = Path(reports_dir) if reports_dir is not None else PROJECT_ROOT / "reports"
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    json_path = target_dir / "p3_evaluation.json"
+    md_path = target_dir / "p3_evaluation.md"
+    json_text, md_text = _render_p3_report_text(report)
+
+    temp_paths: List[Path] = []
+    try:
+        json_temp = _write_report_temp(target_dir, json_path.name, json_text)
+        temp_paths.append(json_temp)
+        md_temp = _write_report_temp(target_dir, md_path.name, md_text)
+        temp_paths.append(md_temp)
+    except Exception as exc:
+        for temp_path in temp_paths:
+            temp_path.unlink(missing_ok=True)
+        raise RuntimeError(f"P3 report temporary-file creation or validation failed: {exc}") from exc
+
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    history_dir = target_dir / "history"
+    created_archives: List[Path] = []
+    archive_paths: Dict[Path, Optional[Path]] = {
+        json_path: None,
+        md_path: None,
+    }
+
+    try:
+        for live_path in (json_path, md_path):
+            archive_path = _archive_existing_report(live_path, history_dir, timestamp)
+            if archive_path is not None:
+                created_archives.append(archive_path)
+                archive_paths[live_path] = archive_path
+    except Exception as exc:
+        for archive_path in created_archives:
+            try:
+                archive_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        for temp_path in temp_paths:
+            temp_path.unlink(missing_ok=True)
+        raise RuntimeError(f"P3 report archival failed; live reports were not modified: {exc}") from exc
+
+    json_replaced = False
+    try:
+        os.replace(str(json_temp), str(json_path))
+        temp_paths.remove(json_temp)
+        json_replaced = True
+        os.replace(str(md_temp), str(md_path))
+        temp_paths.remove(md_temp)
+    except Exception as exc:
+        replacement_target = "Markdown" if json_replaced else "JSON"
+        restoration_errors = _restore_report_pair(target_dir, archive_paths)
+        for temp_path in temp_paths:
+            temp_path.unlink(missing_ok=True)
+        if restoration_errors:
+            raise RuntimeError(
+                f"P3 {replacement_target} report replacement failed: {exc}. "
+                f"Previous report pair restoration was unsuccessful: {'; '.join(restoration_errors)}"
+            ) from exc
+        raise RuntimeError(
+            f"P3 {replacement_target} report replacement failed: {exc}. "
+            "The previous report pair was restored."
+        ) from exc
+    finally:
+        for temp_path in temp_paths:
+            temp_path.unlink(missing_ok=True)
+
+    return str(json_path), str(md_path)
+
+
+def run_p3_evaluation(
+    write_reports: bool = False,
+    reports_dir: Optional[Union[str, Path]] = None,
+) -> Dict[str, Any]:
     ps2_res = evaluate_ps2_independent()
     ps4_res = evaluate_ps4_unseen_and_adaptation()
     compat_res = evaluate_dataset_compatibility()
@@ -416,41 +658,21 @@ def run_p3_evaluation() -> Dict[str, Any]:
         ],
     }
 
-    reports_dir = PROJECT_ROOT / "reports"
-    reports_dir.mkdir(parents=True, exist_ok=True)
-    json_path = reports_dir / "p3_evaluation.json"
-    md_path = reports_dir / "p3_evaluation.md"
-
-    json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    md_lines = [
-        "# P3 Independent Evaluation & Generalisation Report",
-        "",
-        "## 1. PS-2 Independent Generalisation",
-        f"- **72-Claim Challenge Accuracy**: {ps2_res['accuracy']*100:.2f}% ({ps2_res['correct_cases']}/{ps2_res['total_cases']})",
-        f"- **Macro F1**: {ps2_res['macro_f1']:.4f}",
-        f"- **Supported Claim FPR**: {ps2_res['supported_claim_fpr']*100:.2f}% | **Contradicted Recall**: {ps2_res['contradicted_recall']:.4f}",
-        f"- **Heuristic Calibration**: Brier={ps2_res['heuristic_calibration']['brier_score']} | ECE={ps2_res['heuristic_calibration']['ece']} (*{ps2_res['calibration_note']}*)",
-        f"- **P3 Edge-Case Suite**: {ps2_res['edge_case_suite']['passed']}/{ps2_res['edge_case_suite']['total']} passed",
-        f"- **Latency (ms)**: mean={ps2_res['latency_ms']['mean']} | p50={ps2_res['latency_ms']['p50']} | p95={ps2_res['latency_ms']['p95']}",
-        "",
-        "## 2. PS-4 Unseen Generalisation & Adaptive Path",
-        f"- **Production 12-Topic DAG Valid**: {ps4_res['production_curriculum_dag_valid']}",
-        f"- **Unseen Math DAG Valid**: {ps4_res['path_validity']} | **Prerequisite Order Correct**: {ps4_res['prerequisite_correctness']}",
-        f"- **Reinforcement & Acceleration Roles**: {ps4_res['reinforcement_and_acceleration_correct']}",
-        f"- **Engagement-Aware Improvement**: {ps4_res['engagement_aware_improvement']}",
-        f"- **Post-Assessment Adaptation**: {ps4_res['post_assessment_adaptation_correct']}",
-        f"- **Unseen P@5 / R@5 / NDCG@5 / Coverage**: {ps4_res['unseen_precision_at_5']} / {ps4_res['unseen_recall_at_5']} / {ps4_res['unseen_ndcg_at_5']} / {ps4_res['unseen_weak_topic_coverage']}",
-        "",
-        "## 3. Compatibility & Resource Footprint",
-        f"- **Cycle Detection**: {compat_res['cycle_detection_works']} | **Invalid Dependency Detection**: {compat_res['invalid_dependency_detection_works']}",
-        f"- **Process RSS**: {compat_res['measured_process_rss_mb']} MB",
-    ]
-    md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    if write_reports:
+        save_p3_reports(report, reports_dir=reports_dir)
     return report
 
 
 if __name__ == "__main__":
-    res = run_p3_evaluation()
+    parser = argparse.ArgumentParser(description="Run the P3 independent generalisation evaluation.")
+    parser.add_argument(
+        "--write-reports",
+        action="store_true",
+        help="Explicitly update P3 reports; existing reports are copied to reports/history first.",
+    )
+    parser.add_argument("--reports-dir", default=None, help="Optional report output directory.")
+    args = parser.parse_args()
+    res = run_p3_evaluation(write_reports=args.write_reports, reports_dir=args.reports_dir)
     print(json.dumps({
         "ps2_accuracy": res["ps2_independent_evaluation"]["accuracy"],
         "ps2_macro_f1": res["ps2_independent_evaluation"]["macro_f1"],

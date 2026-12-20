@@ -2,6 +2,8 @@
 
 ## 1. Required Environment Variables
 
+Production startup is fail-closed. Set `TRUSTLEARN_PRODUCTION=true`, a real `TRUSTLEARN_DOMAIN`, explicit HTTPS `TRUSTLEARN_CORS_ORIGINS`, `TRUSTLEARN_ALLOWED_HOSTS`, `TRUSTLEARN_COOKIE_SECURE=true`, and a high-entropy service token only if external integration is enabled. Wildcard CORS, HTTP production origins, placeholder domains, and placeholder service secrets cause startup failure.
+
 Copy `.env.production.example` to `.env` and set real domain and secret values before starting production services (never commit `.env` or use localhost defaults in production):
 
 - `TRUSTLEARN_DOMAIN=your-trustlearn-domain.example`
@@ -71,6 +73,8 @@ Copy backups off the Docker volume to host/off-site storage regularly (`docker c
 Because TrustLearn runs SQLite in `WAL` mode (`PRAGMA journal_mode = WAL;`), **always stop the backend container and remove stale `trustlearn.db-wal` and `trustlearn.db-shm` sidecar files before restoring**; otherwise SQLite may replay old WAL frames over the restored database.
 
 Use `scripts/restore_db.py` (which verifies `PRAGMA integrity_check`, `PRAGMA foreign_key_check`, deletes stale `-wal`/`-shm` files, copies the backup, and re-verifies):
+
+Before replacement, the restore utility creates a timestamped `.pre_restore_*.db` rollback copy of an existing target database. Backups use microsecond timestamps and never silently overwrite a prior backup file. External/off-site copies and encrypted backup storage remain operator responsibilities.
 
 ```bash
 # 1. Stop API container (leave volume intact)

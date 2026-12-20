@@ -201,8 +201,58 @@ def test_production_compose_and_caddy_hardening() -> None:
     assert "TRUSTLEARN_COOKIE_SECURE=true" in prod_compose
     assert "TRUSTLEARN_ENABLE_DOCS=false" in prod_compose
     assert "TRUSTLEARN_TRUST_PROXY_HEADERS=true" in prod_compose
+    assert "TRUSTLEARN_PRODUCTION=true" in prod_compose
+    assert "TRUSTLEARN_DOMAIN=${TRUSTLEARN_DOMAIN:?Set TRUSTLEARN_DOMAIN in .env}" in prod_compose
     assert "caddy:2-alpine" in prod_compose
     assert "reverse_proxy api:8000" in caddyfile
+
+
+def test_production_config_rejects_insecure_values(monkeypatch: pytest.MonkeyPatch) -> None:
+    from backend.main import validate_production_security_config
+
+    monkeypatch.setenv("TRUSTLEARN_PRODUCTION", "true")
+    monkeypatch.setenv("TRUSTLEARN_COOKIE_SECURE", "true")
+    monkeypatch.setenv("TRUSTLEARN_DOMAIN", "trustlearn.example.edu")
+    monkeypatch.setenv("TRUSTLEARN_ALLOWED_HOSTS", "trustlearn.example.edu")
+    monkeypatch.setenv("TRUSTLEARN_CORS_ORIGINS", "https://trustlearn.example.edu")
+
+    with pytest.raises(RuntimeError, match="TRUSTLEARN_DOMAIN"):
+        validate_production_security_config()
+
+    monkeypatch.setenv("TRUSTLEARN_DOMAIN", "trustlearn.example.org")
+    monkeypatch.setenv("TRUSTLEARN_CORS_ORIGINS", "*")
+    with pytest.raises(RuntimeError, match="Wildcard CORS"):
+        validate_production_security_config()
+
+    monkeypatch.setenv("TRUSTLEARN_CORS_ORIGINS", "http://trustlearn.example.org")
+    with pytest.raises(RuntimeError, match="HTTPS"):
+        validate_production_security_config()
+
+    monkeypatch.setenv("TRUSTLEARN_CORS_ORIGINS", "https://trustlearn.example.org")
+    monkeypatch.setenv("TRUSTLEARN_SERVICE_TOKEN", "replace-with-high-entropy-secret")
+    with pytest.raises(RuntimeError, match="placeholder"):
+        validate_production_security_config()
+
+
+def test_security_headers_are_added_to_api_responses() -> None:
+    client = TestClient(app)
+    response = client.get("/api/v1/health")
+    assert response.status_code == 200
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert response.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
+    assert "camera=" in response.headers["Permissions-Policy"]
+
+
+def test_backup_filename_never_silently_overwrites(tmp_path: Path) -> None:
+    db_file = tmp_path / "source.db"
+    seed_database(db_path=db_file, strict=True)
+    backup_dir = tmp_path / "backups"
+    first = create_backup(db_file, backup_dir)
+    second = create_backup(db_file, backup_dir)
+    assert first != second
+    assert first.exists()
+    assert second.exists()
 
 
 def test_sqlite_online_backup_and_restore_integrity(tmp_path: Path) -> None:

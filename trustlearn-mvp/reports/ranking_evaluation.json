@@ -25,17 +25,17 @@
   },
   "ranking_quality_limitations": "Independent held-out human relevance judgments for M7 (P@5, R@5, NDCG@10) are not present in learning_content.csv (which has no claims column or independent relevance labels); no synthetic relevance labels are fabricated here. Synthetic weakness-derived IR diagnostics for PS-4 alone are reported with circularity disclosures in scripts/eval_ps4.py.",
   "latency_profile": {
-    "mean_ms": 948.9,
-    "median_ms": 932.2,
-    "p95_ms": 1296.04,
-    "max_ms": 1385.18
+    "mean_ms": 1379.8,
+    "median_ms": 1383.81,
+    "p95_ms": 1722.09,
+    "max_ms": 1730.23
   },
   "student_summaries": [
     {
       "student_id": "STU_001",
       "top1_content_id": "CNT_001",
       "top1_status": "READY",
-      "top1_ranking_score": 0.9597,
+      "top1_ranking_score": 0.9607,
       "ready_count": 5,
       "contradicted_ranks": [
         11
@@ -65,7 +65,7 @@
       "student_id": "STU_004",
       "top1_content_id": "CNT_001",
       "top1_status": "READY",
-      "top1_ranking_score": 0.9597,
+      "top1_ranking_score": 0.9607,
       "ready_count": 5,
       "contradicted_ranks": [
         11
@@ -75,7 +75,7 @@
       "student_id": "STU_005",
       "top1_content_id": "CNT_001",
       "top1_status": "READY",
-      "top1_ranking_score": 0.9223,
+      "top1_ranking_score": 0.9233,
       "ready_count": 6,
       "contradicted_ranks": [
         11
@@ -135,7 +135,7 @@
       "student_id": "STU_011",
       "top1_content_id": "CNT_001",
       "top1_status": "READY",
-      "top1_ranking_score": 0.9597,
+      "top1_ranking_score": 0.9607,
       "ready_count": 5,
       "contradicted_ranks": [
         11
@@ -145,7 +145,7 @@
       "student_id": "STU_012",
       "top1_content_id": "CNT_001",
       "top1_status": "READY",
-      "top1_ranking_score": 0.9472,
+      "top1_ranking_score": 0.9483,
       "ready_count": 7,
       "contradicted_ranks": [
         11
@@ -223,9 +223,9 @@
     },
     {
       "student_id": "STU_020",
-      "top1_content_id": "CNT_003",
+      "top1_content_id": "CNT_001",
       "top1_status": "READY",
-      "top1_ranking_score": 0.88,
+      "top1_ranking_score": 0.8807,
       "ready_count": 7,
       "contradicted_ranks": [
         11
@@ -245,7 +245,7 @@
       "student_id": "STU_022",
       "top1_content_id": "CNT_001",
       "top1_status": "READY",
-      "top1_ranking_score": 0.9848,
+      "top1_ranking_score": 0.9858,
       "ready_count": 2,
       "contradicted_ranks": [
         11
@@ -265,7 +265,7 @@
       "student_id": "STU_024",
       "top1_content_id": "CNT_005",
       "top1_status": "READY",
-      "top1_ranking_score": 0.9153,
+      "top1_ranking_score": 0.9163,
       "ready_count": 3,
       "contradicted_ranks": [
         11
@@ -275,7 +275,7 @@
       "student_id": "STU_025",
       "top1_content_id": "CNT_001",
       "top1_status": "READY",
-      "top1_ranking_score": 0.9597,
+      "top1_ranking_score": 0.9607,
       "ready_count": 5,
       "contradicted_ranks": [
         11
@@ -305,7 +305,7 @@
       "student_id": "STU_028",
       "top1_content_id": "CNT_001",
       "top1_status": "READY",
-      "top1_ranking_score": 0.8735,
+      "top1_ranking_score": 0.8745,
       "ready_count": 1,
       "contradicted_ranks": [
         11

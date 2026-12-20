@@ -41,6 +41,42 @@ def _authenticated_admin_session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 class TestPersonalizationService:
     """Service-level unit tests for PersonalizationService."""
 
+    def test_malformed_duplicate_and_unknown_topic_candidates_are_excluded(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        valid = {
+            "content_id": "CNT_VALID",
+            "title": "Valid Arrays Resource",
+            "topic_id": "TOPIC_001",
+            "content_type": "article",
+            "difficulty": "beginner",
+            "estimated_minutes": "15",
+            "description": "Valid arrays introduction.",
+            "learning_objective": "Understand arrays.",
+            "source_type": "synthetic",
+            "source_name": "TrustLearn",
+            "source_url": "",
+            "synthetic": "true",
+        }
+        duplicate = dict(valid)
+        malformed = {
+            "content_id": "",
+            "topic_id": "TOPIC_001",
+            "title": "Malformed",
+        }
+        unknown_topic = dict(valid)
+        unknown_topic["content_id"] = "CNT_UNKNOWN"
+        unknown_topic["topic_id"] = "TOPIC_DOES_NOT_EXIST"
+
+        monkeypatch.setattr(
+            "backend.services.personalization_service.list_content",
+            lambda **_kwargs: (4, [valid, duplicate, malformed, unknown_topic]),
+        )
+        response = service.get_recommendations(student_id="STU_001", top_k=5)
+
+        assert response.total_candidates_evaluated == 1
+        assert [item.content_id for item in response.recommendations] == ["CNT_VALID"]
+
     def test_valid_student_recommendations(self) -> None:
         response = service.get_recommendations(student_id="STU_001", top_k=5)
         

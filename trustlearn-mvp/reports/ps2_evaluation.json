@@ -19,8 +19,8 @@
     "substantive_top1_match_rate_no_topic": 0.96,
     "independent_substantive_evidence_relevance_rate_with_topic": 0.96,
     "independent_substantive_evidence_relevance_rate_no_topic": 1.0,
-    "mean_top1_relevance_substantive": 0.8407,
-    "mean_top1_relevance_insufficient": 0.333
+    "mean_top1_relevance_substantive": 0.8419,
+    "mean_top1_relevance_insufficient": 0.3331
   },
   "per_class_metrics": {
     "SUPPORTED": {
@@ -102,8 +102,8 @@
       "top1_match_rate_no_topic": 0.875,
       "substantive_cases": 27,
       "substantive_top1_match_rate_no_topic": 0.963,
-      "mean_top1_relevance_substantive": 0.8786,
-      "mean_top1_relevance_insufficient": 0.5247
+      "mean_top1_relevance_substantive": 0.88,
+      "mean_top1_relevance_insufficient": 0.5253
     },
     "per_class_metrics": {
       "SUPPORTED": {
@@ -173,20 +173,20 @@
       "gold_spans_total": 25,
       "predicted_spans_total": 25,
       "exact_offset_match": {
-        "true_positives": 21,
-        "false_positives": 4,
-        "false_negatives": 4,
-        "precision": 0.84,
-        "recall": 0.84,
-        "f1_score": 0.84
+        "true_positives": 25,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0
       },
       "exact_offset_and_label_match": {
-        "true_positives": 21,
-        "false_positives": 4,
-        "false_negatives": 4,
-        "precision": 0.84,
-        "recall": 0.84,
-        "f1_score": 0.84
+        "true_positives": 25,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0
       }
     },
     "per_category_accuracy": {
@@ -238,8 +238,8 @@
   },
   "calibration_metrics": {
     "count": 20,
-    "brier_score": 0.0513,
-    "ece": 0.1636,
+    "brier_score": 0.0514,
+    "ece": 0.1641,
     "note": "Evaluated over SUPPORTED (y=1) vs CONTRADICTED (y=0) claims using reliability_score/100."
   },
   "p2_capabilities_evaluation": {
@@ -298,7 +298,7 @@
   },
   "descriptive_statistics": {
     "reliability_score": {
-      "mean": 65.1767,
+      "mean": 65.1467,
       "min": 30.0,
       "max": 99.7,
       "median": 68.35
@@ -312,8 +312,8 @@
     "confidence": {
       "mean": 0.7495,
       "min": 0.075,
-      "max": 0.997,
-      "median": 0.8572
+      "max": 0.9972,
+      "median": 0.8571
     },
     "factual_consistency": {
       "mean": 0.4933,
@@ -330,16 +330,16 @@
   },
   "hallucination_probability_disclaimer": "hallucination_probability represents a transparent system-estimated hallucination risk score, NOT a statistically calibrated probability.",
   "latency_profile": {
-    "mean_ms": 42.48,
-    "min_ms": 31.61,
-    "max_ms": 62.19,
-    "p50_ms": 42.14,
-    "p95_ms": 51.59,
-    "p95_seconds": 0.05159,
-    "p99_ms": 62.19,
+    "mean_ms": 37.59,
+    "min_ms": 30.35,
+    "max_ms": 68.57,
+    "p50_ms": 34.66,
+    "p95_ms": 47.12,
+    "p95_seconds": 0.04712,
+    "p99_ms": 68.57,
     "official_requirement": "< 10.0 seconds",
     "requirement_satisfied": true,
-    "latency_compliance_note": "p95 latency is 51.59 ms (0.05159 seconds), which easily satisfies the official PS-2 requirement of < 10.0 seconds."
+    "latency_compliance_note": "p95 latency is 47.12 ms (0.04712 seconds), which easily satisfies the official PS-2 requirement of < 10.0 seconds."
   },
   "error_analysis": {
     "total_errors": 1,

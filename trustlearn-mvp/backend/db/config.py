@@ -10,7 +10,20 @@ DATASETS_DIR_ENV_VAR: str = "DATASETS_DIR"
 DATASETS_DIR: Path = DEFAULT_DATASETS_DIR
 DEFAULT_DB_PATH: Path = PROJECT_ROOT / "data" / "trustlearn.db"
 DB_PATH_ENV_VAR: str = "TRUSTLEARN_DB_PATH"
-SCHEMA_VERSION: int = 7
+SCHEMA_VERSION: int = 10
+
+REVISION_RETENTION_DAYS_ENV_VAR: str = "TRUSTLEARN_REVISION_RETENTION_DAYS"
+DEFAULT_REVISION_RETENTION_DAYS: int = 30
+
+
+def get_revision_retention_days() -> int:
+    """Return the configurable revision-chain retention period, with a safe default."""
+    raw = os.getenv(REVISION_RETENTION_DAYS_ENV_VAR, str(DEFAULT_REVISION_RETENTION_DAYS)).strip()
+    try:
+        days = int(raw)
+    except (TypeError, ValueError):
+        return DEFAULT_REVISION_RETENTION_DAYS
+    return max(1, min(days, 3650))
 
 
 def get_datasets_dir(datasets_dir: Optional[Union[str, Path]] = None) -> Path:

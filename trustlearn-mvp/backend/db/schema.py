@@ -1,9 +1,12 @@
 """Versioned, repeatable SQLite schema initialization and migrations."""
 
+from datetime import datetime, timedelta, timezone
+import hashlib
 from pathlib import Path
+import secrets
 from typing import Dict, List, Optional, Tuple, Union
 
-from backend.db.config import SCHEMA_VERSION
+from backend.db.config import SCHEMA_VERSION, get_revision_retention_days
 from backend.db.connection import db_session
 
 SCHEMA_MIGRATIONS_TABLE_SQL = """
@@ -256,6 +259,68 @@ V7_STATEMENTS: List[str] = [
     "CREATE INDEX IF NOT EXISTS idx_tutor_messages_student_id ON tutor_messages(student_id, message_id);",
 ]
 
+V8_STATEMENTS: List[str] = [
+    """
+    CREATE TABLE IF NOT EXISTS verification_revisions (
+        revision_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        revision_uuid TEXT NOT NULL UNIQUE,
+        chain_id TEXT NOT NULL,
+        parent_revision_id TEXT,
+        original_response_text TEXT NOT NULL,
+        revised_response_text TEXT NOT NULL,
+        source_context TEXT,
+        original_result_json TEXT NOT NULL,
+        revised_result_json TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
+    );
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_verification_revisions_chain_id ON verification_revisions(chain_id, revision_id);",
+    "CREATE INDEX IF NOT EXISTS idx_verification_revisions_parent_revision_id ON verification_revisions(parent_revision_id);",
+]
+
+V9_STATEMENTS: List[str] = [
+    """
+    CREATE TABLE IF NOT EXISTS verification_revision_chains (
+        chain_id TEXT PRIMARY KEY,
+        owner_token_hash TEXT NOT NULL UNIQUE,
+        created_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL
+    );
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_verification_revision_chains_expires_at ON verification_revision_chains(expires_at);",
+]
+
+V10_STATEMENTS: List[str] = [
+    """
+    CREATE TABLE IF NOT EXISTS student_goals (
+        goal_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT NOT NULL,
+        topic_id TEXT NOT NULL,
+        target_score REAL NOT NULL CHECK (target_score >= 0.0 AND target_score <= 100.0),
+        status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed', 'cancelled')),
+        created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        updated_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
+        FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE RESTRICT,
+        UNIQUE (student_id, topic_id)
+    );
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_student_goals_student ON student_goals(student_id, status);",
+    """
+    CREATE TABLE IF NOT EXISTS recommendation_history (
+        recommendation_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id TEXT NOT NULL,
+        generated_at TEXT NOT NULL,
+        context_topic_id TEXT,
+        top_k INTEGER NOT NULL CHECK (top_k >= 1),
+        payload_json TEXT NOT NULL,
+        FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
+        FOREIGN KEY (context_topic_id) REFERENCES topics(topic_id) ON DELETE SET NULL
+    );
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_recommendation_history_student ON recommendation_history(student_id, recommendation_id);",
+]
+
 MIGRATIONS: Dict[int, Tuple[str, List[str]]] = {
     1: ("initial_trustlearn_schema", V1_STATEMENTS),
     2: ("add_progress_completed_at_and_indexes", V2_STATEMENTS),
@@ -264,6 +329,9 @@ MIGRATIONS: Dict[int, Tuple[str, List[str]]] = {
     5: ("add_questions_bank_table", V5_STATEMENTS),
     6: ("add_pre_delivery_verifications_table", V6_STATEMENTS),
     7: ("add_tutor_messages_table", V7_STATEMENTS),
+    8: ("add_verification_revisions_table", V8_STATEMENTS),
+    9: ("add_verification_revision_capabilities", V9_STATEMENTS),
+    10: ("add_ps4_goals_and_recommendation_history", V10_STATEMENTS),
 }
 
 
@@ -274,6 +342,7 @@ def init_db(db_path: Optional[Union[str, Path]] = None) -> int:
         rows = conn.execute("SELECT version FROM schema_migrations ORDER BY version ASC;").fetchall()
         applied_versions = {int(row["version"]) for row in rows}
 
+        migrated_new_revision_capabilities = False
         for version in sorted(MIGRATIONS.keys()):
             if version in applied_versions:
                 continue
@@ -284,6 +353,37 @@ def init_db(db_path: Optional[Union[str, Path]] = None) -> int:
                 "INSERT INTO schema_migrations (version, name) VALUES (?, ?);",
                 (version, name),
             )
+            if version == 9:
+                migrated_new_revision_capabilities = True
+
+        if migrated_new_revision_capabilities:
+            now = datetime.now(timezone.utc)
+            expires = now + timedelta(days=get_revision_retention_days())
+            chain_rows = conn.execute(
+                """
+                SELECT DISTINCT chain_id
+                FROM verification_revisions
+                WHERE chain_id IS NOT NULL;
+                """
+            ).fetchall()
+            for chain_row in chain_rows:
+                chain_id = str(chain_row["chain_id"])
+                legacy_token = secrets.token_urlsafe(32)
+                legacy_hash = hashlib.sha256(legacy_token.encode("utf-8")).hexdigest()
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO verification_revision_chains (
+                        chain_id, owner_token_hash, created_at, expires_at
+                    )
+                    VALUES (?, ?, ?, ?);
+                    """,
+                    (
+                        chain_id,
+                        legacy_hash,
+                        now.isoformat(timespec="seconds"),
+                        expires.isoformat(timespec="seconds"),
+                    ),
+                )
 
         row = conn.execute("SELECT COALESCE(MAX(version), 0) AS max_ver FROM schema_migrations;").fetchone()
         return int(row["max_ver"]) if row else SCHEMA_VERSION

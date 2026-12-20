@@ -107,6 +107,30 @@ def get_all_engagement_logs() -> List[Dict[str, str]]:
         return []
 
 
+def get_all_relevance_labels() -> List[Dict[str, str]]:
+    """Load optional independent relevance judgments if an evaluator supplied them.
+
+    Supports canonical and common external names. This function is intentionally
+    separate from the development weakness-derived labels in scripts/eval_ps4.py.
+    """
+    try:
+        rows = load_csv_data(
+            "independent_relevance_labels.csv",
+            fallback_filenames=["relevance_labels.csv", "held_out_relevance.csv"],
+        )
+    except FileNotFoundError:
+        return []
+    return _normalize_row_keys(
+        rows,
+        {
+            "student_id": "user_id",
+            "content_id": "item_id",
+            "topic_id": "topic",
+            "relevance": "label",
+        },
+    )
+
+
 def get_all_evidence() -> List[Dict[str, str]]:
     """Retrieve all ground-truth evidence records from evidence.csv."""
     rows = load_csv_data("evidence.csv", fallback_filenames=["reference_evidence.csv"])

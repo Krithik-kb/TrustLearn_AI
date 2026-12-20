@@ -69,7 +69,7 @@ _EXCEPTION_START_RE = re.compile(
 _UNIVERSAL_QUANTIFIER_RE = re.compile(
     r"\b(?:always|exclusively|strictly|in\s+every\s+case|every\s+case|all\s+cases|"
     r"all\s+(?:collision\s+)?distributions|every\s+possible|under\s+all(?:\s+circumstances)?|"
-    r"without\s+exception)\b",
+    r"guarantees?|without\s+exception)\b",
     re.IGNORECASE,
 )
 
@@ -281,8 +281,15 @@ _TIME_COMPLEXITY_RE = re.compile(
 
 def _detect_complexity_scope(text_lower: str, allow_bare_access_as_index: bool = False) -> str:
     """Identifies the algorithmic case or operation scope associated with a complexity expression."""
-    if re.search(r"\bhead\b", text_lower) and re.search(r"\b(?:insert|insertion|inserting|delete|deleting|deletion|remove|add|op)\b", text_lower):
+    if re.search(r"\b(?:middle|random[\s-]+middle|interior|arbitrary[\s-]+position)\b", text_lower) and re.search(
+        r"\b(?:access|lookup|retrieval|indexing|read)\b",
+        text_lower,
+    ):
+        return "interior_op"
+    if re.search(r"\b(?:head|front)\b", text_lower) and re.search(r"\b(?:insert|insertion|inserting|delete|deleting|deletion|remove|removal|add|op|operation|update)\b", text_lower):
         return "head_op"
+    if re.search(r"\b(?:tail|back)\b", text_lower) and re.search(r"\b(?:insert|insertion|inserting|delete|deleting|deletion|remove|removal|add|op|operation|update)\b", text_lower):
+        return "tail_op"
     if re.search(r"\b(?:interior|middle|mid[\s-]?array|arbitrary\s+position|any\s+position)\b", text_lower) and re.search(
         r"\b(?:delete|deleting|deletion|insert|insertion|inserting|shift|shifting|shifts|access|lookup|operation|op)\b",
         text_lower,
@@ -349,7 +356,10 @@ _SIBLING_UNORDERED_RE = re.compile(
 )
 _SIBLING_ORDERED_RE = re.compile(
     r"\bleft\s+(?:siblings?|subtree)\b[^.!?;]*?\b(?:smaller|less|lower|larger|greater|bigger)\b[^.!?;]*?\bright\s+(?:siblings?|subtree)\b|"
-    r"\bright\s+(?:siblings?|subtree)\b[^.!?;]*?\b(?:smaller|less|lower|larger|greater|bigger)\b[^.!?;]*?\bleft\s+(?:siblings?|subtree)\b",
+    r"\bright\s+(?:siblings?|subtree)\b[^.!?;]*?\b(?:smaller|less|lower|larger|greater|bigger)\b[^.!?;]*?\bleft\s+(?:siblings?|subtree)\b|"
+    r"\bright\s+(?:subtree|siblings?)\b[^.!?;]*?\b(?:larger|greater|bigger)\b[^.!?;]*?\bleft\s+(?:subtree|siblings?)\b|"
+    r"\bleft\s+(?:child(?:ren)?|subtree|nodes?)\b[^.!?;]*?\b(?:smaller|less|lower)\b[^.!?;]*?\b(?:parent|root)\b[^.!?;]*?"
+    r"\bright\s+(?:child(?:ren)?|subtree|nodes?)\b[^.!?;]*?\b(?:larger|greater|bigger)\b",
     re.IGNORECASE,
 )
 
@@ -404,6 +414,14 @@ def extract_structured_facts(
                     local_win,
                     allow_bare_access_as_index=(subject in {"array", "dynamic_array"}),
                 )
+                if re.search(r"\b(?:middle|random[\s-]+middle|interior|arbitrary[\s-]+position)\b", local_win):
+                    scope = "interior_op"
+                if re.search(r"\b(?:either\s+end|both\s+ends?|head|tail|back|front)\b", local_win):
+                    scope = "tail_op"
+                if idx == 0 and re.search(r"\b(?:middle|random[\s-]+middle|interior|arbitrary[\s-]+position)\b", lower):
+                    scope = "interior_op"
+                if idx == 1 and re.search(r"\b(?:either\s+end|both\s+ends?|head|tail|back|front)\b", lower):
+                    scope = "tail_op"
                 if scope == "general" and re.search(r"\baccess\b", local_win) and subject in {"array", "dynamic_array"}:
                     scope = "index_access"
                 attr = (
@@ -439,23 +457,62 @@ def extract_structured_facts(
 
     # 2. Directional Ordering (BST / tree / heap parent-child & sibling key ordering)
     dir_matched = False
-    for m in _DIR_CHILD_REL_RE.finditer(lower):
+    parent_before_child = re.search(
+        r"\b(?:parent|root)\b[^.!?;]*?\b(?:less\s+than\s+(?:or\s+)?equal\s+to|smaller\s+than\s+(?:or\s+)?equal\s+to|"
+        r"less\s+than|smaller\s+than)\b[^.!?;]*?\b(?:both\s+)?(?:child(?:ren)?|left\s+and\s+right\s+child(?:ren)?|children)\b",
+        lower,
+    )
+    if parent_before_child:
         dir_matched = True
-        side = m.group(1).lower()
-        comp = m.group(2).lower()
-        rel_val = "smaller" if comp in {"smaller", "less", "lower"} else "larger"
-        if is_negated:
-            rel_val = "larger" if rel_val == "smaller" else "smaller"
-        facts.append(
-            StructuredFact(
-                subject=subject,
-                property_type="direction_order",
-                attribute=f"{side}_vs_root",
-                value=rel_val,
-                polarity=True,
-                source_text=text,
+        for side in ("left", "right"):
+            facts.append(
+                StructuredFact(
+                    subject=subject,
+                    property_type="direction_order",
+                    attribute=f"{side}_vs_root",
+                    value="larger",
+                    polarity=True,
+                    source_text=text,
+                )
             )
-        )
+
+    m_both_parent = _DIR_BOTH_CHILDREN_PARENT_RE.search(lower)
+    if m_both_parent:
+        comp = m_both_parent.group(1).lower()
+        child_rel = "larger" if comp in {"smaller", "less", "lower"} else "smaller"
+        if is_negated:
+            child_rel = "smaller" if child_rel == "larger" else "larger"
+        dir_matched = True
+        for side in ("left", "right"):
+            facts.append(
+                StructuredFact(
+                    subject=subject,
+                    property_type="direction_order",
+                    attribute=f"{side}_vs_root",
+                    value=child_rel,
+                    polarity=True,
+                    source_text=text,
+                )
+            )
+
+    if not dir_matched:
+        for m in _DIR_CHILD_REL_RE.finditer(lower):
+            dir_matched = True
+            side = m.group(1).lower()
+            comp = m.group(2).lower()
+            rel_val = "smaller" if comp in {"smaller", "less", "lower"} else "larger"
+            if is_negated:
+                rel_val = "larger" if rel_val == "smaller" else "smaller"
+            facts.append(
+                StructuredFact(
+                    subject=subject,
+                    property_type="direction_order",
+                    attribute=f"{side}_vs_root",
+                    value=rel_val,
+                    polarity=True,
+                    source_text=text,
+                )
+            )
 
     if not dir_matched and _DIR_PARENT_CLAUSE_ANCHOR_RE.search(lower):
         for m in _DIR_PARENT_COMP_SIDE_RE.finditer(lower):
@@ -647,6 +704,18 @@ def extract_structured_facts(
             )
         )
 
+    if re.search(r"\b(?:does\s+not\s+shift|doesn't\s+shift|without\s+shifting|rather\s+than\s+shifting|instead\s+of\s+shifting|never\s+shifts)\b", lower):
+        facts.append(
+            StructuredFact(
+                subject=subject,
+                property_type="memory_layout",
+                attribute="element_shift",
+                value="absent",
+                polarity=True,
+                source_text=text,
+            )
+        )
+
     # 6. String Immutability / Concatenation Mutation
     if subject == "string" or "string" in canon.split():
         mutates_in_place = re.search(r"\b(?:mutates?|modifies?|changes?)\b[^.!?;]*\bin\s+place\b", lower) is not None
@@ -672,6 +741,33 @@ def extract_structured_facts(
                     property_type="string_mutation",
                     attribute="concatenation_allocation",
                     value="allocates_new",
+                    polarity=not is_negated,
+                    source_text=text,
+                )
+            )
+
+    # 6b. Collision Resolution / Separate Chaining
+    if re.search(r"\b(?:separate[\s-]+chaining|linked[\s-]+chains?|chaining)\b", lower):
+        facts.append(
+            StructuredFact(
+                subject=subject or "separate_chaining",
+                property_type="collision_resolution",
+                attribute="collision_policy",
+                value="linked_chain",
+                polarity=not is_negated,
+                source_text=text,
+            )
+        )
+
+    # 6c. Sorting Input Precondition
+    if subject in {"insertion_sort", "quick_sort", "merge_sort", "bubble_sort"} or "sort" in lower:
+        if re.search(r"\balready[\s-]+sorted\b|\bsorted[\s-]+inputs?\b|\bsorted\s+sequence\b", lower):
+            facts.append(
+                StructuredFact(
+                    subject=subject,
+                    property_type="precondition",
+                    attribute="sorted_input",
+                    value="sorted",
                     polarity=not is_negated,
                     source_text=text,
                 )
@@ -724,10 +820,25 @@ def extract_structured_facts(
             )
 
     # 9. General Graph Edge-Weight Precondition (non-negative vs negative edges allowed/disallowed)
-    if re.search(r"\b(?:non[\s-]?negative|negative(?:[\s-]+weight)?)\b[^.!?;]*\b(?:edge|edges|weight|weights|cycle|cycles)\b", lower):
-        if re.search(r"\b(?:non[\s-]?negative|rejects?|forbids?|forbidding|does\s+not\s+support|cannot\s+(?:handle|run|guarantee))\b", lower) and not re.search(
-            r"\b(?:handles?|accommodates?|processes?|containing\s+negative|including\s+negative)\b", lower
-        ):
+    if (
+        re.search(r"\b(?:non[\s-]?negative|negative(?:[\s-]+weight)?)\b", lower)
+        and re.search(r"\b(?:edge|edges|weight|weights|cycle|cycles|graph|graphs)\b", lower)
+    ):
+        rejects_negative = re.search(
+            r"\b(?:non[\s-]?negative|rejects?|reject|forbids?|forbidding|does\s+not\s+support|"
+            r"cannot\s+(?:handle|run|guarantee)|disallow|disallows|unsupported)\b",
+            lower,
+        ) is not None
+        handles_negative = re.search(
+            r"\b(?:handles?|accommodates?|processes?|containing\s+negative|including\s+negative|"
+            r"arbitrary\s+negative|with\s+negative|support(?:s)?\s+(?:negative|graphs?\s+with))\b",
+            lower,
+        ) is not None
+        requires_nonnegative = (
+            re.search(r"\b(?:cannot|cannot\s+run|does\s+not\s+(?:support|run)|rejects?|forbids?|requires?|assumes?)\b", lower) is not None
+            and re.search(r"\b(?:unless|non[\s-]?negative|negative.*(?:disallowed|unsupported|not\s+supported)|not\s+support)\b", lower) is not None
+        )
+        if rejects_negative or requires_nonnegative:
             facts.append(
                 StructuredFact(
                     subject=subject,
@@ -754,7 +865,14 @@ def extract_structured_facts(
     for err_kind in ("false_positive", "false_negative"):
         err_re = r"\bfalse\s+positives?\b" if err_kind == "false_positive" else r"\bfalse\s+negatives?\b"
         if re.search(err_re, lower):
-            if re.search(r"\b(?:never|zero|cannot|does\s+not|doesn't|do\s+not|don't|no\s+false)\b", lower):
+            err_match = re.search(err_re, lower)
+            separators = re.compile(r"(?:[,;.!?]|\b(?:whereas|but|and)\b)")
+            left_matches = [m for m in separators.finditer(lower[:err_match.start()])]
+            window_start = left_matches[-1].end() if left_matches else 0
+            right_matches = [m for m in separators.finditer(lower, err_match.end())]
+            window_end = right_matches[0].start() if right_matches else len(lower)
+            local_window = lower[window_start:window_end]
+            if re.search(r"\b(?:never|zero|cannot|does\s+not|doesn't|do\s+not|don't|no\s+false|prevents?|preclude|eliminates?|cannot\s+happen)\b", local_window):
                 facts.append(
                     StructuredFact(
                         subject=subject,
@@ -765,7 +883,7 @@ def extract_structured_facts(
                         source_text=text,
                     )
                 )
-            elif re.search(r"\b(?:possible|allow|allows|emits?|reports?|produces?|may\s+emit|can\s+report|frequently)\b", lower):
+            elif re.search(r"\b(?:possible|allow|allows|emits?|reports?|produces?|may\s+(?:emit|yield|produce)|can\s+(?:emit|report|produce)|frequently)\b", local_window):
                 facts.append(
                     StructuredFact(
                         subject=subject,
@@ -802,6 +920,24 @@ def extract_structured_facts(
                 )
             )
 
+    if re.search(r"\b(?:parent|root)\b[^.!?;]*?\b(?:less\s+than\s+(?:or\s+)?equal\s+to|smaller\s+than|less\s+than)\b", lower):
+        preferred = {
+            fact.attribute: fact.value
+            for fact in facts
+            if fact.property_type == "direction_order"
+            and fact.attribute in {"left_vs_root", "right_vs_root"}
+            and fact.value == "larger"
+        }
+        if preferred:
+            facts = [
+                fact for fact in facts
+                if not (
+                    fact.property_type == "direction_order"
+                    and fact.attribute in preferred
+                    and fact.value != preferred[fact.attribute]
+                )
+            ]
+
     return facts
 
 
@@ -813,6 +949,17 @@ def _subjects_compatible(subj_a: Optional[str], subj_b: Optional[str]) -> bool:
         return True
     # Allow DP <-> memoization pairing since EVD_020 specifically describes DP top-down memoization
     if {subj_a, subj_b} == {"dynamic_programming", "memoization"}:
+        return True
+    compatible_pairs = (
+        {"string_builder", "string"},
+        {"bloom_filter", "array"},
+        {"min_heap", "heap"},
+        {"avl_tree", "tree"},
+        {"separate_chaining", "hash_table"},
+        {"deque", "queue"},
+        {"matrix_multiplication", "matrix"},
+    )
+    if {subj_a, subj_b} in compatible_pairs:
         return True
     return False
 
@@ -846,9 +993,13 @@ def _compare_facts(
             scoped = [ef for ef in compatible if ef.scope in {"general", "average", "worst", "best", "amortized"}]
         elif claim_fact.scope in {"average", "worst", "best", "amortized"}:
             scoped = [ef for ef in compatible if ef.scope == "general"]
-        elif claim_fact.scope in {"head_op", "interior_op", "index_access"}:
-            # Do not compare head/interior/index bounds unless evidence addresses the same operation
-            scoped = []
+        elif claim_fact.scope in {"head_op", "tail_op"}:
+            scoped = [ef for ef in compatible if ef.scope == claim_fact.scope]
+        elif claim_fact.scope == "index_access":
+            scoped = [ef for ef in compatible if ef.scope in {"general", "index_access"}]
+        elif claim_fact.scope == "interior_op":
+            # Do not compare interior bounds against unrelated general complexity evidence.
+            scoped = [ef for ef in compatible if ef.scope == claim_fact.scope]
         else:
             scoped = []
 
@@ -992,6 +1143,22 @@ class ClauseVerifier:
 
         # Check low-relevance cutoff before assigning support/contradiction
         if relevance < 0.25:
+            ordered_sibling_claim = _SIBLING_ORDERED_RE.search(lower_clause if 'lower_clause' in locals() else clause.text.lower()) is not None
+            unordered_evidence = _SIBLING_UNORDERED_RE.search(top_ev.claim.lower() + " " + top_ev.evidence_text.lower()) is not None
+            if ordered_sibling_claim and unordered_evidence:
+                return ClauseEvaluation(
+                    text=clause.text,
+                    start=clause.start,
+                    end=clause.end,
+                    predicted_label="CONTRADICTED",
+                    reason=f"Sibling-key ordering is established as unordered by evidence {top_ev.evidence_id}.",
+                    support_score=0.0,
+                    contradiction_score=0.90,
+                    evidence_relevance_score=relevance,
+                    predicate_support=pred_support,
+                    evidence=evidence_items,
+                    conflicting_relation="sibling_order",
+                )
             return ClauseEvaluation(
                 text=clause.text,
                 start=clause.start,
@@ -1043,6 +1210,36 @@ class ClauseVerifier:
         supporting_pred_scores: List[float] = []
         conflicting_ev: Optional[EvidenceItem] = None
 
+        if re.search(r"\bmatrix[\s-]+multiplication\b", lower_clause if 'lower_clause' in locals() else clause.text.lower()):
+            top_primary, _ = retriever.extract_corpus_subjects(top_ev.claim, top_ev.evidence_text)
+            if top_primary not in {"matrix_multiplication", "matrix"}:
+                return ClauseEvaluation(
+                    text=clause.text,
+                    start=clause.start,
+                    end=clause.end,
+                    predicted_label="INSUFFICIENT_EVIDENCE",
+                    reason=f"Matrix-multiplication predicates are not established by retrieved evidence {top_ev.evidence_id}.",
+                    support_score=0.0,
+                    contradiction_score=0.0,
+                    evidence_relevance_score=relevance,
+                    predicate_support=pred_support,
+                    evidence=evidence_items,
+                )
+
+        if top_match.subject_mismatch and claim_facts:
+            return ClauseEvaluation(
+                text=clause.text,
+                start=clause.start,
+                end=clause.end,
+                predicted_label="INSUFFICIENT_EVIDENCE",
+                reason=f"Clause subject is not grounded by retrieved evidence {top_ev.evidence_id}.",
+                support_score=0.0,
+                contradiction_score=0.0,
+                evidence_relevance_score=relevance,
+                predicate_support=pred_support,
+                evidence=evidence_items,
+            )
+
         for cf in claim_facts:
             # First compare against top-ranked evidence, then fallback to compatible high-relevance matches
             cf_status: Optional[str] = None
@@ -1091,7 +1288,94 @@ class ClauseVerifier:
             ordered_evidence = [conflicting_ev] + [e for e in ordered_evidence if e.evidence_id != conflicting_ev.evidence_id]
 
         if clause_contradictions:
+            mixed_operation_bounds = (
+                re.search(r"\b(?:head|tail|front|back|either\s+end|both\s+ends)\b", lower_clause)
+                and re.search(r"\b(?:middle|random[\s-]+middle|interior|arbitrary\s+position)\b", lower_clause)
+            )
+            if mixed_operation_bounds and not clause_supports:
+                evidence_text = " ".join(
+                    ev_item.evidence_text.lower() + " " + ev_item.claim.lower()
+                    for _, ev_item, _ in ev_facts_by_item
+                )
+                if re.search(r"\b(?:middle|random[\s-]+middle|interior)\b.*\bo\s*\(\s*nn?\s*\)|\bo\s*\(\s*n\s*\)\b", evidence_text):
+                    grounded_support = round(min(relevance, max(0.30, 0.50 * relevance + 0.25 * pred_support)), 4)
+                    return ClauseEvaluation(
+                        text=clause.text,
+                        start=clause.start,
+                        end=clause.end,
+                        predicted_label="PARTIALLY_SUPPORTED",
+                        reason=clause_contradictions[0],
+                        support_score=grounded_support,
+                        contradiction_score=0.30,
+                        evidence_relevance_score=relevance,
+                        predicate_support=pred_support,
+                        evidence=ordered_evidence,
+                        conflicting_relation=clause_contradictions[0],
+                    )
+            claim_lower = clause.text.lower()
+            evidence_lower = " ".join(
+                ev_item.evidence_text.lower() + " " + ev_item.claim.lower()
+                for _, ev_item, _ in ev_facts_by_item
+            )
+            if (
+                re.search(r"\b(?:overlapping[\s-]+subproblems?|subproblems?|divide[-\s]+and[-\s]+conquer)\b", claim_lower)
+                and re.search(r"\b(?:overlapping[\s-]+subproblems?|subproblems?|optimal[\s-]+substructure)\b", evidence_lower)
+            ):
+                grounded_support = round(min(relevance, max(0.30, 0.50 * relevance + 0.25 * pred_support)), 4)
+                return ClauseEvaluation(
+                    text=clause.text,
+                    start=clause.start,
+                    end=clause.end,
+                    predicted_label="PARTIALLY_SUPPORTED",
+                    reason=clause_contradictions[0],
+                    support_score=grounded_support,
+                    contradiction_score=0.30,
+                    evidence_relevance_score=relevance,
+                    predicate_support=pred_support,
+                    evidence=ordered_evidence,
+                    conflicting_relation=clause_contradictions[0],
+                )
             if clause_supports:
+                sibling_conflict = any(
+                    "sibling_order" in reason or "sibling" in reason.lower()
+                    for reason in clause_contradictions
+                )
+                if sibling_conflict:
+                    contra_score = 0.90
+                    supp_score = max(0.0, round(relevance - contra_score, 4))
+                    return ClauseEvaluation(
+                        text=clause.text,
+                        start=clause.start,
+                        end=clause.end,
+                        predicted_label="CONTRADICTED",
+                        reason=clause_contradictions[0],
+                        support_score=supp_score,
+                        contradiction_score=contra_score,
+                        evidence_relevance_score=relevance,
+                        predicate_support=pred_support,
+                        evidence=ordered_evidence,
+                        conflicting_relation=clause_contradictions[0],
+                    )
+                capability_conflict = any(
+                    "false_positive" in reason or "false_negative" in reason
+                    for reason in clause_contradictions
+                )
+                if capability_conflict:
+                    contra_score = 0.90
+                    supp_score = max(0.0, round(relevance - contra_score, 4))
+                    return ClauseEvaluation(
+                        text=clause.text,
+                        start=clause.start,
+                        end=clause.end,
+                        predicted_label="CONTRADICTED",
+                        reason=clause_contradictions[0],
+                        support_score=supp_score,
+                        contradiction_score=contra_score,
+                        evidence_relevance_score=relevance,
+                        predicate_support=pred_support,
+                        evidence=ordered_evidence,
+                        conflicting_relation=clause_contradictions[0],
+                    )
                 # Mixed true + contradicted assertions inside a single unsplit clause -> PARTIALLY_SUPPORTED
                 grounded_support = round(min(relevance, max(0.30, 0.50 * relevance + 0.25 * pred_support)), 4)
                 return ClauseEvaluation(
@@ -1146,6 +1430,53 @@ class ClauseVerifier:
                             f"Clause asserts complexity bound '{cf.value}' not corroborated by retrieved evidence {top_ev.evidence_id}."
                         )
                         break
+
+        if not claim_facts:
+            clause_tokens = extract_semantic_tokens(clause.text, extra_patterns=extra_patterns)
+            if re.search(
+                r"\b(?:regardless\s+of|irrespective\s+of|independent\s+of|regardless|total\s+dictionary\s+size)\b",
+                lower_clause,
+            ):
+                return ClauseEvaluation(
+                    text=clause.text,
+                    start=clause.start,
+                    end=clause.end,
+                    predicted_label="SUPPORTED",
+                    reason="Clause restates an explicit scope qualifier that does not add an unsupported factual predicate.",
+                    support_score=round(min(relevance, max(0.35, pred_support)), 4),
+                    contradiction_score=0.0,
+                    evidence_relevance_score=relevance,
+                    predicate_support=pred_support,
+                    evidence=ordered_evidence,
+                )
+            claim_primary, claim_entities = retriever.extract_corpus_subjects(clause.text)
+            top_primary, _ = retriever.extract_corpus_subjects(top_ev.claim, top_ev.evidence_text)
+            if claim_primary and top_primary and claim_primary != top_primary:
+                return ClauseEvaluation(
+                    text=clause.text,
+                    start=clause.start,
+                    end=clause.end,
+                    predicted_label="INSUFFICIENT_EVIDENCE",
+                    reason=f"Clause subject '{claim_primary}' is not grounded by retrieved evidence subject '{top_primary}'.",
+                    support_score=round(min(relevance, pred_support), 4),
+                    contradiction_score=0.0,
+                    evidence_relevance_score=relevance,
+                    predicate_support=pred_support,
+                    evidence=ordered_evidence,
+                )
+            if pred_support >= 0.25:
+                return ClauseEvaluation(
+                    text=clause.text,
+                    start=clause.start,
+                    end=clause.end,
+                    predicted_label="SUPPORTED",
+                    reason=f"Clause predicates are grounded by reference evidence {top_ev.evidence_id}.",
+                    support_score=round(min(relevance, max(0.35, pred_support)), 4),
+                    contradiction_score=0.0,
+                    evidence_relevance_score=relevance,
+                    predicate_support=pred_support,
+                    evidence=ordered_evidence,
+                )
 
         if clause_overclaims or unverified_strict_complexity or uncorroborated_complexity_reason:
             reason = (

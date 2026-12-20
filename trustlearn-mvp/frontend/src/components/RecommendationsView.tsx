@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
-import type { RankingResponse, RankedResource } from '../types/api';
+import React, { useEffect, useState } from 'react';
+import type {
+  RecommendationHistoryResponseV1,
+  RankingResponse,
+  RankedResource,
+} from '../types/api';
+import { fetchRecommendationHistory } from '../services/api';
 import { ControlledComparison } from './ControlledComparison';
 import { TwoDimensionsMatrix } from './TwoDimensionsMatrix';
 import { ExplainabilityPanel } from './ExplainabilityPanel';
 
 interface RecommendationsViewProps {
+  studentId?: string;
   rankingData: RankingResponse | null;
   loading: boolean;
   error: string | null;
@@ -18,6 +24,7 @@ interface RecommendationsViewProps {
 }
 
 export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
+  studentId = '',
   rankingData,
   loading,
   error,
@@ -32,6 +39,34 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
   const [selectedFormat, setSelectedFormat] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'cards' | 'comparison' | 'matrix'>('cards');
   const [expandedCardIds, setExpandedCardIds] = useState<Record<string, boolean>>({});
+  const [history, setHistory] = useState<RecommendationHistoryResponseV1 | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!studentId) {
+      setHistory(null);
+      setHistoryError(null);
+      return;
+    }
+    let active = true;
+    setHistoryLoading(true);
+    setHistoryError(null);
+    void fetchRecommendationHistory(studentId, { limit: 5, offset: 0 })
+      .then((data) => {
+        if (active) setHistory(data);
+      })
+      .catch((err: unknown) => {
+        if (active) setHistory(null);
+        if (active) setHistoryError(err instanceof Error ? err.message : 'Unable to load recommendation history.');
+      })
+      .finally(() => {
+        if (active) setHistoryLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [studentId, rankingData]);
 
   const toggleExplainability = (contentId: string) => {
     const opening = !expandedCardIds[contentId];
@@ -165,6 +200,48 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
               </select>
             </div>
           )}
+          <section className="bg-light-surface rounded-xl border border-light-outline-variant p-gutter-md shadow-sm">
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <h4 className="text-sm font-extrabold text-slate-900">Recent Recommendation History</h4>
+              {studentId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHistoryLoading(true);
+                    setHistoryError(null);
+                    void fetchRecommendationHistory(studentId, { limit: 5, offset: 0 })
+                      .then(setHistory)
+                      .catch((err: unknown) => setHistoryError(err instanceof Error ? err.message : 'Unable to load history.'))
+                      .finally(() => setHistoryLoading(false));
+                  }}
+                  className="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-bold"
+                >
+                  Retry
+                </button>
+              )}
+            </div>
+            {historyLoading && <p className="text-xs text-slate-500">Loading recommendation history...</p>}
+            {!historyLoading && historyError && (
+              <p className="text-xs text-rose-700">{historyError}</p>
+            )}
+            {!historyLoading && !historyError && (!history || history.items.length === 0) && (
+              <p className="text-xs text-slate-500">No persisted recommendations yet.</p>
+            )}
+            {!historyLoading && !historyError && history && history.items.length > 0 && (
+              <div className="space-y-2">
+                {history.items.map((item) => (
+                  <div key={item.recommendation_id} className="p-3 rounded-lg border border-slate-100 bg-warm-cream/40">
+                    <p className="text-xs font-bold text-slate-800">
+                      {new Date(item.generated_at).toLocaleString()}
+                    </p>
+                    <p className="text-xs text-slate-600 mt-1">
+                      {item.recommendations.map((rec) => rec.title).join(' • ') || 'No items'}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
       </section>
 

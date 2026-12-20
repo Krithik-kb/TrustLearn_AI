@@ -11,6 +11,87 @@ from scripts.eval_ps4 import run_ps4_evaluation, save_ps4_reports
 class TestEvaluationHarnesses:
     """Test suite validating evaluation metrics, zero-division handling, and data leakage controls."""
 
+    def test_missing_engagement_logs_are_not_presented_as_observed_lift(self) -> None:
+        from backend.utils.dataset_loader import get_all_engagement_logs
+        from backend.utils.dataset_loader import get_all_students, get_all_learning_content
+        from backend.services.personalization_service import PersonalizationService
+        logs = get_all_engagement_logs()
+        assert logs == []
+
+        from scripts.eval_ps4 import evaluate_offline_engagement_replay
+        replay = evaluate_offline_engagement_replay(
+            p_service=PersonalizationService(),
+            students_map=get_all_students(),
+            all_contents=get_all_learning_content(),
+            engagement_logs=[],
+        )
+        assert replay["status"] == "PENDING_OFFICIAL_DATA"
+        assert replay["engagement_lift_vs_popularity"] is None
+        assert replay["engagement_lift_vs_random"] is None
+
+    def test_independent_relevance_labels_are_loaded_separately(
+        self,
+        tmp_path,
+        monkeypatch,
+    ) -> None:
+        from backend.db.config import DATASETS_DIR_ENV_VAR
+        from backend.utils.dataset_loader import get_all_relevance_labels
+
+        ds_dir = tmp_path / "labels"
+        ds_dir.mkdir()
+        (ds_dir / "relevance_labels.csv").write_text(
+            "student_id,content_id,topic_id,relevance\n"
+            "STU_001,CNT_001,TOPIC_001,2\n"
+            "STU_001,CNT_002,TOPIC_007,1\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setenv(DATASETS_DIR_ENV_VAR, str(ds_dir))
+
+        labels = get_all_relevance_labels()
+        assert len(labels) == 2
+        assert labels[0]["student_id"] == "STU_001"
+        assert labels[0]["content_id"] == "CNT_001"
+        assert labels[0]["relevance"] == "2"
+
+    def test_partial_independent_labels_never_mix_with_development_labels(
+        self,
+        monkeypatch,
+    ) -> None:
+        import scripts.eval_ps4 as eval_ps4
+
+        monkeypatch.setattr(
+            eval_ps4,
+            "get_all_relevance_labels",
+            lambda: [
+                {
+                    "student_id": "STU_001",
+                    "content_id": "NOT_A_CONTENT",
+                    "topic_id": "NOT_A_TOPIC",
+                    "relevance": "not-a-number",
+                },
+                {
+                    "student_id": "STU_001",
+                    "content_id": "CNT_001",
+                    "topic_id": "TOPIC_001",
+                    "relevance": "2",
+                },
+                {
+                    "student_id": "STU_001",
+                    "content_id": "CNT_001",
+                    "topic_id": "TOPIC_001",
+                    "relevance": "1",
+                },
+            ],
+        )
+
+        results = eval_ps4.run_ps4_evaluation()
+        independent = results["independent_evaluation"]
+        assert independent["status"] == "BLOCKED_BY_MISSING_OR_INVALID_EXTERNAL_DATA"
+        assert independent["coverage_complete"] is False
+        assert any("unknown content_id" in issue for issue in independent["issues"])
+        assert any("missing independent labels" in issue for issue in independent["issues"])
+        assert results["evaluation_category"].startswith("Development Diagnostics")
+
     def test_eval_ps2_execution_and_structure(self) -> None:
         results = run_ps2_evaluation()
         assert results["total_cases"] > 0

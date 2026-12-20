@@ -25,7 +25,8 @@ from backend.utils.dataset_loader import (
     get_all_topics,
     get_student_performance,
     get_all_learning_content,
-    get_all_engagement_logs
+    get_all_engagement_logs,
+    get_all_relevance_labels,
 )
 
 
@@ -202,6 +203,45 @@ def run_ps4_evaluation() -> Dict[str, Any]:
     topics_map = get_all_topics()
     all_contents = get_all_learning_content()
     engagement_logs = get_all_engagement_logs()
+    independent_labels = get_all_relevance_labels()
+
+    independent_label_issues: List[str] = []
+    seen_label_keys: Set[Tuple[str, str]] = set()
+    labeled_student_ids: Set[str] = set()
+    valid_content_ids = {str(row["content_id"]) for row in all_contents}
+    for label_row in independent_labels:
+        student_id = str(label_row.get("student_id") or "").strip()
+        content_id = str(label_row.get("content_id") or "").strip()
+        topic_id = str(label_row.get("topic_id") or "").strip()
+        try:
+            relevance_grade = float(str(label_row.get("relevance") or "").strip())
+        except (TypeError, ValueError):
+            relevance_grade = 0.0
+        key = (student_id, content_id)
+        if student_id not in students_map:
+            independent_label_issues.append(f"unknown student_id '{student_id}'")
+        if content_id not in valid_content_ids:
+            independent_label_issues.append(f"unknown content_id '{content_id}'")
+        if topic_id and topic_id not in topics_map:
+            independent_label_issues.append(f"unknown topic_id '{topic_id}'")
+        if not 0.0 <= relevance_grade <= 3.0:
+            independent_label_issues.append(
+                f"invalid relevance '{label_row.get('relevance')}'"
+            )
+        if key in seen_label_keys:
+            independent_label_issues.append(
+                f"duplicate label pair ({student_id}, {content_id})"
+            )
+        seen_label_keys.add(key)
+        if student_id:
+            labeled_student_ids.add(student_id)
+
+    missing_students = sorted(set(students_map.keys()) - labeled_student_ids)
+    if missing_students:
+        independent_label_issues.append(
+            "missing independent labels for students: " + ", ".join(missing_students)
+        )
+    independent_evaluation_complete = bool(independent_labels) and not independent_label_issues
 
     student_evaluations: List[Dict[str, Any]] = []
 
@@ -214,29 +254,52 @@ def run_ps4_evaluation() -> Dict[str, Any]:
         perf_records = get_student_performance(s_id)
         perf_map = {p["topic_id"]: p for p in perf_records}
 
-        # Step 1: Identify Pedagogically Relevant Topics (Weaknesses + Unresolved Prereqs)
-        weak_topics: Set[str] = set()
-        unresolved_prereqs: Set[str] = set()
+        student_labels = [
+            row for row in independent_labels
+            if str(row.get("student_id") or "").strip() == s_id
+        ]
+        relevant_content_ids: Dict[str, float] = {}
+        target_relevant_topics: Set[str] = set()
 
-        for t_id, perf in perf_map.items():
-            if perf.get("mastery_level") == "weakness":
-                weak_topics.add(t_id)
-
-        for w_tid in weak_topics:
-            t_info = topics_map.get(w_tid, {})
-            if t_info.get("prerequisite_topic_ids"):
-                prereqs = [p.strip() for p in t_info["prerequisite_topic_ids"].split("|") if p.strip()]
-                for p_id in prereqs:
-                    p_perf = perf_map.get(p_id)
-                    if not p_perf or p_perf.get("mastery_level") in {"weakness", "developing"}:
-                        unresolved_prereqs.add(p_id)
-
-        target_relevant_topics = weak_topics.union(unresolved_prereqs)
+        if independent_evaluation_complete and student_labels:
+            for label_row in student_labels:
+                try:
+                    relevance_grade = float(str(label_row.get("relevance") or "0").strip())
+                except (TypeError, ValueError):
+                    relevance_grade = 0.0
+                content_id = str(label_row.get("content_id") or "").strip()
+                topic_id = str(label_row.get("topic_id") or "").strip()
+                if relevance_grade > 0 and content_id:
+                    relevant_content_ids[content_id] = relevance_grade
+                if relevance_grade > 0 and topic_id:
+                    target_relevant_topics.add(topic_id)
+        else:
+            # Development-only labels: explicitly derived from the recommender's weakness signals.
+            weak_topics: Set[str] = set()
+            unresolved_prereqs: Set[str] = set()
+            for t_id, perf in perf_map.items():
+                if perf.get("mastery_level") == "weakness":
+                    weak_topics.add(t_id)
+            for w_tid in weak_topics:
+                t_info = topics_map.get(w_tid, {})
+                if t_info.get("prerequisite_topic_ids"):
+                    prereqs = [p.strip() for p in t_info["prerequisite_topic_ids"].split("|") if p.strip()]
+                    for p_id in prereqs:
+                        p_perf = perf_map.get(p_id)
+                        if not p_perf or p_perf.get("mastery_level") in {"weakness", "developing"}:
+                            unresolved_prereqs.add(p_id)
+            target_relevant_topics = weak_topics.union(unresolved_prereqs)
 
         # Step 2: Total Relevant Candidates Available in Catalog
-        catalog_relevant_items = [
-            c for c in all_contents if c["topic_id"] in target_relevant_topics
-        ]
+        if relevant_content_ids:
+            catalog_relevant_items = [
+                c for c in all_contents
+                if c["content_id"] in relevant_content_ids
+            ]
+        else:
+            catalog_relevant_items = [
+                c for c in all_contents if c["topic_id"] in target_relevant_topics
+            ]
         total_relevant_available = len(catalog_relevant_items)
 
         # Step 3: Run Production Recommendation Pipeline
@@ -245,7 +308,14 @@ def run_ps4_evaluation() -> Dict[str, Any]:
 
         # Step 4: Compute IR Metrics for Student
         top_5_recs = top_10_recs[:5]
-        relevant_in_top_5 = sum(1 for r in top_5_recs if r.topic_id in target_relevant_topics)
+        if relevant_content_ids:
+            relevant_in_top_5 = sum(
+                1 for r in top_5_recs if r.content_id in relevant_content_ids
+            )
+        else:
+            relevant_in_top_5 = sum(
+                1 for r in top_5_recs if r.topic_id in target_relevant_topics
+            )
 
         precision_at_5 = round(relevant_in_top_5 / 5.0, 4)
 
@@ -257,7 +327,10 @@ def run_ps4_evaluation() -> Dict[str, Any]:
         # Compute DCG@10 & IDCG@10 for NDCG@10
         dcg_10 = 0.0
         for idx, rec in enumerate(top_10_recs, start=1):
-            is_rel = 1.0 if rec.topic_id in target_relevant_topics else 0.0
+            if relevant_content_ids:
+                is_rel = relevant_content_ids.get(rec.content_id, 0.0)
+            else:
+                is_rel = 1.0 if rec.topic_id in target_relevant_topics else 0.0
             dcg_10 += is_rel / math.log2(idx + 1)
 
         idcg_10 = 0.0
@@ -278,7 +351,11 @@ def run_ps4_evaluation() -> Dict[str, Any]:
                 "title": r.title,
                 "topic_id": r.topic_id,
                 "personalization_score": r.personalization_score,
-                "is_relevant": r.topic_id in target_relevant_topics
+                "is_relevant": (
+                    r.content_id in relevant_content_ids
+                    if relevant_content_ids
+                    else r.topic_id in target_relevant_topics
+                )
             }
             for idx, r in enumerate(top_5_recs, start=1)
         ]
@@ -346,11 +423,33 @@ def run_ps4_evaluation() -> Dict[str, Any]:
         "dataset_name": "student_topic_performance.csv & learning_content.csv",
         "dataset_provenance": "Synthetic student mastery assessment records and 50 candidate learning resources.",
         "dataset_type": "development_data",
-        "evaluation_category": "Development Diagnostics on Synthetic/Development Relevance Judgments",
+        "evaluation_category": (
+            "Independent Relevance Evaluation"
+            if independent_evaluation_complete
+            else "Development Diagnostics on Synthetic/Development Relevance Judgments"
+        ),
+        "independent_evaluation": {
+            "status": (
+                "VERIFIED_COMPLETE"
+                if independent_evaluation_complete
+                else "BLOCKED_BY_MISSING_OR_INVALID_EXTERNAL_DATA"
+            ),
+            "labels_loaded": len(independent_labels),
+            "coverage_complete": independent_evaluation_complete,
+            "issues": independent_label_issues,
+        },
         "official_held_out_relevance_note": "Official PS-4 held-out relevance evaluation is pending AMYPO-provided evaluation data.",
         "students_evaluated_count": valid_student_count,
-        "relevance_judgment_source": "Derived directly from student assessment weakness & unresolved prerequisite topics in student_topic_performance.csv.",
-        "circularity_audit_note": "Relevance labels are derived from student weakness topics, which are also prioritized by PersonalizationService. High scores verify correct algorithm execution, but represent Development Diagnostics rather than held-out evaluation.",
+        "relevance_judgment_source": (
+            "Independent label file loaded from independent_relevance_labels.csv/relevance_labels.csv/held_out_relevance.csv."
+            if independent_evaluation_complete
+            else "Derived directly from student assessment weakness & unresolved prerequisite topics in student_topic_performance.csv."
+        ),
+        "circularity_audit_note": (
+            "Independent labels were supplied separately from PersonalizationService weakness signals."
+            if independent_evaluation_complete
+            else "Relevance labels are derived from student weakness topics, which are also prioritized by PersonalizationService. High scores verify correct algorithm execution, but represent Development Diagnostics rather than held-out evaluation."
+        ),
         "macro_precision_at_5": avg_p5,
         "macro_recall_at_5": avg_r5,
         "macro_ndcg_at_10": avg_ndcg10,

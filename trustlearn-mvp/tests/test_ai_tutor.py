@@ -49,8 +49,8 @@ def test_tutor_auth_rbac_personalization_pre_delivery_and_persistence(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     db_file, anon, stu1 = _setup_tutor_clients(tmp_path, monkeypatch)
-    assert SCHEMA_VERSION == 7
-    assert get_schema_version(db_file) == 7
+    assert SCHEMA_VERSION == 10
+    assert get_schema_version(db_file) == 10
 
     # Unauthenticated blocked
     assert anon.get("/api/v1/students/STU_001/tutor/messages").status_code == 401

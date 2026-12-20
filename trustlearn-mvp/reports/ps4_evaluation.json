@@ -3,6 +3,14 @@
   "dataset_provenance": "Synthetic student mastery assessment records and 50 candidate learning resources.",
   "dataset_type": "development_data",
   "evaluation_category": "Development Diagnostics on Synthetic/Development Relevance Judgments",
+  "independent_evaluation": {
+    "status": "BLOCKED_BY_MISSING_OR_INVALID_EXTERNAL_DATA",
+    "labels_loaded": 0,
+    "coverage_complete": false,
+    "issues": [
+      "missing independent labels for students: STU_001, STU_002, STU_003, STU_004, STU_005, STU_006, STU_007, STU_008, STU_009, STU_010, STU_011, STU_012, STU_013, STU_014, STU_015, STU_016, STU_017, STU_018, STU_019, STU_020, STU_021, STU_022, STU_023, STU_024, STU_025, STU_026, STU_027, STU_028, STU_029, STU_030, STU_031, STU_032, STU_033, STU_034, STU_035"
+    ]
+  },
   "official_held_out_relevance_note": "Official PS-4 held-out relevance evaluation is pending AMYPO-provided evaluation data.",
   "students_evaluated_count": 35,
   "relevance_judgment_source": "Derived directly from student assessment weakness & unresolved prerequisite topics in student_topic_performance.csv.",
@@ -24,20 +32,20 @@
     "engagement_lift_vs_random": null
   },
   "latency_profile": {
-    "mean_ms": 277.68,
-    "min_ms": 174.59,
-    "max_ms": 339.02,
-    "p50_ms": 287.78,
-    "p95_ms": 327.16,
-    "p95_seconds": 0.32716,
-    "p99_ms": 339.02,
+    "mean_ms": 210.25,
+    "min_ms": 126.01,
+    "max_ms": 355.59,
+    "p50_ms": 207.99,
+    "p95_ms": 291.61,
+    "p95_seconds": 0.29161,
+    "p99_ms": 355.59,
     "official_requirement": "< 1.0 second (p95)",
     "requirement_satisfied": true,
-    "latency_compliance_note": "p95 recommendation latency is 327.16 ms (0.32716 seconds), which easily satisfies the official PS-4 requirement of < 1.0 second."
+    "latency_compliance_note": "p95 recommendation latency is 291.61 ms (0.29161 seconds), which easily satisfies the official PS-4 requirement of < 1.0 second."
   },
   "resource_footprint": {
-    "incremental_traced_heap_alloc_mb": 0.2,
-    "measured_process_rss_mb": 31.02,
+    "incremental_traced_heap_alloc_mb": 0.21,
+    "measured_process_rss_mb": 113.9,
     "official_ram_limit_mb": 4096.0,
     "ram_limit_compliant": true,
     "latency_p95_compliant": true,

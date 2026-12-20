@@ -87,6 +87,32 @@ def _read_csv_rows(csv_path: Path) -> List[Dict[str, str]]:
         return list(csv.DictReader(f))
 
 
+def _find_csv_file(base_dir: Path, canonical_name: str, fallback_names: List[str]) -> Path:
+    for name in [canonical_name, *fallback_names]:
+        candidate = base_dir / name
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(
+        f"Required production CSV dataset not found: {base_dir / canonical_name}"
+    )
+
+
+def _normalize_aliases(
+    row: Dict[str, str],
+    aliases: Dict[str, List[str]],
+) -> Dict[str, str]:
+    """Fill canonical PS-4 field names from documented external column aliases."""
+    normalized = dict(row)
+    for canonical, alternatives in aliases.items():
+        if canonical in normalized:
+            continue
+        for alias in alternatives:
+            if alias in normalized:
+                normalized[canonical] = normalized.get(alias) or ""
+                break
+    return normalized
+
+
 def seed_database(
     db_path: Optional[Union[str, Path]] = None,
     datasets_dir: Optional[Union[str, Path]] = None,
@@ -100,16 +126,80 @@ def seed_database(
     init_db(db_path)
     base_dir = get_datasets_dir(datasets_dir)
 
-    topic_rows = _read_csv_rows(base_dir / "topics.csv")
-    student_rows = _read_csv_rows(base_dir / "students.csv")
-    content_rows = _read_csv_rows(base_dir / "learning_content.csv")
-    perf_rows = _read_csv_rows(base_dir / "student_topic_performance.csv")
+    topic_rows = [
+        _normalize_aliases(r, {
+            "topic_id": ["id", "topic"],
+            "topic_name": ["name", "title"],
+            "subject": ["category", "domain"],
+            "description": ["summary"],
+            "difficulty": ["level"],
+            "prerequisite_topic_ids": ["prerequisites", "prerequisite_ids"],
+        })
+        for r in _read_csv_rows(_find_csv_file(base_dir, "topics.csv", ["topic_mastery.csv", "curriculum_topics.csv"]))
+    ]
+    student_rows = [
+        _normalize_aliases(r, {
+            "student_id": ["id", "user_id"],
+            "name": ["student_name", "full_name"],
+            "course": ["program", "course_name"],
+            "semester": ["term"],
+            "overall_score": ["score", "overall_performance"],
+            "learning_preference": ["preferred_format", "learning_style", "preference"],
+            "time_available_minutes": ["time_available", "duration_minutes", "study_time_minutes"],
+            "programming_experience": ["experience_level", "experience"],
+        })
+        for r in _read_csv_rows(_find_csv_file(base_dir, "students.csv", ["student_profiles.csv"]))
+    ]
+    content_rows = [
+        _normalize_aliases(r, {
+            "content_id": ["id", "item_id"],
+            "title": ["name", "resource_title"],
+            "topic_id": ["topic"],
+            "content_type": ["format", "resource_type"],
+            "difficulty": ["level", "difficulty_level"],
+            "estimated_minutes": ["duration_minutes", "duration", "minutes"],
+            "description": ["summary"],
+            "learning_objective": ["objective", "goal"],
+        })
+        for r in _read_csv_rows(_find_csv_file(base_dir, "learning_content.csv", ["content_catalog.csv"]))
+    ]
+    perf_rows = [
+        _normalize_aliases(r, {
+            "student_id": ["id", "user_id"],
+            "topic_id": ["topic"],
+            "assessment_score": ["score", "quiz_score", "assignment_score", "performance_score"],
+            "mastery_level": ["mastery", "status"],
+            "questions_attempted": ["attempted", "num_attempted"],
+            "questions_correct": ["correct", "num_correct"],
+        })
+        for r in _read_csv_rows(_find_csv_file(
+            base_dir,
+            "student_topic_performance.csv",
+            ["assessment_scores.csv", "topic_mastery.csv"],
+        ))
+    ]
     questions_csv = base_dir / "questions.csv"
     question_rows = _read_csv_rows(questions_csv) if questions_csv.exists() else []
 
     report = SeedReport()
     known_topic_ids: Set[str] = {r["topic_id"].strip() for r in topic_rows if r.get("topic_id")}
     known_student_ids: Set[str] = {r["student_id"].strip() for r in student_rows if r.get("student_id")}
+
+    for label, rows, id_field in (
+        ("topics.csv", topic_rows, "topic_id"),
+        ("students.csv", student_rows, "student_id"),
+        ("learning_content.csv", content_rows, "content_id"),
+    ):
+        seen: Set[str] = set()
+        for row in rows:
+            raw_id = str(row.get(id_field) or "").strip()
+            if not raw_id:
+                report.invalid_relationships.append(f"{label}: row is missing required '{id_field}'")
+            elif raw_id in seen:
+                if not strict:
+                    report.invalid_relationships.append(f"{label}: duplicate '{id_field}' '{raw_id}'")
+            else:
+                seen.add(raw_id)
 
     for r in topic_rows:
         prereq_raw = (r.get("prerequisite_topic_ids") or "").strip()
@@ -119,6 +209,30 @@ def seed_database(
                     report.invalid_relationships.append(
                         f"topics.csv:{r.get('topic_id')} references unknown prerequisite_topic_id '{prereq_id}'"
                     )
+
+    adj: Dict[str, List[str]] = {tid: [] for tid in known_topic_ids}
+    indegree: Dict[str, int] = {tid: 0 for tid in known_topic_ids}
+    for r in topic_rows:
+        tid = str(r.get("topic_id") or "").strip()
+        for pid in [p.strip() for p in re.split(r"[|,]", str(r.get("prerequisite_topic_ids") or "")) if p.strip()]:
+            if pid in known_topic_ids:
+                adj[pid].append(tid)
+                indegree[tid] = indegree.get(tid, 0) + 1
+    queue = [tid for tid, degree in indegree.items() if degree == 0]
+    visited_count = 0
+    while queue:
+        current = queue.pop(0)
+        visited_count += 1
+        for child in adj.get(current, []):
+            indegree[child] -= 1
+            if indegree[child] == 0:
+                queue.append(child)
+    if visited_count != len(known_topic_ids):
+        cyclic_topics = sorted(tid for tid, degree in indegree.items() if degree > 0)
+        report.invalid_relationships.append(
+            "topics.csv: prerequisite cycle detected involving "
+            + ", ".join(cyclic_topics)
+        )
 
     with db_session(db_path) as conn:
         existing_topics = {
@@ -249,9 +363,18 @@ def seed_database(
             (row["student_id"], row["topic_id"])
             for row in conn.execute("SELECT student_id, topic_id FROM student_topic_performance;").fetchall()
         }
+        seen_perf: Set[Tuple[str, str]] = set()
         for r in perf_rows:
             s_id = r["student_id"].strip()
             t_id = r["topic_id"].strip()
+            perf_key = (s_id, t_id)
+            if perf_key in seen_perf:
+                if not strict:
+                    report.invalid_relationships.append(
+                        f"student_topic_performance.csv: duplicate student/topic pair ({s_id}, {t_id})"
+                    )
+                continue
+            seen_perf.add(perf_key)
             missing_parts: List[str] = []
             if s_id not in existing_students:
                 missing_parts.append(f"student_id '{s_id}'")
@@ -262,6 +385,16 @@ def seed_database(
                     f"student_topic_performance.csv:({s_id}, {t_id}) references missing {', '.join(missing_parts)}"
                 )
                 continue
+
+            score = _parse_float(r.get("assessment_score"), default=0.0, minimum=0.0, maximum=100.0)
+            raw_level = (r.get("mastery_level") or "").strip().lower()
+            if raw_level not in {"weakness", "developing", "mastery"}:
+                if score >= 80.0:
+                    raw_level = "mastery"
+                elif score >= 60.0:
+                    raw_level = "developing"
+                else:
+                    raw_level = "weakness"
 
             conn.execute(
                 """
@@ -279,8 +412,8 @@ def seed_database(
                 (
                     s_id,
                     t_id,
-                    _parse_float(r.get("assessment_score"), default=0.0, minimum=0.0, maximum=100.0),
-                    (r.get("mastery_level") or "weakness").strip() or "weakness",
+                    score,
+                    raw_level,
                     _parse_int(r.get("questions_attempted"), default=0, minimum=0),
                     _parse_int(r.get("questions_correct"), default=0, minimum=0),
                 ),

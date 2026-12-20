@@ -55,7 +55,13 @@ class RankingService:
             raise InvalidTopKError("top_k must be a positive integer greater than or equal to 1.")
 
         student_id = request.student_id
-        candidate_inputs = request.candidates
+        candidate_inputs = []
+        seen_content_ids = set()
+        for candidate in request.candidates:
+            if candidate.content_id in seen_content_ids:
+                continue
+            seen_content_ids.add(candidate.content_id)
+            candidate_inputs.append(candidate)
 
         evaluated_resources: List[RankedResource] = []
 

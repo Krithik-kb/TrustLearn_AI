@@ -1,6 +1,16 @@
 import React, { useState } from 'react';
-import { verifyClaimV1, verifyDocumentV1, verifyUrlV1 } from '../services/api';
-import type { ClaimDetailV1, VerifyResponseV1 } from '../types/api';
+import {
+  deleteVerificationRevisionChainV1,
+  submitVerificationRevisionV1,
+  verifyClaimV1,
+  verifyDocumentV1,
+  verifyUrlV1,
+} from '../services/api';
+import type {
+  ClaimDetailV1,
+  VerificationRevisionResponseV1,
+  VerifyResponseV1,
+} from '../types/api';
 
 type VerifyInputMode = 'text' | 'document' | 'url';
 
@@ -16,6 +26,13 @@ export const VerifyClaimView: React.FC = () => {
   const [latency, setLatency] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [verificationResult, setVerificationResult] = useState<VerifyResponseV1 | null>(null);
+  const [originalVerifiedText, setOriginalVerifiedText] = useState<string>('');
+  const [revisionText, setRevisionText] = useState<string>('');
+  const [revisionLoading, setRevisionLoading] = useState<boolean>(false);
+  const [revisionError, setRevisionError] = useState<string | null>(null);
+  const [revisionResult, setRevisionResult] = useState<VerificationRevisionResponseV1 | null>(null);
+  const [revisionOwnerToken, setRevisionOwnerToken] = useState<string | null>(null);
+  const [deletionLoading, setDeletionLoading] = useState<boolean>(false);
 
   const handleVerify = async () => {
     if (inputMode === 'text' && !claimText.trim()) {
@@ -48,6 +65,16 @@ export const VerifyClaimView: React.FC = () => {
               });
       setLatency(Math.round(performance.now() - start));
       setVerificationResult(res);
+      setRevisionResult(null);
+      setRevisionError(null);
+      setRevisionOwnerToken(null);
+      if (inputMode === 'text') {
+        setOriginalVerifiedText(claimText.trim());
+        setRevisionText(claimText.trim());
+      } else {
+        setOriginalVerifiedText('');
+        setRevisionText('');
+      }
     } catch (err: unknown) {
       setLatency(null);
       setVerificationResult(null);
@@ -58,6 +85,72 @@ export const VerifyClaimView: React.FC = () => {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRevision = async () => {
+    if (!originalVerifiedText.trim()) {
+      setRevisionError('Revision comparison is available for text claims. Verify the original text again first.');
+      return;
+    }
+    if (!revisionText.trim()) {
+      setRevisionError('Enter a revised response before re-verification.');
+      return;
+    }
+    if (revisionText.trim() === originalVerifiedText.trim()) {
+      setRevisionError('The revised response is unchanged from the original response.');
+      return;
+    }
+
+    setRevisionLoading(true);
+    setRevisionError(null);
+    setRevisionResult(null);
+    try {
+      const res = await submitVerificationRevisionV1({
+        original_response_text: originalVerifiedText,
+        revised_response_text: revisionText.trim(),
+        source_context: domain,
+        chain_id: revisionResult?.chain_id,
+        parent_revision_id: revisionResult?.revision_id,
+      }, revisionOwnerToken || undefined);
+      if (res.owner_token) {
+        setRevisionOwnerToken(res.owner_token);
+      }
+      setRevisionResult(res);
+    } catch (err: unknown) {
+      setRevisionError(
+        err instanceof Error
+          ? err.message
+          : 'Revision verification could not be completed.'
+      );
+    } finally {
+      setRevisionLoading(false);
+    }
+  };
+
+  const handleRevisionDeletion = async () => {
+    if (!revisionResult || !revisionOwnerToken) {
+      setRevisionError('No owner capability is available for this revision chain.');
+      return;
+    }
+    setDeletionLoading(true);
+    setRevisionError(null);
+    try {
+      await deleteVerificationRevisionChainV1(
+        revisionResult.chain_id,
+        revisionOwnerToken
+      );
+      setRevisionResult(null);
+      setRevisionOwnerToken(null);
+      setRevisionError(null);
+    } catch (err: unknown) {
+      setRevisionError(
+        err instanceof Error
+          ? err.message
+          : 'Revision chain deletion could not be completed.'
+      );
+    } finally {
+      setDeletionLoading(false);
     }
   };
 
@@ -395,6 +488,105 @@ export const VerifyClaimView: React.FC = () => {
                     {verificationResult.explanation}
                   </div>
                 </div>
+
+                {inputMode === 'text' && originalVerifiedText && (
+                  <div className="space-y-3 p-3.5 rounded-md border border-light-outline-variant bg-light-surface-container-low">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-xs font-bold text-light-on-surface uppercase">Revise &amp; Re-verify</h4>
+                      {revisionResult && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-light-primary text-light-on-primary">
+                          Revision {revisionResult.revision_id}
+                        </span>
+                      )}
+                    </div>
+                    <label htmlFor="revision-input" className="block text-[11px] font-semibold text-light-on-surface-variant">
+                      Revised response
+                    </label>
+                    <textarea
+                      id="revision-input"
+                      value={revisionText}
+                      onChange={(e) => setRevisionText(e.target.value)}
+                      rows={4}
+                      className="w-full text-xs p-3 border border-light-outline-variant bg-light-surface rounded-md focus:ring-2 focus:ring-light-primary/20"
+                      placeholder="Enter a revised response that addresses the verification guidance."
+                    />
+                    <button
+                      type="button"
+                      onClick={handleRevision}
+                      disabled={revisionLoading}
+                      className="w-full py-2.5 bg-light-primary text-light-on-primary text-xs font-bold rounded-md disabled:opacity-50"
+                    >
+                      {revisionLoading ? 'Re-verifying Revision...' : 'Submit Revised Response'}
+                    </button>
+                    {revisionError && (
+                      <div className="text-xs p-2.5 rounded-md bg-light-error-container text-light-on-error-container">
+                        {revisionError}
+                      </div>
+                    )}
+                    {revisionResult && (
+                      <div className="space-y-2 pt-2 border-t border-light-outline-variant">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          <div className="p-2 rounded bg-light-surface text-center border border-light-outline-variant">
+                            <span className="block text-[10px] text-light-outline">Original</span>
+                            <span className="text-xs font-bold">{revisionResult.original_verification.verdict}</span>
+                          </div>
+                          <div className="p-2 rounded bg-light-surface text-center border border-light-outline-variant">
+                            <span className="block text-[10px] text-light-outline">Revised</span>
+                            <span className="text-xs font-bold">{revisionResult.revised_verification.verdict}</span>
+                          </div>
+                          <div className="p-2 rounded bg-light-surface text-center border border-light-outline-variant">
+                            <span className="block text-[10px] text-light-outline">TrustScore Change</span>
+                            <span className="text-xs font-bold">
+                              {revisionResult.comparison.trust_score_delta >= 0 ? '+' : ''}
+                              {revisionResult.comparison.trust_score_delta.toFixed(1)}
+                            </span>
+                          </div>
+                          <div className="p-2 rounded bg-light-surface text-center border border-light-outline-variant">
+                            <span className="block text-[10px] text-light-outline">Improved</span>
+                            <span className="text-xs font-bold">
+                              {revisionResult.comparison.improved ? 'YES' : 'NO'}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                          <div className="p-2 rounded bg-light-surface border border-light-outline-variant">
+                            <strong>Before:</strong> {revisionResult.original_verification.reliability_score.toFixed(1)} / 100,
+                            {' '}{revisionResult.comparison.flagged_claim_count_before} flagged span(s),
+                            {' '}{revisionResult.comparison.unresolved_issue_count_before} issue(s).
+                          </div>
+                          <div className="p-2 rounded bg-light-surface border border-light-outline-variant">
+                            <strong>After:</strong> {revisionResult.revised_verification.reliability_score.toFixed(1)} / 100,
+                            {' '}{revisionResult.comparison.flagged_claim_count_after} flagged span(s),
+                            {' '}{revisionResult.comparison.unresolved_issue_count_after} issue(s).
+                          </div>
+                        </div>
+                        {revisionResult.comparison.guidance.length > 0 && (
+                          <ul className="list-disc pl-4 text-[11px] text-light-on-surface-variant space-y-0.5">
+                            {revisionResult.comparison.guidance.map((item, idx) => (
+                              <li key={`${item}-${idx}`}>{item}</li>
+                            ))}
+                          </ul>
+                        )}
+                        {revisionResult.revised_verification.correction_recommendations.length > 0 && (
+                          <div className="text-[11px] text-light-on-surface-variant">
+                            <strong>Remaining correction guidance:</strong>{' '}
+                            {revisionResult.revised_verification.correction_recommendations.join(' ')}
+                          </div>
+                        )}
+                        {revisionOwnerToken && (
+                          <button
+                            type="button"
+                            onClick={handleRevisionDeletion}
+                            disabled={deletionLoading}
+                            className="w-full py-2 bg-light-error-container text-light-on-error-container text-xs font-bold rounded-md disabled:opacity-50"
+                          >
+                            {deletionLoading ? 'Deleting Revision Chain...' : 'Delete Entire Revision Chain'}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Claim-Level Analysis & Evidence Provenance (includes SUPPORTED claims!) */}
                 <div className="space-y-2">

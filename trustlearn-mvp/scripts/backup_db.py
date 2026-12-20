@@ -1,6 +1,7 @@
 """Consistent SQLite online backup utility for TrustLearn MVP."""
 
 import argparse
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
@@ -17,8 +18,10 @@ def create_backup(db_path: Path, backup_dir: Path) -> Path:
     if not db_path.exists():
         raise FileNotFoundError(f"SQLite database not found at {db_path}")
     backup_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%SZ")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%fZ")
     dest = backup_dir / f"trustlearn_backup_{stamp}.db"
+    if dest.exists():
+        raise RuntimeError(f"Refusing to overwrite existing backup: {dest}")
 
     src_conn = sqlite3.connect(str(db_path))
     dst_conn = sqlite3.connect(str(dest))
@@ -31,6 +34,10 @@ def create_backup(db_path: Path, backup_dir: Path) -> Path:
     finally:
         dst_conn.close()
         src_conn.close()
+    try:
+        os.chmod(dest, 0o600)
+    except (AttributeError, PermissionError, OSError):
+        pass
     return dest
 
 

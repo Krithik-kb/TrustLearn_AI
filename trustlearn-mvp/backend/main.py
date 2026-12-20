@@ -6,7 +6,11 @@ from fastapi import FastAPI
 from typing import AsyncIterator, Dict
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.requests import Request
+from starlette.responses import Response
 from backend.db.seed import ensure_database_seeded
+from backend.db.repositories import cleanup_expired_revision_chains
 from backend.api.health import router as health_router
 from backend.api.personalization import router as personalization_router
 from backend.api.verification import router as verification_router
@@ -25,10 +29,28 @@ from backend.api.v1.tutor import router as tutor_v1_router
 from backend.api.v1.verify import router as verify_v1_router
 
 
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    """Add defensive response headers for direct API and Caddy-served requests."""
+
+    async def dispatch(self, request: Request, call_next):
+        response: Response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        if is_production_mode():
+            response.headers.setdefault(
+                "Strict-Transport-Security",
+                "max-age=31536000; includeSubDomains",
+            )
+        return response
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Initialize and seed SQLite persistence on application startup."""
     ensure_database_seeded()
+    cleanup_expired_revision_chains()
     yield
 
 
@@ -37,7 +59,77 @@ def is_docs_enabled() -> bool:
     return os.getenv("TRUSTLEARN_ENABLE_DOCS", "true").strip().lower() in {"1", "true", "yes"}
 
 
+def is_production_mode() -> bool:
+    """Return true when production-only security controls must be enforced."""
+    return os.getenv("TRUSTLEARN_PRODUCTION", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    } or os.getenv("TRUSTLEARN_COOKIE_SECURE", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
+
+
+def validate_production_security_config() -> None:
+    """Fail startup instead of silently using unsafe production defaults."""
+    if not is_production_mode():
+        return
+
+    cors_raw = os.getenv("TRUSTLEARN_CORS_ORIGINS", "").strip()
+    if not cors_raw:
+        raise RuntimeError(
+            "TRUSTLEARN_CORS_ORIGINS is mandatory in production mode."
+        )
+    cors_origins = [origin.strip() for origin in cors_raw.split(",") if origin.strip()]
+    if not cors_origins:
+        raise RuntimeError(
+            "TRUSTLEARN_CORS_ORIGINS is mandatory in production mode."
+        )
+    if "*" in cors_origins:
+        raise RuntimeError(
+            "Wildcard CORS origins are forbidden when credentials are enabled."
+        )
+    for origin in cors_origins:
+        if not origin.startswith("https://"):
+            raise RuntimeError(
+                "Production CORS origins must use HTTPS."
+            )
+
+    allowed_hosts = os.getenv("TRUSTLEARN_ALLOWED_HOSTS", "").strip()
+    if not allowed_hosts:
+        raise RuntimeError(
+            "TRUSTLEARN_ALLOWED_HOSTS is mandatory in production mode."
+        )
+
+    domain = os.getenv("TRUSTLEARN_DOMAIN", "").strip()
+    if not domain or domain.lower() in {"localhost", "trustlearn.example.edu"}:
+        raise RuntimeError(
+            "TRUSTLEARN_DOMAIN must be configured for production deployment."
+        )
+
+    if os.getenv("TRUSTLEARN_COOKIE_SECURE", "").strip().lower() not in {
+        "1",
+        "true",
+        "yes",
+    }:
+        raise RuntimeError(
+            "TRUSTLEARN_COOKIE_SECURE=true is mandatory in production mode."
+        )
+
+    service_token = os.getenv("TRUSTLEARN_SERVICE_TOKEN", "").strip()
+    if service_token and service_token.lower() in {
+        "replace-with-high-entropy-secret",
+        "replace_with_high_entropy_secret",
+    }:
+        raise RuntimeError(
+            "TRUSTLEARN_SERVICE_TOKEN contains an unsafe placeholder value."
+        )
+
+
 _DOCS_ENABLED = is_docs_enabled()
+validate_production_security_config()
 
 app = FastAPI(
     title="TrustLearn MVP Backend",
@@ -52,14 +144,25 @@ app = FastAPI(
 # Enable CORS for explicit frontend origins (required for secure HttpOnly credentials)
 _raw_cors_origins = os.getenv("TRUSTLEARN_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
 _cors_origins = [o.strip() for o in _raw_cors_origins.split(",") if o.strip()]
+if "*" in _cors_origins:
+    raise RuntimeError(
+        "Wildcard CORS origins are forbidden when credentials are enabled."
+    )
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=[
+        "Accept",
+        "Content-Type",
+        "X-CSRF-Token",
+        "X-Revision-Owner-Token",
+        "X-Service-Token",
+    ],
 )
+app.add_middleware(SecurityHeadersMiddleware)
 
 _raw_allowed_hosts = os.getenv("TRUSTLEARN_ALLOWED_HOSTS", "").strip()
 if _raw_allowed_hosts:

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 import pytest
+import backend.db.schema as schema_module
 
 from backend.auth.repository import create_user_account
 from backend.db.config import DATASETS_DIR, SCHEMA_VERSION
@@ -13,6 +14,49 @@ from backend.db.connection import db_session
 from backend.db.schema import get_schema_version, init_db
 from backend.db.seed import seed_database
 from backend.main import app
+
+
+def test_v9_to_v10_migration_preserves_existing_data(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db_file = tmp_path / "migration_v10.db"
+    original_migrations = dict(schema_module.MIGRATIONS)
+    monkeypatch.setattr(
+        schema_module,
+        "MIGRATIONS",
+        {version: data for version, data in original_migrations.items() if version <= 9},
+    )
+    assert init_db(db_file) == 9
+    seed_database(db_path=db_file, strict=True)
+    create_user_account(
+        username="migration_student",
+        email="migration_student@example.edu",
+        password="StudentPass#001",
+        role="student",
+        student_id="STU_001",
+        db_path=db_file,
+    )
+
+    from backend.db.repositories import upsert_student_progress
+    upsert_student_progress(
+        "STU_001",
+        "CNT_001",
+        "in_progress",
+        35.0,
+        time_spent_minutes=12,
+        db_path=db_file,
+    )
+
+    monkeypatch.setattr(schema_module, "MIGRATIONS", original_migrations)
+    assert init_db(db_file) == 10
+
+    with db_session(db_file) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM students WHERE student_id='STU_001';").fetchone()[0] == 1
+        assert conn.execute("SELECT COUNT(*) FROM learning_progress WHERE student_id='STU_001';").fetchone()[0] == 1
+        assert conn.execute("SELECT COUNT(*) FROM users WHERE username='migration_student';").fetchone()[0] == 1
+        assert conn.execute("SELECT COUNT(*) FROM student_goals;").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM recommendation_history;").fetchone()[0] == 0
 
 
 def test_schema_initialization_and_foreign_keys(tmp_path: Path) -> None:

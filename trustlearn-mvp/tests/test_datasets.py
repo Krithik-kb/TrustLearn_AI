@@ -3,6 +3,7 @@
 import csv
 import os
 import re
+from datetime import date
 from typing import Dict, List, Set
 import pytest
 
@@ -230,6 +231,58 @@ class TestEvidenceDataset:
             else:
                 assert url != "", f"Non-synthetic evidence {r['evidence_id']} missing source_url"
                 assert url_pattern.match(url), f"Non-synthetic evidence {r['evidence_id']} has invalid URL: '{url}'"
+
+    def test_required_provenance_fields(self) -> None:
+        required = {
+            "evidence_id",
+            "topic_id",
+            "claim",
+            "evidence_text",
+            "source_name",
+            "source_url",
+            "source_type",
+            "source_authority",
+            "retrieved_or_accessed_date",
+            "synthetic",
+        }
+        assert required.issubset(set(self.rows[0].keys()))
+
+        for r in self.rows:
+            assert r["claim"].strip(), f"Evidence {r['evidence_id']} is missing claim text"
+            assert r["evidence_text"].strip(), f"Evidence {r['evidence_id']} is missing evidence text"
+            assert r["source_name"].strip(), f"Evidence {r['evidence_id']} is missing source_name"
+            assert r["source_type"].strip(), f"Evidence {r['evidence_id']} is missing source_type"
+            assert r["synthetic"] in {"true", "false"}, (
+                f"Evidence {r['evidence_id']} has invalid synthetic flag"
+            )
+
+            is_synthetic = r["synthetic"] == "true"
+            accessed = r["retrieved_or_accessed_date"].strip()
+            if is_synthetic:
+                assert not accessed, (
+                    f"Synthetic evidence {r['evidence_id']} must not claim an access date"
+                )
+            else:
+                assert accessed, (
+                    f"Non-synthetic evidence {r['evidence_id']} is missing retrieved_or_accessed_date"
+                )
+                date.fromisoformat(accessed)
+
+    def test_no_duplicate_claims_or_evidence_text(self) -> None:
+        claims = [r["claim"].strip().lower() for r in self.rows]
+        evidence_text = [r["evidence_text"].strip().lower() for r in self.rows]
+        assert len(claims) == len(set(claims)), "Duplicate evidence claim text found"
+        assert len(evidence_text) == len(set(evidence_text)), "Duplicate evidence text found"
+
+    def test_external_source_metadata_is_consistent(self) -> None:
+        for r in self.rows:
+            if r["synthetic"] == "true":
+                assert r["source_url"].strip() == ""
+                assert r["retrieved_or_accessed_date"].strip() == ""
+                continue
+            assert r["source_name"].strip()
+            assert r["source_url"].strip().startswith(("http://", "https://"))
+            assert r["source_authority"] in {"high", "medium", "low"}
 
 
 class TestVerificationBenchmarkDataset:

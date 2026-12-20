@@ -29,7 +29,7 @@ COMPLEXITY_PATTERNS: List[Tuple[re.Pattern[str], str]] = [
 ]
 
 COMPLEXITY_PHRASE_MAP: List[Tuple[re.Pattern[str], str]] = [
-    (re.compile(r"\bconstant\s+time\b"), "complexity_o_1"),
+    (re.compile(r"\bconstant[\s-]+time\b"), "complexity_o_1"),
     (re.compile(r"\blogarithmic\s+time\b"), "complexity_o_log_n"),
     (re.compile(r"\blinear\s+time\b"), "complexity_o_n"),
     (re.compile(r"\bquadratic\s+time\b"), "complexity_o_n2"),
@@ -37,6 +37,17 @@ COMPLEXITY_PHRASE_MAP: List[Tuple[re.Pattern[str], str]] = [
 
 # Multi-word & canonical CS concept phrases mapped longest-first
 COMPOUND_CONCEPT_PATTERNS: List[Tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\binsertion[\s-]+sort\b"), "insertion_sort"),
+    (re.compile(r"\bbloom[\s-]+filters?\b"), "bloom_filter"),
+    (re.compile(r"\bstring[\s-]+builder\b"), "string_builder"),
+    (re.compile(r"\bbinary[\s-]+min[\s-]+heaps?\b"), "min_heap"),
+    (re.compile(r"\bmin[\s-]+heaps?\b"), "min_heap"),
+    (re.compile(r"\bseparate[\s-]+chaining\b"), "separate_chaining"),
+    (re.compile(r"\bdouble[\s-]+ended[\s-]+queues?\b"), "deque"),
+    (re.compile(r"\bdeques?\b"), "deque"),
+    (re.compile(r"\bavl[\s-]+trees?\b"), "avl_tree"),
+    (re.compile(r"\btries?\b"), "trie"),
+    (re.compile(r"\bmatrix[\s-]+multiplication\b"), "matrix_multiplication"),
     (re.compile(r"\bbinary[\s-]+search[\s-]+trees?\b"), "binary_search_tree"),
     (re.compile(r"\bbst(?:s)?\b"), "binary_search_tree"),
     (re.compile(r"\bred[\s-]+black[\s-]+trees?\b"), "red_black_tree"),
@@ -73,6 +84,15 @@ COMPOUND_CONCEPT_PATTERNS: List[Tuple[re.Pattern[str], str]] = [
 
 # Primary entity vocabulary ordered carefully after compound phrase canonicalization
 PRIMARY_SUBJECT_ENTITIES: Set[str] = {
+    "insertion_sort",
+    "bloom_filter",
+    "string_builder",
+    "min_heap",
+    "separate_chaining",
+    "deque",
+    "avl_tree",
+    "trie",
+    "matrix_multiplication",
     "binary_search_tree",
     "red_black_tree",
     "b_tree",

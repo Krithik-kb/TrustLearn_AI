@@ -268,6 +268,16 @@ class PersonalizationService:
 
         # Step 3: Candidate Content Scoring
         recommendations: List[RecommendationItem] = []
+        seen_content_ids: Set[str] = set()
+        valid_candidates: List[Dict[str, str]] = []
+        for content in candidate_contents:
+            c_id = str(content.get("content_id") or "").strip()
+            t_id = str(content.get("topic_id") or "").strip()
+            if not c_id or not t_id or t_id not in topics or c_id in seen_content_ids:
+                continue
+            seen_content_ids.add(c_id)
+            valid_candidates.append(content)
+        candidate_contents = valid_candidates
         student_time = self._safe_positive_int(student.get("time_available_minutes"), default=60)
         student_pref = self._safe_text_token(student.get("learning_preference"), default="")
         student_exp = self._safe_text_token(student.get("programming_experience"), default="intermediate")

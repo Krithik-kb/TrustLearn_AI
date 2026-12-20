@@ -1,5 +1,12 @@
-import React, { useState } from 'react';
-import { getApiBaseUrl, pingBackendHealth } from '../services/api';
+import React, { useEffect, useState } from 'react';
+import {
+  fetchStudentGoals,
+  fetchStudentMastery,
+  getApiBaseUrl,
+  pingBackendHealth,
+  upsertStudentGoal,
+} from '../services/api';
+import type { StudentGoalV1, TopicMasteryItem } from '../types/api';
 import type { UserRole } from '../types/api';
 
 interface SettingsViewProps {
@@ -28,6 +35,68 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [pingStatus, setPingStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [pingMessage, setPingMessage] = useState<string>('');
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState<boolean>(false);
+  const [goals, setGoals] = useState<StudentGoalV1[]>([]);
+  const [masteryTopics, setMasteryTopics] = useState<TopicMasteryItem[]>([]);
+  const [selectedGoalTopic, setSelectedGoalTopic] = useState('');
+  const [targetScore, setTargetScore] = useState('80');
+  const [goalsLoading, setGoalsLoading] = useState(false);
+  const [goalsError, setGoalsError] = useState<string | null>(null);
+  const [goalSaving, setGoalSaving] = useState(false);
+
+  useEffect(() => {
+    if (!studentId) {
+      setGoals([]);
+      setMasteryTopics([]);
+      setSelectedGoalTopic('');
+      return;
+    }
+    let active = true;
+    setGoalsLoading(true);
+    setGoalsError(null);
+    Promise.all([fetchStudentGoals(studentId), fetchStudentMastery(studentId)])
+      .then(([goalData, masteryData]) => {
+        if (!active) return;
+        setGoals(goalData.goals);
+        setMasteryTopics(masteryData.topic_mastery);
+        setSelectedGoalTopic((current) =>
+          current || masteryData.topic_mastery[0]?.topic_id || ''
+        );
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setGoals([]);
+        setMasteryTopics([]);
+        setGoalsError(err instanceof Error ? err.message : 'Unable to load learning goals.');
+      })
+      .finally(() => {
+        if (active) setGoalsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [studentId]);
+
+  const handleSaveGoal = async () => {
+    if (!studentId || !selectedGoalTopic) return;
+    const parsedTarget = Number(targetScore);
+    if (!Number.isFinite(parsedTarget) || parsedTarget < 0 || parsedTarget > 100) {
+      setGoalsError('Target score must be between 0 and 100.');
+      return;
+    }
+    setGoalSaving(true);
+    setGoalsError(null);
+    try {
+      const data = await upsertStudentGoal(studentId, {
+        topic_id: selectedGoalTopic,
+        target_score: parsedTarget,
+      });
+      setGoals(data.goals);
+    } catch (err: unknown) {
+      setGoalsError(err instanceof Error ? err.message : 'Unable to save learning goal.');
+    } finally {
+      setGoalSaving(false);
+    }
+  };
 
   const handleTestConnection = async () => {
     setPingStatus('loading');
@@ -118,6 +187,74 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           )}
         </div>
       </div>
+
+      {studentId && (
+        <div className="bg-light-surface rounded-2xl border border-slate-200/80 card-shadow p-6 space-y-4">
+          <div>
+            <h3 className="text-base font-extrabold font-heading text-slate-900">Learning Goals</h3>
+            <p className="text-xs text-slate-500 mt-0.5">Set and review persisted mastery targets.</p>
+          </div>
+          {goalsLoading ? (
+            <p className="text-xs text-slate-500">Loading learning goals...</p>
+          ) : goalsError ? (
+            <div className="p-3 rounded-xl border border-rose-200 bg-rose-50 text-xs text-rose-700">
+              {goalsError}
+            </div>
+          ) : (
+            <>
+              {goals.length > 0 && (
+                <div className="space-y-2">
+                  {goals.map((goal) => (
+                    <div key={goal.goal_id} className="px-3 py-2 rounded-lg border border-slate-100 bg-warm-cream/40 text-xs flex justify-between gap-3">
+                      <span className="font-bold text-slate-800">{goal.topic_name}</span>
+                      <span className="text-light-primary font-bold">{goal.target_score}% target</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {masteryTopics.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px_auto] gap-3 items-end">
+                  <label className="text-xs font-bold text-slate-700">
+                    Topic
+                    <select
+                      value={selectedGoalTopic}
+                      onChange={(e) => setSelectedGoalTopic(e.target.value)}
+                      className="mt-1.5 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+                    >
+                      {masteryTopics.map((topic) => (
+                        <option key={topic.topic_id} value={topic.topic_id}>
+                          {topic.topic_name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-xs font-bold text-slate-700">
+                    Target score
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      value={targetScore}
+                      onChange={(e) => setTargetScore(e.target.value)}
+                      className="mt-1.5 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveGoal()}
+                    disabled={goalSaving}
+                    className="px-4 py-2.5 bg-light-primary text-white rounded-lg text-xs font-bold disabled:opacity-50"
+                  >
+                    {goalSaving ? 'Saving...' : 'Save Goal'}
+                  </button>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500">No mastery topics available for goal setting.</p>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {/* Admin-only API Configuration & Health (hidden from student Settings) */}
       {userRole === 'admin' && (

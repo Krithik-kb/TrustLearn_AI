@@ -43,15 +43,15 @@
 ### Evidence Retrieval Relevance (v1)
 - **Top-1 Evidence Match (With Topic / Topicless)**: **86.67%** / **86.67%**
 - **Substantive Claims Top-1 Match (Topicless)**: **96.00%**
-- **Mean Top-1 Relevance (Substantive vs Insufficient)**: `0.8407` vs `0.3330`
+- **Mean Top-1 Relevance (Substantive vs Insufficient)**: `0.8419` vs `0.3331`
 
 ### Descriptive Statistics across Evaluated Claims
 
 | Metric Name | Mean | Min | Max | Median |
 | :--- | :--- | :--- | :--- | :--- |
-| `reliability_score` | 65.1767 | 30.0000 | 99.7000 | 68.3500 |
+| `reliability_score` | 65.1467 | 30.0000 | 99.7000 | 68.3500 |
 | `hallucination_probability` | 0.2770 | 0.0200 | 0.6500 | 0.1500 |
-| `confidence` | 0.7495 | 0.0750 | 0.9970 | 0.8572 |
+| `confidence` | 0.7495 | 0.0750 | 0.9972 | 0.8571 |
 | `factual_consistency` | 0.4933 | 0.0000 | 1.0000 | 0.6000 |
 | `source_credibility` | 0.9400 | 0.5000 | 1.0000 | 1.0000 |
 
@@ -60,12 +60,12 @@
 ---
 
 ## 5. Latency & Performance Profile
-- **Average Latency**: `42.48 ms`
-- **p50 Latency**: `42.14 ms`
-- **p95 Latency**: `51.59 ms` (`0.05159 seconds`)
-- **p99 Latency**: `62.19 ms`
+- **Average Latency**: `37.59 ms`
+- **p50 Latency**: `34.66 ms`
+- **p95 Latency**: `47.12 ms` (`0.04712 seconds`)
+- **p99 Latency**: `68.57 ms`
 - **Official Requirement**: `< 10.0 seconds`
-- **Compliance Status**: **PASSED** (p95 latency is 51.59 ms (0.05159 seconds), which easily satisfies the official PS-2 requirement of < 10.0 seconds.)
+- **Compliance Status**: **PASSED** (p95 latency is 47.12 ms (0.04712 seconds), which easily satisfies the official PS-2 requirement of < 10.0 seconds.)
 
 ---
 
@@ -88,10 +88,10 @@ Total Misclassified Cases: **1**
 - **Supported Claim False Positive Rate (FPR)**: **0.00%**
 - **Top-1 Evidence Match (With Topic / Topicless)**: **87.50%** / **87.50%**
 - **Substantive Claims Top-1 Match (Topicless)**: **96.30%**
-- **Mean Top-1 Relevance (Substantive vs Insufficient)**: `0.8786` vs `0.5247`
+- **Mean Top-1 Relevance (Substantive vs Insufficient)**: `0.8800` vs `0.5253`
 - **Gold Flagged Spans**: 25 | **Predicted Flagged Spans**: 25
-- **Span Exact-Offset P / R / F1**: `0.8400` / `0.8400` / **0.8400**
-- **Span Exact-Offset+Label P / R / F1**: `0.8400` / `0.8400` / **0.8400**
+- **Span Exact-Offset P / R / F1**: `1.0000` / `1.0000` / **1.0000**
+- **Span Exact-Offset+Label P / R / F1**: `1.0000` / `1.0000` / **1.0000**
 
 | Category | Total | Correct | Accuracy |
 | :--- | :--- | :--- | :--- |

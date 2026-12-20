@@ -761,6 +761,7 @@ function AuthenticatedWorkspace() {
             renderAdminSelectPrompt('Select a Student to Inspect Recommendations')
           ) : (
             <RecommendationsView
+              studentId={activeStudentId}
               rankingData={rankingData}
               loading={loadingRankings}
               error={rankingError}

@@ -1,0 +1,160 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1100 680] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 10865 >>
+stream
+1.000 0.961 0.929 rg 0.0 0.0 1100.0 680.0 re f
+0.106 0.263 0.196 rg 0.0 616.0 1100.0 64.0 re f
+BT /F2 17.0 Tf 1.000 1.000 1.000 rg 30.0 651.0 Td (TrustLearn MVP - Integrated PS-2 & PS-4 System Architecture) Tj ET
+BT /F1 10.0 Tf 0.847 0.953 0.863 rg 30.0 631.0 Td (Offline-First  |  CPU-Only  |  Zero Paid APIs  |  FastAPI + SQLite \(Schema v10\) + React/TypeScript + Docker) Tj ET
+1.20 w 0.929 0.969 1.000 rg 0.576 0.773 0.992 RG 28.0 498.0 1044.0 96.0 re B
+BT /F2 9.5 Tf 0.118 0.227 0.541 rg 40.0 576.0 Td (1. PRESENTATION LAYER  \(React + TypeScript + Vite Frontend\)) Tj ET
+1.20 w 1.000 1.000 1.000 rg 0.376 0.647 0.980 RG 44.0 510.0 240.0 56.0 re B
+BT /F2 10.5 Tf 0.059 0.090 0.165 rg 54.0 548.0 Td (Student Dashboard & LMS UI) Tj ET
+BT /F1 8.4 Tf 0.200 0.255 0.333 rg 54.0 532.0 Td (Home, My Learning, Learning Path,) Tj ET
+BT /F1 8.4 Tf 0.200 0.255 0.333 rg 54.0 519.1 Td (Practice & Assessments, Settings) Tj ET
+1.20 w 1.000 1.000 1.000 rg 0.376 0.647 0.980 RG 300.0 510.0 240.0 56.0 re B
+BT /F2 10.5 Tf 0.059 0.090 0.165 rg 310.0 548.0 Td (Explainability & Verify UI) Tj ET
+BT /F1 8.4 Tf 0.200 0.255 0.333 rg 310.0 532.0 Td (Claim-level spans, verdicts, trust) Tj ET
+BT /F1 8.4 Tf 0.200 0.255 0.333 rg 310.0 519.1 Td (breakdown, citation flags, corrections) Tj ET
+1.20 w 1.000 1.000 1.000 rg 0.376 0.647 0.980 RG 556.0 510.0 240.0 56.0 re B
+BT /F2 10.5 Tf 0.059 0.090 0.165 rg 566.0 548.0 Td (Auth & AI Tutor Assistant) Tj ET
+BT /F1 8.4 Tf 0.200 0.255 0.333 rg 566.0 532.0 Td (HttpOnly session, X-CSRF-Token,) Tj ET
+BT /F1 8.4 Tf 0.200 0.255 0.333 rg 566.0 519.1 Td (pre-delivery verified tutor chat) Tj ET
+1.20 w 0.973 0.980 0.988 rg 0.392 0.455 0.545 RG 812.0 510.0 244.0 56.0 re B
+BT /F2 10.5 Tf 0.059 0.090 0.165 rg 822.0 548.0 Td (Optional Prod Reverse Proxy) Tj ET
+BT /F1 8.4 Tf 0.200 0.255 0.333 rg 822.0 532.0 Td (Caddy HTTPS/TLS \(deploy/Caddyfile\)) Tj ET
+BT /F1 8.4 Tf 0.200 0.255 0.333 rg 822.0 519.1 Td (Strict CORS & Security Headers) Tj ET
+1.50 w 0.118 0.227 0.541 RG 164.0 510.0 m 164.0 474.0 l S
+0.118 0.227 0.541 rg 164.0 474.0 m 167.0 480.3 l 161.0 480.3 l h f
+1.50 w 0.118 0.227 0.541 RG 420.0 510.0 m 420.0 474.0 l S
+0.118 0.227 0.541 rg 420.0 474.0 m 423.0 480.3 l 417.0 480.3 l h f
+1.50 w 0.118 0.227 0.541 RG 676.0 510.0 m 676.0 474.0 l S
+0.118 0.227 0.541 rg 676.0 474.0 m 679.0 480.3 l 673.0 480.3 l h f
+1.40 w 1.000 1.000 1.000 rg 0.106 0.263 0.196 RG 28.0 370.0 1044.0 104.0 re B
+BT /F2 9.5 Tf 0.106 0.263 0.196 rg 40.0 456.0 Td (2. FASTAPI BACKEND & SECURITY LAYER  \(backend/main.py - 34 OpenAPI Paths, v0.7.0\)) Tj ET
+1.20 w 0.925 0.992 0.961 rg 0.204 0.827 0.600 RG 44.0 382.0 200.0 64.0 re B
+BT /F2 9.5 Tf 0.059 0.090 0.165 rg 54.0 428.0 Td (Official PS-4 APIs) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 54.0 412.0 Td (POST /api/v1/recommend) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 54.0 399.6 Td (GET /api/v1/students/{id}/mastery) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 54.0 387.2 Td (PUT/GET .../goals & history) Tj ET
+1.20 w 0.925 0.992 0.961 rg 0.204 0.827 0.600 RG 258.0 382.0 205.0 64.0 re B
+BT /F2 9.5 Tf 0.059 0.090 0.165 rg 268.0 428.0 Td (Official PS-2 APIs) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 268.0 412.0 Td (POST /api/v1/verify) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 268.0 399.6 Td (POST .../verify/document & /url) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 268.0 387.2 Td (POST .../verify/pre-delivery) Tj ET
+1.20 w 0.996 0.953 0.780 rg 0.961 0.620 0.043 RG 477.0 382.0 200.0 64.0 re B
+BT /F2 9.5 Tf 0.059 0.090 0.165 rg 487.0 428.0 Td (Auth, RBAC & CSRF) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 487.0 412.0 Td (POST /api/v1/auth/login, logout) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 487.0 399.6 Td (GET /api/v1/auth/me) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 487.0 387.2 Td (PBKDF2-310k + HttpOnly + CSRF) Tj ET
+1.20 w 0.941 0.976 1.000 rg 0.220 0.741 0.973 RG 691.0 382.0 185.0 64.0 re B
+BT /F2 9.5 Tf 0.059 0.090 0.165 rg 701.0 428.0 Td (LMS & Progress APIs) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 701.0 412.0 Td (Assessments \(server-graded\)) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 701.0 399.6 Td (Progress, Engagement, Streak) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 701.0 387.2 Td (Tutor messages & revisions) Tj ET
+1.20 w 0.945 0.961 0.976 rg 0.392 0.455 0.545 RG 890.0 382.0 166.0 64.0 re B
+BT /F2 9.5 Tf 0.059 0.090 0.165 rg 900.0 428.0 Td (Hardening & Health) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 900.0 412.0 Td (GET /api/v1/health) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 900.0 399.6 Td (Rate limiting & SSRF guard) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 900.0 387.2 Td (5 MB chunked upload cap) Tj ET
+1.50 w 0.016 0.471 0.341 RG 144.0 370.0 m 195.0 336.0 l S
+0.016 0.471 0.341 rg 195.0 336.0 m 191.4 342.0 l 188.1 337.0 l h f
+1.50 w 0.114 0.306 0.847 RG 360.0 370.0 m 540.0 336.0 l S
+0.114 0.306 0.847 rg 540.0 336.0 m 534.4 340.2 l 533.2 334.2 l h f
+1.50 w 0.486 0.176 0.071 RG 780.0 370.0 m 885.0 336.0 l S
+0.486 0.176 0.071 rg 885.0 336.0 m 879.9 340.8 l 878.1 335.0 l h f
+1.20 w 0.925 0.992 0.961 rg 0.020 0.588 0.412 RG 28.0 162.0 336.0 174.0 re B
+1.00 w 0.020 0.588 0.412 rg 0.020 0.588 0.412 RG 28.0 312.0 336.0 24.0 re B
+BT /F2 10.5 Tf 1.000 1.000 1.000 rg 85.4 320.0 Td (PS-4: Personalization & Adaptive Engine) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 38.0 296.0 Td (- personalization_service.py) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 38.0 283.2 Td (   Multi-factor fit: weakness, difficulty, prereqs,) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 38.0 270.4 Td (   format preference, duration & goals) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 38.0 257.6 Td (- curriculum_path_service.py) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 38.0 244.8 Td (   DAG validation, cycle check, reinforcement) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 38.0 232.0 Td (   for struggling & acceleration for mastery) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 38.0 219.2 Td (- content_representation_service.py) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 38.0 206.4 Td (   Local deterministic TF-IDF representations) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 38.0 193.6 Td (- Real-time adaptation: 40% prior + 60% quiz) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 38.0 180.8 Td (   score updates SQLite mastery immediately) Tj ET
+1.20 w 0.937 0.965 1.000 rg 0.114 0.306 0.847 RG 382.0 162.0 356.0 174.0 re B
+1.00 w 0.114 0.306 0.847 rg 0.114 0.306 0.847 RG 382.0 312.0 356.0 24.0 re B
+BT /F2 10.5 Tf 1.000 1.000 1.000 rg 457.9 320.0 Td (PS-2: Hallucination Detection Engine) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 392.0 296.0 Td (- response_analyzer.py & clause_verifier.py) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 392.0 283.2 Td (   Claim segmentation, exact char offsets, FACT/) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 392.0 270.4 Td (   OPINION/ASSUMPTION/INFERENCE labeling) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 392.0 257.6 Td (- evidence_retriever.py \(95-record corpus\)) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 392.0 244.8 Td (   Lexical/entity retrieval + topic awareness) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 392.0 232.0 Td (- internal_contradiction_service.py) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 392.0 219.2 Td (   Polarity, negation, quantifier & conflict checks) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 392.0 206.4 Td (- citation_validator.py & url_verification_service.py) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 392.0 193.6 Td (   Inline URL & fabricated citation validation) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 392.0 180.8 Td (- trustscore_service.py: bounded 0-100 score) Tj ET
+1.20 w 1.000 0.969 0.929 rg 0.761 0.255 0.047 RG 756.0 162.0 316.0 174.0 re B
+1.00 w 0.761 0.255 0.047 rg 0.761 0.255 0.047 RG 756.0 312.0 316.0 24.0 re B
+BT /F2 10.5 Tf 1.000 1.000 1.000 rg 811.9 320.0 Td (Integration & Unified Safety Ranking) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 766.0 296.0 Td (- ranking_service.py & integration_service.py) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 766.0 283.2 Td (   Combines PS-4 pedagogical fit with PS-2) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 766.0 270.4 Td (   TrustScore & contradiction safety penalties) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 766.0 257.6 Td (- tutor_service.py) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 766.0 244.8 Td (   Grounded responses checked via) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 766.0 232.0 Td (   /api/v1/verify/pre-delivery before display) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 766.0 219.2 Td (- Explainability Output) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 766.0 206.4 Td (   Human-readable recommendation rationales,) Tj ET
+BT /F1 8.3 Tf 0.200 0.255 0.333 rg 766.0 193.6 Td (   flagged spans, sources & revision history) Tj ET
+1.50 w 0.200 0.255 0.333 RG 364.0 250.0 m 382.0 250.0 l S
+0.200 0.255 0.333 rg 382.0 250.0 m 375.7 253.0 l 375.7 247.0 l h f
+1.50 w 0.200 0.255 0.333 RG 738.0 250.0 m 756.0 250.0 l S
+0.200 0.255 0.333 rg 756.0 250.0 m 749.7 253.0 l 749.7 247.0 l h f
+1.50 w 0.200 0.255 0.333 RG 196.0 162.0 m 196.0 132.0 l S
+0.200 0.255 0.333 rg 196.0 132.0 m 199.0 138.3 l 193.0 138.3 l h f
+1.50 w 0.200 0.255 0.333 RG 560.0 162.0 m 560.0 132.0 l S
+0.200 0.255 0.333 rg 560.0 132.0 m 563.0 138.3 l 557.0 138.3 l h f
+1.50 w 0.200 0.255 0.333 RG 914.0 162.0 m 914.0 132.0 l S
+0.200 0.255 0.333 rg 914.0 132.0 m 917.0 138.3 l 911.0 138.3 l h f
+1.20 w 0.973 0.980 0.988 rg 0.278 0.333 0.412 RG 28.0 40.0 1044.0 92.0 re B
+BT /F2 9.5 Tf 0.200 0.255 0.333 rg 40.0 115.0 Td (4. PERSISTENCE, DATASETS & RUNTIME INFRASTRUCTURE  \(Docker Non-Root uid=999, Volume: trustlearn_data\)) Tj ET
+1.20 w 1.000 1.000 1.000 rg 0.392 0.455 0.545 RG 44.0 52.0 326.0 54.0 re B
+BT /F2 9.2 Tf 0.059 0.090 0.165 rg 54.0 88.0 Td (SQLite Persistence \(Schema v10\)) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 54.0 72.0 Td (Students \(35\), Topics \(12\), Content \(50\), Questions \(36\),) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 54.0 59.6 Td (Mastery, Goals, Progress, Auth/Sessions, History) Tj ET
+1.20 w 1.000 1.000 1.000 rg 0.392 0.455 0.545 RG 386.0 52.0 330.0 54.0 re B
+BT /F2 9.2 Tf 0.059 0.090 0.165 rg 396.0 88.0 Td (Production Knowledge Corpus \(datasets/\)) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 396.0 72.0 Td (evidence.csv \(95 records: NIST, CP-Algo, OpenDSA, PyDocs\)) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 396.0 59.6 Td (Configurable DATASETS_DIR + AMYPO CSV aliases) Tj ET
+1.20 w 1.000 1.000 1.000 rg 0.392 0.455 0.545 RG 732.0 52.0 324.0 54.0 re B
+BT /F2 9.2 Tf 0.059 0.090 0.165 rg 742.0 88.0 Td (Frozen Benchmarks & Runtime Profile) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 742.0 72.0 Td (v1 \(30\), v2 \(32\), 72-claim challenge \(never read at runtime\)) Tj ET
+BT /F1 7.9 Tf 0.200 0.255 0.333 rg 742.0 59.6 Td (RAM: ~56 MiB | PS-2 P95: 98.15 ms | PS-4 P95: 50.71 ms) Tj ET
+BT /F1 8.2 Tf 0.392 0.455 0.545 rg 28.0 19.0 Td (TrustLearn MVP Acceptance Package  |  Generated from verified repository state \(2026-12-20\)  |  No external cloud/LLM APIs used at runtime) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000258 00000 n 
+0000000328 00000 n 
+0000000403 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+11321
+%%EOF

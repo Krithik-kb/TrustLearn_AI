@@ -464,6 +464,32 @@ class PS2AnalysisService:
         self, span: ExtractedSpan, overall_label: str
     ) -> List[Tuple[str, int, int]]:
         """Localize unreliable clauses within a multi-clause sentence while preserving exact offsets."""
+        if overall_label == "PARTIALLY_SUPPORTED":
+            contrast_markers = re.search(
+                r"\b(?:but|whereas|while|however|although|though)\b",
+                span.text,
+                re.IGNORECASE,
+            )
+            try:
+                from backend.services.clause_verifier import split_clauses_with_offsets
+                clause_verifier = self.verifier._get_clause_verifier()
+                clauses = split_clauses_with_offsets(span.text)
+            except Exception:
+                clauses = []
+
+            contradicted_clauses: List[Tuple[str, int, int]] = []
+            if not contrast_markers:
+                return [(span.text, span.start, span.end)]
+            for c in clauses:
+                c_res = clause_verifier.analyze_claim(c.text)
+                if c_res.predicted_label == "CONTRADICTED":
+                    contradicted_clauses.append(
+                        (c.text, span.start + c.start, span.start + c.end)
+                    )
+            if not contradicted_clauses:
+                return [(span.text, span.start, span.end)]
+            if 0 < len(contradicted_clauses) < len(clauses):
+                return contradicted_clauses
         try:
             from backend.services.clause_verifier import split_clauses_with_offsets
 
@@ -478,7 +504,9 @@ class PS2AnalysisService:
         unreliable: List[Tuple[str, int, int]] = []
         for c in clauses:
             c_res = clause_verifier.analyze_claim(c.text)
-            if c_res.predicted_label != "SUPPORTED":
+            if c_res.predicted_label == "CONTRADICTED":
+                unreliable.append((c.text, span.start + c.start, span.start + c.end))
+            elif overall_label == "CONTRADICTED" and c_res.predicted_label != "SUPPORTED":
                 unreliable.append((c.text, span.start + c.start, span.start + c.end))
 
         # Only narrow when at least one clause is supported and at least one is unreliable

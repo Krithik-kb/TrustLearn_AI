@@ -1,12 +1,15 @@
 """SQLite repository queries for students, topics, learning content, and performance."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import hashlib
+import hmac
 import json
 from pathlib import Path
 import sqlite3
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from backend.db.connection import db_session
+from backend.db.config import get_revision_retention_days
 
 
 class StudentNotFoundDBError(Exception):
@@ -108,6 +111,215 @@ def _row_to_event_dict(r: sqlite3.Row) -> Dict[str, Any]:
         "metadata": metadata,
         "created_at": r["created_at"],
     }
+
+
+def upsert_student_goal(
+    student_id: str,
+    topic_id: str,
+    target_score: float,
+    db_path: Optional[Union[str, Path]] = None,
+) -> Dict[str, Any]:
+    """Create or reactivate a student's persisted topic learning goal."""
+    with db_session(db_path) as conn:
+        sid = _ensure_student_exists(conn, student_id)
+        tid = topic_id.strip()
+        topic = conn.execute(
+            "SELECT topic_id, topic_name FROM topics WHERE topic_id = ?;",
+            (tid,),
+        ).fetchone()
+        if not topic:
+            raise TopicNotFoundDBError(f"Topic '{tid}' not found.")
+        now_iso = _utc_now_iso()
+        conn.execute(
+            """
+            INSERT INTO student_goals (
+                student_id, topic_id, target_score, status, created_at, updated_at
+            )
+            VALUES (?, ?, ?, 'active', ?, ?)
+            ON CONFLICT(student_id, topic_id) DO UPDATE SET
+                target_score = excluded.target_score,
+                status = 'active',
+                updated_at = excluded.updated_at;
+            """,
+            (sid, tid, float(target_score), now_iso, now_iso),
+        )
+        row = conn.execute(
+            """
+            SELECT goal_id, student_id, topic_id, target_score, status, created_at, updated_at
+            FROM student_goals
+            WHERE student_id = ? AND topic_id = ?;
+            """,
+            (sid, tid),
+        ).fetchone()
+    return {
+        "goal_id": int(row["goal_id"]),
+        "student_id": row["student_id"],
+        "topic_id": row["topic_id"],
+        "topic_name": topic["topic_name"],
+        "target_score": float(row["target_score"]),
+        "status": row["status"],
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+    }
+
+
+def list_student_goals(
+    student_id: str,
+    db_path: Optional[Union[str, Path]] = None,
+) -> List[Dict[str, Any]]:
+    """Return persisted learning goals for a student."""
+    with db_session(db_path) as conn:
+        sid = _ensure_student_exists(conn, student_id)
+        rows = conn.execute(
+            """
+            SELECT g.goal_id, g.student_id, g.topic_id, t.topic_name,
+                   g.target_score, g.status, g.created_at, g.updated_at
+            FROM student_goals g
+            JOIN topics t ON t.topic_id = g.topic_id
+            WHERE g.student_id = ?
+            ORDER BY g.updated_at DESC, g.goal_id DESC;
+            """,
+            (sid,),
+        ).fetchall()
+    return [
+        {
+            "goal_id": int(row["goal_id"]),
+            "student_id": row["student_id"],
+            "topic_id": row["topic_id"],
+            "topic_name": row["topic_name"],
+            "target_score": float(row["target_score"]),
+            "status": row["status"],
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+        }
+        for row in rows
+    ]
+
+
+def save_recommendation_history(
+    student_id: str,
+    recommendations: List[Dict[str, Any]],
+    top_k: int,
+    context_topic_id: Optional[str] = None,
+    db_path: Optional[Union[str, Path]] = None,
+) -> Dict[str, Any]:
+    """Persist the generated recommendation set for later audit and history inspection."""
+    with db_session(db_path) as conn:
+        sid = _ensure_student_exists(conn, student_id)
+        generated_at = _utc_now_iso()
+        context = context_topic_id.strip() if context_topic_id else None
+        if context:
+            exists = conn.execute(
+                "SELECT 1 FROM topics WHERE topic_id = ?;",
+                (context,),
+            ).fetchone()
+            if not exists:
+                context = None
+        payload_json = json.dumps(recommendations, ensure_ascii=False)
+        latest = conn.execute(
+            """
+            SELECT recommendation_id, student_id, generated_at,
+                   context_topic_id, top_k, payload_json
+            FROM recommendation_history
+            WHERE student_id = ?
+            ORDER BY recommendation_id DESC
+            LIMIT 1;
+            """,
+            (sid,),
+        ).fetchone()
+        if (
+            latest
+            and latest["context_topic_id"] == context
+            and int(latest["top_k"]) == int(top_k)
+            and latest["payload_json"] == payload_json
+        ):
+            return {
+                "recommendation_id": int(latest["recommendation_id"]),
+                "student_id": latest["student_id"],
+                "generated_at": latest["generated_at"],
+                "context_topic_id": latest["context_topic_id"],
+                "top_k": int(latest["top_k"]),
+                "recommendations": recommendations,
+            }
+        conn.execute(
+            """
+            INSERT INTO recommendation_history (
+                student_id, generated_at, context_topic_id, top_k, payload_json
+            )
+            VALUES (?, ?, ?, ?, ?);
+            """,
+            (
+                sid,
+                generated_at,
+                context,
+                int(top_k),
+                payload_json,
+            ),
+        )
+        row = conn.execute(
+            """
+            SELECT recommendation_id, student_id, generated_at,
+                   context_topic_id, top_k, payload_json
+            FROM recommendation_history
+            WHERE student_id = ?
+            ORDER BY recommendation_id DESC
+            LIMIT 1;
+            """,
+            (sid,),
+        ).fetchone()
+    return {
+        "recommendation_id": int(row["recommendation_id"]),
+        "student_id": row["student_id"],
+        "generated_at": row["generated_at"],
+        "context_topic_id": row["context_topic_id"],
+        "top_k": int(row["top_k"]),
+        "recommendations": json.loads(row["payload_json"]),
+    }
+
+
+def list_recommendation_history(
+    student_id: str,
+    limit: int = 20,
+    offset: int = 0,
+    db_path: Optional[Union[str, Path]] = None,
+) -> Tuple[int, List[Dict[str, Any]]]:
+    """Return paginated recommendation history for a student."""
+    with db_session(db_path) as conn:
+        sid = _ensure_student_exists(conn, student_id)
+        total = int(
+            conn.execute(
+                "SELECT COUNT(*) AS cnt FROM recommendation_history WHERE student_id = ?;",
+                (sid,),
+            ).fetchone()["cnt"]
+        )
+        rows = conn.execute(
+            """
+            SELECT recommendation_id, student_id, generated_at,
+                   context_topic_id, top_k, payload_json
+            FROM recommendation_history
+            WHERE student_id = ?
+            ORDER BY recommendation_id DESC
+            LIMIT ? OFFSET ?;
+            """,
+            (sid, limit, offset),
+        ).fetchall()
+    history: List[Dict[str, Any]] = []
+    for row in rows:
+        try:
+            payload = json.loads(row["payload_json"])
+            if not isinstance(payload, list):
+                payload = []
+        except json.JSONDecodeError:
+            payload = []
+        history.append({
+            "recommendation_id": int(row["recommendation_id"]),
+            "student_id": row["student_id"],
+            "generated_at": row["generated_at"],
+            "context_topic_id": row["context_topic_id"],
+            "top_k": int(row["top_k"]),
+            "recommendations": payload,
+        })
+    return total, history
 
 
 def list_students(
@@ -1557,6 +1769,298 @@ def grade_and_submit_student_assessment(
     )
     record["question_results"] = question_results
     return record
+
+
+def hash_revision_owner_token(owner_token: str) -> str:
+    """Hash an owner capability token for SQLite storage."""
+    return hashlib.sha256(owner_token.encode("utf-8")).hexdigest()
+
+
+def _constant_time_token_match(stored_hash: str, owner_token: str) -> bool:
+    """Compare a stored owner-token hash with the presented capability in constant time."""
+    candidate_hash = hash_revision_owner_token(owner_token)
+    return hmac.compare_digest(stored_hash, candidate_hash)
+
+
+def create_revision_chain(
+    *,
+    chain_id: str,
+    owner_token: str,
+    db_path: Optional[Union[str, Path]] = None,
+) -> Dict[str, Any]:
+    """Create a new bearer-capability chain with a retention expiry."""
+    now = datetime.now(timezone.utc)
+    expires = now + timedelta(days=get_revision_retention_days())
+    now_iso = now.isoformat(timespec="seconds")
+    expires_iso = expires.isoformat(timespec="seconds")
+    owner_token_hash = hash_revision_owner_token(owner_token)
+    with db_session(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO verification_revision_chains (
+                chain_id, owner_token_hash, created_at, expires_at
+            )
+            VALUES (?, ?, ?, ?);
+            """,
+            (chain_id, owner_token_hash, now_iso, expires_iso),
+        )
+    return {"chain_id": chain_id, "created_at": now_iso, "expires_at": expires_iso}
+
+
+def _authorize_revision_chain(
+    *,
+    chain_id: str,
+    owner_token: str,
+    db_path: Optional[Union[str, Path]] = None,
+) -> Tuple[str, Optional[Dict[str, Any]]]:
+    """Authorize a chain without revealing whether a different chain ID exists."""
+    if not owner_token or not owner_token.strip():
+        return "missing", None
+    presented = owner_token.strip()
+    with db_session(db_path) as conn:
+        row = conn.execute(
+            """
+            SELECT chain_id, owner_token_hash, created_at, expires_at
+            FROM verification_revision_chains
+            WHERE chain_id = ?;
+            """,
+            (chain_id,),
+        ).fetchone()
+    if row is None:
+        return "invalid", None
+    stored_hash = str(row["owner_token_hash"])
+    if not _constant_time_token_match(stored_hash, presented):
+        return "invalid", None
+    expires_at = str(row["expires_at"])
+    try:
+        expires = datetime.fromisoformat(expires_at)
+        if expires.tzinfo is None:
+            expires = expires.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return "invalid", None
+    if expires <= datetime.now(timezone.utc):
+        return "expired", {"expires_at": expires_at}
+    return "authorized", {
+        "chain_id": str(row["chain_id"]),
+        "created_at": str(row["created_at"]),
+        "expires_at": expires_at,
+    }
+
+
+def record_verification_revision(
+    *,
+    revision_id: str,
+    chain_id: str,
+    parent_revision_id: Optional[str],
+    original_response_text: str,
+    revised_response_text: str,
+    source_context: Optional[str],
+    original_result: Dict[str, Any],
+    revised_result: Dict[str, Any],
+    db_path: Optional[Union[str, Path]] = None,
+) -> Dict[str, Any]:
+    """Persist an immutable before/after PS-2 verification revision audit."""
+    now_iso = _utc_now_iso()
+    with db_session(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO verification_revisions (
+                revision_uuid, chain_id, parent_revision_id, original_response_text,
+                revised_response_text, source_context,
+                original_result_json, revised_result_json, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """,
+            (
+                revision_id,
+                chain_id,
+                parent_revision_id,
+                original_response_text,
+                revised_response_text,
+                source_context,
+                json.dumps(original_result, separators=(",", ":"), sort_keys=True),
+                json.dumps(revised_result, separators=(",", ":"), sort_keys=True),
+                now_iso,
+            ),
+        )
+        row = conn.execute(
+            """
+            SELECT revision_uuid, chain_id, parent_revision_id,
+                   original_response_text, revised_response_text, source_context,
+                   original_result_json, revised_result_json, created_at
+            FROM verification_revisions
+            WHERE revision_uuid = ?;
+            """,
+            (revision_id,),
+        ).fetchone()
+    return {
+        "revision_id": str(row["revision_uuid"]),
+        "chain_id": str(row["chain_id"]),
+        "parent_revision_id": row["parent_revision_id"],
+        "original_response_text": str(row["original_response_text"]),
+        "revised_response_text": str(row["revised_response_text"]),
+        "source_context": row["source_context"],
+        "original_result": json.loads(str(row["original_result_json"])),
+        "revised_result": json.loads(str(row["revised_result_json"])),
+        "created_at": str(row["created_at"]),
+    }
+
+
+def get_authorized_verification_revision(
+    *,
+    revision_id: str,
+    owner_token: str,
+    db_path: Optional[Union[str, Path]] = None,
+) -> Tuple[str, Optional[Dict[str, Any]]]:
+    """Retrieve one revision only after its chain capability is authorized."""
+    if not owner_token or not owner_token.strip():
+        return "missing", None
+    with db_session(db_path) as conn:
+        row = conn.execute(
+            """
+            SELECT revision_uuid, chain_id, parent_revision_id,
+                   original_response_text, revised_response_text, source_context,
+                   original_result_json, revised_result_json, created_at
+            FROM verification_revisions
+            WHERE revision_uuid = ?;
+            """,
+            (revision_id,),
+        ).fetchone()
+    if row is None:
+        with db_session(db_path) as conn:
+            chain_rows = conn.execute(
+                "SELECT owner_token_hash FROM verification_revision_chains;"
+            ).fetchall()
+        candidate_matches = any(
+            _constant_time_token_match(str(chain_row["owner_token_hash"]), owner_token)
+            for chain_row in chain_rows
+        )
+        if not candidate_matches:
+            return "invalid", None
+        return "not_found", None
+    auth_status, _ = _authorize_revision_chain(
+        chain_id=str(row["chain_id"]),
+        owner_token=owner_token,
+        db_path=db_path,
+    )
+    if auth_status != "authorized":
+        return auth_status, None
+    return "authorized", {
+        "revision_id": str(row["revision_uuid"]),
+        "chain_id": str(row["chain_id"]),
+        "parent_revision_id": row["parent_revision_id"],
+        "original_response_text": str(row["original_response_text"]),
+        "revised_response_text": str(row["revised_response_text"]),
+        "source_context": row["source_context"],
+        "original_result": json.loads(str(row["original_result_json"])),
+        "revised_result": json.loads(str(row["revised_result_json"])),
+        "created_at": str(row["created_at"]),
+    }
+
+
+def get_authorized_parent_revision(
+    *,
+    revision_id: str,
+    chain_id: str,
+    owner_token: str,
+    db_path: Optional[Union[str, Path]] = None,
+) -> Tuple[str, Optional[Dict[str, Any]]]:
+    """Validate parent existence, chain membership, and capability authorization."""
+    auth_status, chain = _authorize_revision_chain(
+        chain_id=chain_id,
+        owner_token=owner_token,
+        db_path=db_path,
+    )
+    if auth_status != "authorized":
+        return auth_status, None
+    with db_session(db_path) as conn:
+        row = conn.execute(
+            """
+            SELECT revision_uuid, chain_id, parent_revision_id,
+                   original_response_text, revised_response_text,
+                   source_context, original_result_json, revised_result_json, created_at
+            FROM verification_revisions
+            WHERE revision_uuid = ?;
+            """,
+            (revision_id,),
+        ).fetchone()
+    if row is None:
+        return "not_found", None
+    if str(row["chain_id"]) != chain_id:
+        return "invalid_parent", None
+    return "authorized", {
+        "revision_id": str(row["revision_uuid"]),
+        "chain_id": str(row["chain_id"]),
+        "parent_revision_id": row["parent_revision_id"],
+        "original_response_text": str(row["original_response_text"]),
+        "revised_response_text": str(row["revised_response_text"]),
+        "source_context": row["source_context"],
+        "original_result": json.loads(str(row["original_result_json"])),
+        "revised_result": json.loads(str(row["revised_result_json"])),
+        "created_at": str(row["created_at"]),
+        "expires_at": chain["expires_at"] if chain else None,
+    }
+
+
+def delete_authorized_revision_chain(
+    *,
+    chain_id: str,
+    owner_token: str,
+    db_path: Optional[Union[str, Path]] = None,
+) -> Tuple[str, int]:
+    """Delete a chain and every associated revision transactionally."""
+    auth_status, _ = _authorize_revision_chain(
+        chain_id=chain_id,
+        owner_token=owner_token,
+        db_path=db_path,
+    )
+    if auth_status != "authorized":
+        return auth_status, 0
+    with db_session(db_path) as conn:
+        revision_count = int(
+            conn.execute(
+                "SELECT COUNT(*) AS c FROM verification_revisions WHERE chain_id = ?;",
+                (chain_id,),
+            ).fetchone()["c"]
+        )
+        conn.execute(
+            "DELETE FROM verification_revisions WHERE chain_id = ?;",
+            (chain_id,),
+        )
+        conn.execute(
+            "DELETE FROM verification_revision_chains WHERE chain_id = ?;",
+            (chain_id,),
+        )
+    return "deleted", revision_count
+
+
+def cleanup_expired_revision_chains(
+    db_path: Optional[Union[str, Path]] = None,
+) -> int:
+    """Transactionally delete expired chains and all associated revision text."""
+    now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    deleted = 0
+    with db_session(db_path) as conn:
+        expired = conn.execute(
+            """
+            SELECT chain_id
+            FROM verification_revision_chains
+            WHERE expires_at <= ?;
+            """,
+            (now_iso,),
+        ).fetchall()
+        for row in expired:
+            chain_id = str(row["chain_id"])
+            conn.execute(
+                "DELETE FROM verification_revisions WHERE chain_id = ?;",
+                (chain_id,),
+            )
+            conn.execute(
+                "DELETE FROM verification_revision_chains WHERE chain_id = ?;",
+                (chain_id,),
+            )
+            deleted += 1
+    return deleted
 
 
 def get_pre_delivery_by_idempotency_key(

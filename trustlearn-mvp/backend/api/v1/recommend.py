@@ -11,6 +11,7 @@ from backend.auth.dependencies import (
 )
 from backend.schemas.api_v1 import RecommendRequest, RecommendResponse, RecommendationItemV1
 from backend.schemas.ranking import CandidateInput, RankingRequest
+from backend.db.repositories import save_recommendation_history
 from backend.services.personalization_service import (
     ContentNotFoundError,
     InvalidTopKError,
@@ -98,6 +99,22 @@ def post_recommend_v1(
 
         scored_items.sort(key=lambda item: (-item.score, item.content_id))
         final_items = scored_items[: request.top_k]
+
+        recommendations_payload = [
+            {
+                "content_id": item.content_id,
+                "title": item.title,
+                "score": item.score,
+                "reason": item.reason,
+            }
+            for item in final_items
+        ]
+        save_recommendation_history(
+            student_id=student_id,
+            recommendations=recommendations_payload,
+            top_k=request.top_k,
+            context_topic_id=current_topic,
+        )
 
         return RecommendResponse(
             student_id=p_response.student_id,

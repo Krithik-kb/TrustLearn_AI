@@ -50,8 +50,8 @@ def test_sqlite_mastery_assessment_and_adaptive_recommendation_loop(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     db_file, stu_client, _ = _setup_clients(tmp_path, monkeypatch)
-    assert SCHEMA_VERSION == 7
-    assert get_schema_version(db_file) == 7
+    assert SCHEMA_VERSION == 10
+    assert get_schema_version(db_file) == 10
 
     # 1. Baseline mastery from SQLite
     m_before = stu_client.get("/api/v1/students/STU_001/mastery").json()

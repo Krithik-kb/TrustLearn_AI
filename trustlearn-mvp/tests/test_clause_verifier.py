@@ -9,12 +9,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.main import app
+from backend.schemas.api_v1 import VerifyRequestV1
 from backend.services.clause_verifier import (
     ClauseVerifier,
     extract_structured_facts,
     split_clauses_with_offsets,
 )
 from backend.services.evidence_retriever import SubjectAwareEvidenceRetriever
+from backend.services.ps2_analysis_service import PS2AnalysisService
 from backend.services.trustscore_service import TrustScoreService
 from backend.services.verification_service import VerificationService
 
@@ -369,6 +371,153 @@ class TestAuditRepairRegressions:
 
     def setup_method(self) -> None:
         self.default_verifier = VerificationService()
+
+    def test_partial_support_spans_cover_the_partial_sentence(self) -> None:
+        response = (
+            "Hash tables provide O(1) average lookup time, "
+            "and worst-case lookups are guaranteed to remain strictly O(1)."
+        )
+        result = PS2AnalysisService().analyze_response(VerifyRequestV1(response_text=response))
+        assert result.verdict in {"partially_reliable", "misleading"}
+        partial_spans = [span for span in result.flagged_spans if span.label == "PARTIALLY_SUPPORTED"]
+        assert partial_spans
+        assert response[partial_spans[0].start:partial_spans[0].end] == response
+
+    def test_linked_list_head_operations_do_not_use_tail_evidence_as_support(self) -> None:
+        claim = (
+            "Deleting or inserting at the head of a singly linked list "
+            "requires shifting all remaining nodes in O(n) time."
+        )
+        result = self.default_verifier.verify_claim(claim)
+        assert result.predicted_label == "CONTRADICTED"
+
+    def test_capability_polarity_tracks_each_error_kind_separately(self) -> None:
+        corpus = [
+            {
+                "evidence_id": "EV_CAP",
+                "topic_id": "TOPIC_PROB",
+                "claim": "A probabilistic membership filter can produce false positives but never false negatives.",
+                "evidence_text": "A probabilistic membership filter may yield false positives, whereas false negatives never occur.",
+                "source_name": "General CS Reference",
+                "source_url": "",
+                "source_authority": "high",
+            }
+        ]
+        ret = SubjectAwareEvidenceRetriever(evidence_records=corpus)
+        vs = VerificationService(retriever=ret, clause_verifier=ClauseVerifier(retriever=ret))
+
+        assert vs.verify_claim("The filter yields false positives and never yields false negatives.").predicted_label == "SUPPORTED"
+        assert vs.verify_claim("The filter yields no false positives and frequently emits false negatives.").predicted_label == "CONTRADICTED"
+        assert vs.verify_claim("The filter prevents every false positive and cannot produce false negatives.").predicted_label == "CONTRADICTED"
+
+    def test_negative_weight_and_worst_case_scope_remain_distinct(self) -> None:
+        corpus = [
+            {
+                "evidence_id": "EV_BF",
+                "topic_id": "TOPIC_GRAPH",
+                "claim": "The relaxation algorithm handles negative edge weights in cubic time.",
+                "evidence_text": "The relaxation algorithm handles graphs containing negative edge weights in O(V E) worst-case time.",
+                "source_name": "Graph Algorithms Reference",
+                "source_url": "",
+                "source_authority": "high",
+            },
+            {
+                "evidence_id": "EV_DIJ",
+                "topic_id": "TOPIC_GRAPH",
+                "claim": "Dijkstra assumes non-negative edge weights.",
+                "evidence_text": "Dijkstra's shortest-path algorithm assumes all edge weights are non-negative and rejects negative-edge graphs.",
+                "source_name": "Graph Algorithms Reference",
+                "source_url": "",
+                "source_authority": "high",
+            },
+        ]
+        ret = SubjectAwareEvidenceRetriever(evidence_records=corpus)
+        vs = VerificationService(retriever=ret, clause_verifier=ClauseVerifier(retriever=ret))
+
+        assert vs.verify_claim("The relaxation algorithm rejects graphs containing negative edge weights.").predicted_label == "CONTRADICTED"
+        assert vs.verify_claim("Dijkstra assumes non-negative edge weights and rejects negative-edge graphs.").predicted_label == "SUPPORTED"
+
+    def test_heap_sibling_order_and_mutable_buffer_claims_are_relational(self) -> None:
+        corpus = [
+            {
+                "evidence_id": "EV_HEAP",
+                "topic_id": "TOPIC_HEAP",
+                "claim": "A binary min-heap orders each parent before both children without ordering sibling keys.",
+                "evidence_text": "Each parent key is less than or equal to both child keys, with no ordering enforced between sibling keys.",
+                "source_name": "Heap Reference",
+                "source_url": "",
+                "source_authority": "high",
+            },
+            {
+                "evidence_id": "EV_BUFFER",
+                "topic_id": "TOPIC_BUFFER",
+                "claim": "A mutable string buffer appends in amortized constant time.",
+                "evidence_text": "Repeated append operations use a resizable contiguous buffer in amortized O(1) time per append.",
+                "source_name": "Text Buffer Reference",
+                "source_url": "",
+                "source_authority": "high",
+            },
+        ]
+        ret = SubjectAwareEvidenceRetriever(evidence_records=corpus)
+        vs = VerificationService(retriever=ret, clause_verifier=ClauseVerifier(retriever=ret))
+
+        assert vs.verify_claim("Both child nodes store smaller keys than their parent.").predicted_label == "CONTRADICTED"
+        assert vs.verify_claim("Keys in the right subtree are strictly larger than keys in the left subtree.").predicted_label == "CONTRADICTED"
+        assert vs.verify_claim("Repeated character appends require quadratic whole-buffer copying each time.").predicted_label == "CONTRADICTED"
+
+    def test_operation_specific_and_unknown_property_claims_are_not_supported(self) -> None:
+        corpus = [
+            {
+                "evidence_id": "EV_DEQUE",
+                "topic_id": "TOPIC_DEQUE",
+                "claim": "A linked deque provides constant-time head and tail updates.",
+                "evidence_text": "A linked deque supports O(1) insertion and removal at the head and tail; random middle lookup takes O(n).",
+                "source_name": "Deque Reference",
+                "source_url": "",
+                "source_authority": "high",
+            },
+            {
+                "evidence_id": "EV_BALANCE",
+                "topic_id": "TOPIC_TREE",
+                "claim": "A balanced AVL tree guarantees logarithmic search.",
+                "evidence_text": "An AVL tree maintains balance and guarantees O(log n) worst-case search.",
+                "source_name": "AVL Reference",
+                "source_url": "",
+                "source_authority": "high",
+            },
+        ]
+        ret = SubjectAwareEvidenceRetriever(evidence_records=corpus)
+        vs = VerificationService(retriever=ret, clause_verifier=ClauseVerifier(retriever=ret))
+
+        assert vs.verify_claim("A linked deque has constant-time head updates and constant-time random middle lookup.").predicted_label == "PARTIALLY_SUPPORTED"
+        assert vs.verify_claim("AVL trees guarantee logarithmic search and reduce GPU wattage by 30 percent.").predicted_label == "PARTIALLY_SUPPORTED"
+
+    def test_separate_chaining_and_insertion_sort_scope_improvements(self) -> None:
+        corpus = [
+            {
+                "evidence_id": "EV_CHAIN",
+                "topic_id": "TOPIC_HASH",
+                "claim": "Separate chaining stores colliding keys in linked chains.",
+                "evidence_text": "Separate chaining stores colliding keys in linked chains with O(1) average lookup and O(n) worst-case lookup.",
+                "source_name": "Hash Table Reference",
+                "source_url": "",
+                "source_authority": "high",
+            },
+            {
+                "evidence_id": "EV_INSERT",
+                "topic_id": "TOPIC_SORT",
+                "claim": "Insertion sort is efficient on nearly sorted inputs.",
+                "evidence_text": "Insertion sort takes O(n) time on already sorted input and O(n^2) worst-case time.",
+                "source_name": "Sorting Reference",
+                "source_url": "",
+                "source_authority": "high",
+            },
+        ]
+        ret = SubjectAwareEvidenceRetriever(evidence_records=corpus)
+        vs = VerificationService(retriever=ret, clause_verifier=ClauseVerifier(retriever=ret))
+
+        assert vs.verify_claim("Separate chaining uses linked chains and guarantees constant-time worst-case lookup.").predicted_label == "PARTIALLY_SUPPORTED"
+        assert vs.verify_claim("Insertion sort handles already sorted input efficiently and always takes linear time in every case.").predicted_label == "PARTIALLY_SUPPORTED"
 
     def test_arrays_o1_indexing_and_hash_table_lookup_no_phrase_traps(self) -> None:
         arr_res = self.default_verifier.verify_claim("Arrays provide O(1) access by index.")

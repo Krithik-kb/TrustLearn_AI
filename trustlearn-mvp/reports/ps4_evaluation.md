@@ -38,10 +38,10 @@
 
 | Performance Dimension | Measured Value | Official Requirement | Compliance Status |
 | :--- | :--- | :--- | :--- |
-| **p95 Recommendation Latency** | `327.16 ms` (`0.32716 s`) | `< 1.0 second (1000 ms)` | **PASSED** (p95 recommendation latency is 327.16 ms (0.32716 seconds), which easily satisfies the official PS-4 requirement of < 1.0 second.) |
-| **Average Recommendation Latency** | `277.68 ms` | Low latency | **PASSED** |
-| **Incremental Traced Heap Alloc** | `0.2 MB` | `≤ 4096.0 MB` | **PASSED** |
-| **Measured Process RSS Memory** | `31.02 MB` | `≤ 4096.0 MB` | **PASSED** |
+| **p95 Recommendation Latency** | `291.61 ms` (`0.29161 s`) | `< 1.0 second (1000 ms)` | **PASSED** (p95 recommendation latency is 291.61 ms (0.29161 seconds), which easily satisfies the official PS-4 requirement of < 1.0 second.) |
+| **Average Recommendation Latency** | `210.25 ms` | Low latency | **PASSED** |
+| **Incremental Traced Heap Alloc** | `0.21 MB` | `≤ 4096.0 MB` | **PASSED** |
+| **Measured Process RSS Memory** | `113.9 MB` | `≤ 4096.0 MB` | **PASSED** |
 | **Compute Requirement** | `CPU-only` | `100% CPU Compatible` | **PASSED** |
 
 *Memory Measurement Method: incremental_traced_heap_alloc_mb measures Python heap memory allocated during recommendation execution (via tracemalloc); measured_process_rss_mb represents actual OS process Resident Set Size (RSS) / Working Set RAM. Both easily satisfy the <= 4096.0 MB (4.0 GB RAM) limit.*

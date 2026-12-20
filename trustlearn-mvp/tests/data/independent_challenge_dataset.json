@@ -1,0 +1,1160 @@
+{
+  "metadata": {
+    "dataset_name": "independent_audit_challenge_v1",
+    "purpose": "Test-only independent validation audit dataset for PS-2 Substep 2.3.2 generalization",
+    "created_for": "Independent Validation Audit of Phase 2 Task 2.3 Substep 2.3.2",
+    "frozen_production_code": true,
+    "total_evidence_records": 18,
+    "total_claims": 72,
+    "class_distribution": {
+      "SUPPORTED": 26,
+      "CONTRADICTED": 23,
+      "PARTIALLY_SUPPORTED": 12,
+      "INSUFFICIENT_EVIDENCE": 11
+    }
+  },
+  "evidence_corpus": [
+    {
+      "evidence_id": "EVD_AUD_001",
+      "topic_id": "TOPIC_AUD_HEAP",
+      "claim": "Binary min-heaps enforce parent keys no larger than both child keys without ordering siblings.",
+      "evidence_text": "A binary min-heap stores each parent node with a key less than or equal to the keys of both its left and right child nodes, without ordering siblings against each other.",
+      "source_name": "Independent CS Reference - Heaps",
+      "source_url": "https://example.org/cs-ref/min-heap",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_002",
+      "topic_id": "TOPIC_AUD_HEAP",
+      "claim": "HeapSort runs in O(n log n) worst-case and average-case time with O(1) auxiliary space.",
+      "evidence_text": "HeapSort builds a binary heap and repeatedly extracts the extremum, achieving O(n log n) worst-case and O(n log n) average-case time with O(1) auxiliary space.",
+      "source_name": "Independent CS Reference - HeapSort",
+      "source_url": "https://example.org/cs-ref/heapsort",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_003",
+      "topic_id": "TOPIC_AUD_TRIE",
+      "claim": "A trie resolves prefix searches of length L in O(L) time regardless of key count.",
+      "evidence_text": "A trie stores keys character by character along paths from the root, resolving prefix lookups of length L in O(L) time independent of the total number of stored keys.",
+      "source_name": "Independent CS Reference - Tries",
+      "source_url": "https://example.org/cs-ref/trie",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_004",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "claim": "Dijkstra's shortest-path algorithm runs in O((V + E) log V) time assuming non-negative edge weights.",
+      "evidence_text": "Dijkstra's shortest-path algorithm finds single-source shortest paths in O((V + E) log V) time with a binary heap, assuming all edge weights are non-negative.",
+      "source_name": "Independent CS Reference - Dijkstra",
+      "source_url": "https://example.org/cs-ref/dijkstra",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_005",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "claim": "Bellman-Ford accommodates negative edge weights and detects negative cycles in O(V E) time.",
+      "evidence_text": "The Bellman-Ford algorithm handles graphs containing negative edge weights and detects negative-weight cycles in O(V E) time.",
+      "source_name": "Independent CS Reference - Bellman-Ford",
+      "source_url": "https://example.org/cs-ref/bellman-ford",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_006",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "claim": "Topological sort orders DAG vertices so every edge u -> v places u before v in O(V + E) time.",
+      "evidence_text": "Topological ordering arranges vertices of a directed acyclic graph (DAG) so every directed edge u -> v places u before v in O(V + E) time.",
+      "source_name": "Independent CS Reference - Topological Sort",
+      "source_url": "https://example.org/cs-ref/topo-sort",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_007",
+      "topic_id": "TOPIC_AUD_SORT",
+      "claim": "Insertion sort runs in O(n^2) worst-case time and O(n) best-case time on sorted lists.",
+      "evidence_text": "Insertion sort runs in O(n^2) worst-case time on reverse-ordered lists, while achieving O(n) best-case time when the sequence is already sorted.",
+      "source_name": "Independent CS Reference - Insertion Sort",
+      "source_url": "https://example.org/cs-ref/insertion-sort",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_008",
+      "topic_id": "TOPIC_AUD_SORT",
+      "claim": "Naive n-by-n matrix multiplication requires O(n^3) scalar arithmetic operations.",
+      "evidence_text": "Standard nested-loop multiplication of two n-by-n matrices executes three nested loops and requires O(n^3) scalar arithmetic operations.",
+      "source_name": "Independent CS Reference - Matrix Multiplication",
+      "source_url": "https://example.org/cs-ref/matmul",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_009",
+      "topic_id": "TOPIC_AUD_DP",
+      "claim": "Naive un-memoized recursive Fibonacci takes O(2^n) exponential time.",
+      "evidence_text": "Naive un-memoized recursive Fibonacci recomputes identical subproblems exponentially many times, resulting in O(2^n) exponential time complexity.",
+      "source_name": "Independent CS Reference - Exponential Recursion",
+      "source_url": "https://example.org/cs-ref/naive-fib",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_010",
+      "topic_id": "TOPIC_AUD_TREE",
+      "claim": "AVL trees enforce subtree balance factors guaranteeing O(log n) worst-case lookup, insertion, and deletion.",
+      "evidence_text": "An AVL tree enforces a balance factor invariant keeping subtree height differences at most one, guaranteeing O(log n) worst-case search, insertion, and deletion.",
+      "source_name": "Independent CS Reference - AVL Trees",
+      "source_url": "https://example.org/cs-ref/avl",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_011",
+      "topic_id": "TOPIC_AUD_HASH",
+      "claim": "Separate chaining hash tables expect O(1) lookup but degrade to O(n) worst case on collisions.",
+      "evidence_text": "Under separate chaining, hash buckets hold linked chains of colliding keys; expected lookup runs in O(1) under uniform hashing, degrading to O(n) worst case if all keys hash to one bucket.",
+      "source_name": "Independent CS Reference - Separate Chaining",
+      "source_url": "https://example.org/cs-ref/chaining",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_012",
+      "topic_id": "TOPIC_AUD_PROBABILISTIC",
+      "claim": "Bloom filters allow false positives yet never emit false negatives.",
+      "evidence_text": "A Bloom filter uses multiple hash functions over a bit array to test set membership probabilistically: false positives are possible, whereas false negatives never occur.",
+      "source_name": "Independent CS Reference - Bloom Filters",
+      "source_url": "https://example.org/cs-ref/bloom",
+      "source_type": "textbook",
+      "source_authority": "medium",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_013",
+      "topic_id": "TOPIC_AUD_UNIONFIND",
+      "claim": "Disjoint-set union with path compression and union by rank runs in O(alpha(n)) amortized time.",
+      "evidence_text": "With path compression and union by rank, a sequence of operations on a disjoint-set forest runs in O(alpha(n)) amortized time per operation, which is effectively constant.",
+      "source_name": "Independent CS Reference - Union Find",
+      "source_url": "https://example.org/cs-ref/union-find",
+      "source_type": "textbook",
+      "source_authority": "medium",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_014",
+      "topic_id": "TOPIC_AUD_SEQ",
+      "claim": "A deque supports O(1) insertions and deletions at both ends while linked middle access takes O(n).",
+      "evidence_text": "A double-ended queue (deque) supports constant O(1) insertion and removal at both its front head and back tail ends, whereas random middle indexing takes O(n) in a linked deque.",
+      "source_name": "Independent CS Reference - Deque",
+      "source_url": "https://example.org/cs-ref/deque",
+      "source_type": "textbook",
+      "source_authority": "medium",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_015",
+      "topic_id": "TOPIC_AUD_SEQ",
+      "claim": "Circular ring buffers wrap modulo indices without shifting entries in memory.",
+      "evidence_text": "A fixed-capacity ring buffer relies on wrap-around modulo indices over a contiguous block to enqueue and dequeue items without shifting elements.",
+      "source_name": "Independent CS Reference - Ring Buffer",
+      "source_url": "https://example.org/cs-ref/ring-buffer",
+      "source_type": "textbook",
+      "source_authority": "medium",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_016",
+      "topic_id": "TOPIC_AUD_STRING",
+      "claim": "Mutable string builders append in amortized O(1) time without O(n^2) full-string copies.",
+      "evidence_text": "Mutable string builders append characters into a resizable contiguous buffer in amortized O(1) time per append, avoiding quadratic O(n^2) repeated whole-string reallocation.",
+      "source_name": "Independent CS Reference - String Builder",
+      "source_url": "https://example.org/cs-ref/string-builder",
+      "source_type": "textbook",
+      "source_authority": "medium",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_017",
+      "topic_id": "TOPIC_AUD_SORT",
+      "claim": "MergeSort is stable, takes O(n log n) worst-case time, and needs O(n) scratch space.",
+      "evidence_text": "MergeSort divides lists recursively and merges sorted halves in O(n log n) worst-case time using O(n) extra scratch space; it is stable and non-in-place.",
+      "source_name": "Independent CS Reference - MergeSort",
+      "source_url": "https://example.org/cs-ref/mergesort",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    },
+    {
+      "evidence_id": "EVD_AUD_018",
+      "topic_id": "TOPIC_AUD_ARRAY",
+      "claim": "Resizable dynamic arrays support O(1) indexed access while mid-array deletion takes O(n) shifts.",
+      "evidence_text": "A resizable dynamic array supports O(1) random access by numeric offset and amortized O(1) tail appends, while deleting an element mid-array shifts trailing entries in O(n) time.",
+      "source_name": "Independent CS Reference - Dynamic Array",
+      "source_url": "https://example.org/cs-ref/dynamic-array",
+      "source_type": "textbook",
+      "source_authority": "high",
+      "retrieved_or_accessed_date": "2026-12-05",
+      "synthetic": "true"
+    }
+  ],
+  "challenge_claims": [
+    {
+      "challenge_id": "CHL_001",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "unseen_complexity",
+      "claim": "Multiplying two dense n-by-n matrices via standard triple nested loops requires O(n^3) time.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_008",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_002",
+      "topic_id": "TOPIC_AUD_DP",
+      "category": "unseen_complexity",
+      "claim": "Without memoization, plain recursive Fibonacci computation exhibits O(2^n) exponential runtime.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_009",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_003",
+      "topic_id": "TOPIC_AUD_TRIE",
+      "category": "unseen_complexity",
+      "claim": "Looking up a key of length L in a trie takes O(L) steps regardless of total dictionary size.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_003",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_004",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "unseen_complexity",
+      "claim": "Standard triple-loop n-by-n matrix multiplication completes in O(n log n) time.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_008",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 79,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_005",
+      "topic_id": "TOPIC_AUD_DP",
+      "category": "unseen_complexity",
+      "claim": "Un-memoized recursive Fibonacci evaluates any term n in O(n) linear time.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_009",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 73,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_006",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "unseen_complexity",
+      "claim": "Insertion sort exhibits O(n) linear runtime on reverse-ordered sequences in the worst case.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_007",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 91,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_007",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "unseen_complexity",
+      "claim": "Insertion sort achieves O(n) runtime on already sorted lists, and its worst-case runtime is also O(n).",
+      "expected_label": "PARTIALLY_SUPPORTED",
+      "evidence_id": "EVD_AUD_007",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 102,
+          "label": "PARTIALLY_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_008",
+      "topic_id": "TOPIC_AUD_ARRAY",
+      "category": "unseen_complexity",
+      "claim": "Dynamic arrays provide O(1) indexed lookup, and removing an element from the middle of the array also executes in O(1) time.",
+      "expected_label": "PARTIALLY_SUPPORTED",
+      "evidence_id": "EVD_AUD_018",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 124,
+          "label": "PARTIALLY_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_009",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "unseen_algorithms_structures",
+      "claim": "Dijkstra's algorithm computes single-source shortest paths using a binary heap when edge weights are non-negative.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_004",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_010",
+      "topic_id": "TOPIC_AUD_PROBABILISTIC",
+      "category": "unseen_algorithms_structures",
+      "claim": "A Bloom filter can report false positives for membership queries, yet never misses an element that was actually inserted.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_012",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_011",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "unseen_algorithms_structures",
+      "claim": "Topological sorting orders DAG vertices so that every directed edge points from an earlier vertex to a later vertex.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_006",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_012",
+      "topic_id": "TOPIC_AUD_SEQ",
+      "category": "unseen_algorithms_structures",
+      "claim": "A circular ring buffer wraps modulo indices rather than shifting stored items during enqueue and dequeue operations.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_015",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_013",
+      "topic_id": "TOPIC_AUD_PROBABILISTIC",
+      "category": "unseen_algorithms_structures",
+      "claim": "A Bloom filter yields zero false positives and frequently produces false negatives.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_012",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 83,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_014",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "unseen_algorithms_structures",
+      "claim": "Dijkstra's shortest-path routine handles arbitrary negative edge weights reliably out of the box.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_004",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 97,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_015",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "unseen_algorithms_structures",
+      "claim": "The Bellman-Ford algorithm runs in O(log n) time and rejects any graph containing negative edges.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_005",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 97,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_016",
+      "topic_id": "TOPIC_AUD_STRING",
+      "category": "unseen_algorithms_structures",
+      "claim": "Appending characters repeatedly via a mutable string builder causes O(n^2) whole-buffer reallocation on each character.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_016",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 119,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_017",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "reversed_clause_order",
+      "claim": "When given a pre-sorted list, insertion sort runs in O(n) best-case time, though reverse-ordered inputs yield O(n^2) worst-case time.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_007",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_018",
+      "topic_id": "TOPIC_AUD_HASH",
+      "category": "reversed_clause_order",
+      "claim": "Although worst-case lookups degrade to O(n) when all keys collide, separate chaining hash maps maintain O(1) expected lookups under uniform hashing.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_011",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_019",
+      "topic_id": "TOPIC_AUD_SEQ",
+      "category": "reversed_clause_order",
+      "claim": "While middle random access in a linked deque costs O(n), inserting at either end finishes in O(1) time.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_014",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_020",
+      "topic_id": "TOPIC_AUD_HEAP",
+      "category": "reversed_clause_order",
+      "claim": "In a binary min-heap, both child nodes always store smaller keys than their parent node.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_001",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 88,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_021",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "reversed_clause_order",
+      "claim": "Topological sorting guarantees that for any directed edge u -> v, destination vertex v is ordered before source u.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_006",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 114,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_022",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "reversed_clause_order",
+      "claim": "Although MergeSort uses O(1) constant auxiliary space, it runs in O(n^2) worst-case time.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_017",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 89,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_023",
+      "topic_id": "TOPIC_AUD_HASH",
+      "category": "mixed_truth_clauses",
+      "claim": "Separate chaining buckets handle collisions with linked chains and guarantee O(1) worst-case lookups when keys collide.",
+      "expected_label": "PARTIALLY_SUPPORTED",
+      "evidence_id": "EVD_AUD_011",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 119,
+          "label": "PARTIALLY_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_024",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "mixed_truth_clauses",
+      "claim": "MergeSort executes in O(n log n) worst-case time, yet performs sorting strictly in-place using O(1) scratch space.",
+      "expected_label": "PARTIALLY_SUPPORTED",
+      "evidence_id": "EVD_AUD_017",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 114,
+          "label": "PARTIALLY_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_025",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "mixed_truth_clauses",
+      "claim": "Dijkstra's algorithm runs in O((V + E) log V) time with a binary heap and handles graphs with negative edge weights.",
+      "expected_label": "PARTIALLY_SUPPORTED",
+      "evidence_id": "EVD_AUD_004",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 116,
+          "label": "PARTIALLY_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_026",
+      "topic_id": "TOPIC_AUD_SEQ",
+      "category": "mixed_truth_clauses",
+      "claim": "A linked double-ended queue permits O(1) head and tail updates, and random middle lookups also complete in O(1) time.",
+      "expected_label": "PARTIALLY_SUPPORTED",
+      "evidence_id": "EVD_AUD_014",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 117,
+          "label": "PARTIALLY_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_027",
+      "topic_id": "TOPIC_AUD_HEAP",
+      "category": "mixed_truth_clauses",
+      "claim": "HeapSort achieves O(n log n) worst-case runtime, and was originally implemented in Rust by Grace Hopper in 1964.",
+      "expected_label": "PARTIALLY_SUPPORTED",
+      "evidence_id": "EVD_AUD_002",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 112,
+          "label": "PARTIALLY_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_028",
+      "topic_id": "TOPIC_AUD_TREE",
+      "category": "mixed_truth_clauses",
+      "claim": "An AVL tree preserves balanced heights for O(log n) worst-case search, and consumes 30% less GPU wattage during inference.",
+      "expected_label": "PARTIALLY_SUPPORTED",
+      "evidence_id": "EVD_AUD_010",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 122,
+          "label": "PARTIALLY_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_029",
+      "topic_id": "TOPIC_AUD_UNIONFIND",
+      "category": "mixed_truth_clauses",
+      "claim": "Disjoint-set union uses path compression for near-constant operations, whereas lookup in a trie requires O(n^2) time.",
+      "expected_label": "PARTIALLY_SUPPORTED",
+      "evidence_id": "EVD_AUD_013",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 117,
+          "label": "PARTIALLY_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_030",
+      "topic_id": "TOPIC_AUD_HEAP",
+      "category": "mixed_truth_clauses",
+      "claim": "In a binary min-heap, the parent key is smaller than its children, and left sibling keys are always strictly smaller than right siblings.",
+      "expected_label": "PARTIALLY_SUPPORTED",
+      "evidence_id": "EVD_AUD_001",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 137,
+          "label": "PARTIALLY_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_031",
+      "topic_id": "TOPIC_AUD_SEQ",
+      "category": "negation_and_double_negation",
+      "claim": "A circular ring buffer does not shift elements when dequeuing items.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_015",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_032",
+      "topic_id": "TOPIC_AUD_PROBABILISTIC",
+      "category": "negation_and_double_negation",
+      "claim": "A Bloom filter does not produce false negatives for elements previously added to the filter.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_012",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_033",
+      "topic_id": "TOPIC_AUD_HEAP",
+      "category": "negation_and_double_negation",
+      "claim": "A min-heap does not enforce ordering between left and right sibling keys.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_001",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_034",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "negation_and_double_negation",
+      "claim": "Dijkstra's shortest-path algorithm cannot guarantee valid paths unless edge weights are non-negative.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_004",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_035",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "negation_and_double_negation",
+      "claim": "Topological sorting never requires a directed graph to be acyclic.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_006",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 66,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_036",
+      "topic_id": "TOPIC_AUD_PROBABILISTIC",
+      "category": "negation_and_double_negation",
+      "claim": "False positives cannot happen inside a standard Bloom filter bit array.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_012",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 71,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_037",
+      "topic_id": "TOPIC_AUD_TREE",
+      "category": "negation_and_double_negation",
+      "claim": "AVL trees do not maintain height balance to bound worst-case lookups.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_010",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 69,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_038",
+      "topic_id": "TOPIC_AUD_TRIE",
+      "category": "negation_and_double_negation",
+      "claim": "A trie cannot complete prefix searches without inspecting every stored dictionary key in linear O(n) time.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_003",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 106,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_039",
+      "topic_id": "TOPIC_AUD_TREE",
+      "category": "quantifier_and_scope",
+      "claim": "An AVL tree always maintains O(log n) worst-case lookup and deletion time.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_010",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_040",
+      "topic_id": "TOPIC_AUD_HEAP",
+      "category": "quantifier_and_scope",
+      "claim": "HeapSort guarantees O(n log n) time complexity even in worst-case inputs.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_002",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_041",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "quantifier_and_scope",
+      "claim": "Dijkstra's algorithm works under all edge-weight configurations, including negative edge cycles.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_004",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 96,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_042",
+      "topic_id": "TOPIC_AUD_HEAP",
+      "category": "quantifier_and_scope",
+      "claim": "Every key in a min-heap's right subtree is strictly larger than every key in its left subtree.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_001",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 94,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_043",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "quantifier_and_scope",
+      "claim": "Insertion sort handles already sorted inputs efficiently and always finishes in O(n) time in every case.",
+      "expected_label": "PARTIALLY_SUPPORTED",
+      "evidence_id": "EVD_AUD_007",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 104,
+          "label": "PARTIALLY_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_044",
+      "topic_id": "TOPIC_AUD_HASH",
+      "category": "quantifier_and_scope",
+      "claim": "Separate chaining buckets store colliding keys and guarantee O(1) lookup across all collision distributions.",
+      "expected_label": "PARTIALLY_SUPPORTED",
+      "evidence_id": "EVD_AUD_011",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 108,
+          "label": "PARTIALLY_SUPPORTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_045",
+      "topic_id": "TOPIC_AUD_HEAP",
+      "category": "similar_terminology_different_subjects",
+      "claim": "In a binary min-heap, left child nodes hold smaller keys than the parent while right child nodes hold larger keys than the parent.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_001",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 130,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_046",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "similar_terminology_different_subjects",
+      "claim": "Dijkstra's algorithm natively processes negative edge weights and reports negative cycles in O(V E) time.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_004",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 105,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_047",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "similar_terminology_different_subjects",
+      "claim": "Bellman-Ford achieves O((V + E) log V) runtime by forbidding negative edge weights.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_005",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 83,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_048",
+      "topic_id": "TOPIC_AUD_TRIE",
+      "category": "similar_terminology_different_subjects",
+      "claim": "A trie hashes keys onto a bit array and emits false positives during membership tests.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_003",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 86,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_049",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "similar_terminology_different_subjects",
+      "claim": "MergeSort sorts arrays strictly in place with O(1) auxiliary space instead of O(n) scratch memory.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_017",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 98,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_050",
+      "topic_id": "TOPIC_AUD_ARRAY",
+      "category": "similar_terminology_different_subjects",
+      "claim": "Dynamic arrays scatter nodes across arbitrary heap locations via next pointers instead of contiguous blocks.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_018",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 108,
+          "label": "CONTRADICTED"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_051",
+      "topic_id": "TOPIC_AUD_HEAP",
+      "category": "similar_terminology_different_subjects",
+      "claim": "HeapSort achieves O(n log n) worst-case runtime while needing only O(1) auxiliary space.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_002",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_052",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "similar_terminology_different_subjects",
+      "claim": "Bellman-Ford accommodates negative edge weights and identifies negative-weight cycles.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_005",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_053",
+      "topic_id": "TOPIC_AUD_TREE",
+      "category": "unfamiliar_properties",
+      "claim": "AVL trees were originally proposed by Georgy Adelson-Velsky and Evgenii Landis in 1962 in Moscow.",
+      "expected_label": "INSUFFICIENT_EVIDENCE",
+      "evidence_id": "EVD_AUD_010",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 97,
+          "label": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_054",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "unfamiliar_properties",
+      "claim": "Dijkstra's algorithm suffers 45% fewer L1 cache misses than A-star on dense European road networks.",
+      "expected_label": "INSUFFICIENT_EVIDENCE",
+      "evidence_id": "EVD_AUD_004",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 99,
+          "label": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_055",
+      "topic_id": "TOPIC_AUD_TRIE",
+      "category": "unfamiliar_properties",
+      "claim": "Compressed radix tries power every IPv6 forwarding daemon inside the Linux mainline kernel.",
+      "expected_label": "INSUFFICIENT_EVIDENCE",
+      "evidence_id": "EVD_AUD_003",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 91,
+          "label": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_056",
+      "topic_id": "TOPIC_AUD_PROBABILISTIC",
+      "category": "unfamiliar_properties",
+      "claim": "HyperLogLog cardinality estimators require half as much heap RAM as cuckoo filters in Redis.",
+      "expected_label": "INSUFFICIENT_EVIDENCE",
+      "evidence_id": "EVD_AUD_012",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 92,
+          "label": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_057",
+      "topic_id": "TOPIC_AUD_UNIONFIND",
+      "category": "unfamiliar_properties",
+      "claim": "Robert Tarjan proved the inverse Ackermann amortized bound for union-find in 1975.",
+      "expected_label": "INSUFFICIENT_EVIDENCE",
+      "evidence_id": "EVD_AUD_013",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 82,
+          "label": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_058",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "unfamiliar_properties",
+      "claim": "Strassen's divide-and-conquer matrix multiplication lowers arithmetic complexity to O(n^2.807).",
+      "expected_label": "INSUFFICIENT_EVIDENCE",
+      "evidence_id": "EVD_AUD_008",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 95,
+          "label": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_059",
+      "topic_id": "TOPIC_AUD_STRING",
+      "category": "unfamiliar_properties",
+      "claim": "Java's StringBuilder constructor reserves an initial default capacity of 16 characters.",
+      "expected_label": "INSUFFICIENT_EVIDENCE",
+      "evidence_id": "EVD_AUD_016",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 87,
+          "label": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_060",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "unfamiliar_properties",
+      "claim": "CPython Timsort delegates runs shorter than 32 elements to binary insertion sort.",
+      "expected_label": "INSUFFICIENT_EVIDENCE",
+      "evidence_id": "EVD_AUD_007",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 81,
+          "label": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_061",
+      "topic_id": "TOPIC_AUD_SEQ",
+      "category": "unfamiliar_properties",
+      "claim": "Lock-free ring buffers rely on atomic compare-and-swap hardware instructions across CPU cores.",
+      "expected_label": "INSUFFICIENT_EVIDENCE",
+      "evidence_id": "EVD_AUD_015",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 94,
+          "label": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_062",
+      "topic_id": "TOPIC_AUD_DP",
+      "category": "unfamiliar_properties",
+      "claim": "Caching Fibonacci outputs reduces AWS Lambda serverless billing by 60% in microservice pipelines.",
+      "expected_label": "INSUFFICIENT_EVIDENCE",
+      "evidence_id": "EVD_AUD_009",
+      "gold_flagged_spans": [
+        {
+          "start": 0,
+          "end": 97,
+          "label": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_063",
+      "topic_id": "TOPIC_AUD_ARRAY",
+      "category": "adversarial_paraphrase",
+      "claim": "Randomly indexed elements inside a resizable dynamic array are retrieved in constant O(1) time.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_018",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_064",
+      "topic_id": "TOPIC_AUD_HASH",
+      "category": "adversarial_paraphrase",
+      "claim": "Linked bucket chains manage colliding keys under separate chaining while keeping average lookups O(1).",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_011",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_065",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "adversarial_paraphrase",
+      "claim": "Stability and O(n log n) worst-case runtime characterize MergeSort using linear O(n) extra space.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_017",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_066",
+      "topic_id": "TOPIC_AUD_UNIONFIND",
+      "category": "adversarial_paraphrase",
+      "claim": "Path compression paired with union by rank reduces disjoint-set operations to O(alpha(n)) amortized cost.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_013",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_067",
+      "topic_id": "TOPIC_AUD_SEQ",
+      "category": "negative_control",
+      "claim": "A ring buffer enqueues and dequeues entries without shifting elements by wrapping modulo indices over contiguous storage.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_015",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_068",
+      "topic_id": "TOPIC_AUD_GRAPH",
+      "category": "negative_control",
+      "claim": "Dijkstra's shortest-path algorithm assumes non-negative edge weights and does not support graphs containing negative weights.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_004",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_069",
+      "topic_id": "TOPIC_AUD_ARRAY",
+      "category": "negative_control",
+      "claim": "Resizable dynamic arrays support O(1) access by numeric offset.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_018",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_070",
+      "topic_id": "TOPIC_AUD_PROBABILISTIC",
+      "category": "negative_control",
+      "claim": "False positives remain possible in a Bloom filter, whereas elements inside the set never trigger false negatives.",
+      "expected_label": "SUPPORTED",
+      "evidence_id": "EVD_AUD_012",
+      "gold_flagged_spans": []
+    },
+    {
+      "challenge_id": "CHL_071",
+      "topic_id": "TOPIC_AUD_TRIE",
+      "category": "multi_sentence",
+      "claim": "Tries resolve key lookups of length L in O(L) time. Compressed ternary search tries cut pointer memory by 40%.",
+      "expected_label": "INSUFFICIENT_EVIDENCE",
+      "evidence_id": "EVD_AUD_003",
+      "gold_flagged_spans": [
+        {
+          "start": 52,
+          "end": 110,
+          "label": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    },
+    {
+      "challenge_id": "CHL_072",
+      "topic_id": "TOPIC_AUD_SORT",
+      "category": "multi_sentence",
+      "claim": "Standard nested-loop matrix multiplication requires O(n^3) operations. Standard matrix multiplication runs in O(n) linear time.",
+      "expected_label": "CONTRADICTED",
+      "evidence_id": "EVD_AUD_008",
+      "gold_flagged_spans": [
+        {
+          "start": 71,
+          "end": 127,
+          "label": "CONTRADICTED"
+        }
+      ]
+    }
+  ]
+}

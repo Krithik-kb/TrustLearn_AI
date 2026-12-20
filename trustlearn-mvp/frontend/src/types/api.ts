@@ -196,6 +196,44 @@ export interface RecommendResponseV1 {
   recommendations: RecommendationItemV1[];
 }
 
+export interface StudentGoalV1 {
+  goal_id: number;
+  student_id: string;
+  topic_id: string;
+  topic_name: string;
+  target_score: number;
+  status: 'active' | 'completed' | 'cancelled';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StudentGoalListResponseV1 {
+  student_id: string;
+  goals: StudentGoalV1[];
+}
+
+export interface StudentGoalUpsertRequestV1 {
+  topic_id: string;
+  target_score: number;
+}
+
+export interface RecommendationHistoryItemV1 {
+  recommendation_id: number;
+  student_id: string;
+  generated_at: string;
+  context_topic_id?: string | null;
+  top_k: number;
+  recommendations: RecommendationItemV1[];
+}
+
+export interface RecommendationHistoryResponseV1 {
+  student_id: string;
+  total: number;
+  limit: number;
+  offset: number;
+  items: RecommendationHistoryItemV1[];
+}
+
 /* ==========================================================================
    PS-2 Official V1 Types (Hallucination Detection & Verification)
    ========================================================================== */
@@ -249,6 +287,44 @@ export interface VerifyResponseV1 {
   fetched_url?: string;
   page_title?: string | null;
   extracted_characters?: number;
+}
+
+export interface RevisionComparisonV1 {
+  trust_score_delta: number;
+  verdict_changed: boolean;
+  original_verdict: string;
+  revised_verdict: string;
+  flagged_claim_count_before: number;
+  flagged_claim_count_after: number;
+  unresolved_issue_count_before: number;
+  unresolved_issue_count_after: number;
+  evidence_coverage_delta: number;
+  factual_correctness_delta: number;
+  improved: boolean;
+  guidance: string[];
+}
+
+export interface VerificationRevisionRequestV1 {
+  original_response_text: string;
+  revised_response_text: string;
+  source_context?: string;
+  chain_id?: string;
+  parent_revision_id?: string;
+}
+
+export interface VerificationRevisionResponseV1 {
+  revision_id: string;
+  chain_id: string;
+  owner_token?: string | null;
+  expires_at?: string | null;
+  parent_revision_id?: string | null;
+  original_response_text: string;
+  revised_response_text: string;
+  source_context?: string | null;
+  original_verification: VerifyResponseV1;
+  revised_verification: VerifyResponseV1;
+  comparison: RevisionComparisonV1;
+  created_at: string;
 }
 
 export interface StudentSummaryV1 {
