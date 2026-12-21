@@ -14,6 +14,13 @@ interface TopBarProps {
   onLogout?: () => void;
 }
 
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
 export const TopBar: React.FC<TopBarProps> = ({
   searchTerm,
   onSearchChange,
@@ -23,8 +30,10 @@ export const TopBar: React.FC<TopBarProps> = ({
   userRole,
   availableStudents = [],
   onSelectStudent,
+  onNotificationClick,
   onLogout,
 }) => {
+  const firstName = studentName ? studentName.split(' ')[0] : 'Learner';
   const initials = studentName
     ? studentName
         .split(' ')
@@ -35,34 +44,49 @@ export const TopBar: React.FC<TopBarProps> = ({
         .toUpperCase()
     : 'TL';
 
+  const formattedDate = new Date().toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
+
   return (
-    <header className="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur-sm border-b border-[#E2D9CE] px-4 lg:px-7 flex items-center justify-between gap-4">
-      {/* Search Input */}
-      <div className="relative flex-1 max-w-xl">
-        <span
-          aria-hidden="true"
-          className="material-symbols-outlined text-[#7A8984] text-[20px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-        >
-          search
-        </span>
-        <input
-          type="search"
-          value={searchTerm}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search topics, recommendations, or verified claims..."
-          className="w-full pl-10 pr-4 py-2 rounded-full bg-[#FFF5ED] border border-[#E2D9CE] text-[#25332F] text-sm placeholder:text-[#7A8984] focus:bg-white focus:border-[#153F34] focus:ring-2 focus:ring-[#153F34]/15 focus:outline-none"
-        />
+    <header className="sticky top-0 z-20 min-h-[68px] bg-white/95 backdrop-blur-sm border-b border-[#E3E8F0] px-4 lg:px-7 py-2.5 flex items-center justify-between gap-4">
+      {/* Greeting + Search */}
+      <div className="flex items-center gap-5 flex-1 min-w-0">
+        <div className="hidden xl:block shrink-0">
+          <p className="text-[15px] font-bold text-[#18212B] leading-tight">
+            {getGreeting()}, {firstName}!
+          </p>
+          <p className="text-[11.5px] font-medium text-[#7B8492]">{formattedDate}</p>
+        </div>
+
+        <div className="relative flex-1 max-w-md min-w-0">
+          <span
+            aria-hidden="true"
+            className="material-symbols-outlined text-[#7B8492] text-[19px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          >
+            search
+          </span>
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search courses, topics, or verified claims..."
+            className="w-full pl-10 pr-4 py-2 rounded-full bg-[#F5F7FB] border border-[#E3E8F0] text-[#18212B] text-sm placeholder:text-[#7B8492] focus:bg-white focus:border-[#5948D6] focus:ring-2 focus:ring-[#5948D6]/15 focus:outline-none transition-all"
+          />
+        </div>
       </div>
 
       {/* Right Actions */}
-      <div className="flex items-center gap-gutter-sm shrink-0">
-        {/* Admin-only Student Switcher Dropdown (never rendered for student accounts) */}
+      <div className="flex items-center gap-2.5 shrink-0">
+        {/* Admin-only Student Switcher Dropdown */}
         {userRole === 'admin' && onSelectStudent && availableStudents.length > 0 && (
           <div className="hidden xl:flex items-center">
             <select
               value={studentId}
               onChange={(e) => onSelectStudent(e.target.value)}
-              className="text-xs font-semibold bg-light-surface-container border border-light-outline-variant text-light-on-surface rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-light-primary/20 cursor-pointer"
+              className="text-xs font-semibold bg-[#F5F7FB] border border-[#E3E8F0] text-[#18212B] rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#5948D6]/20 cursor-pointer"
               title="Select active student context"
             >
               {availableStudents.map((st) => (
@@ -74,30 +98,48 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
         )}
 
-        {/* Admin-only API Connection Pill (hidden from student top bar) */}
+        {/* Admin-only API Connection Pill (never shown to student role) */}
         {userRole === 'admin' && (
           <div
-            className={`hidden md:flex items-center gap-2 px-3 py-1 border rounded-full text-xs font-medium ${
+            className={`hidden md:flex items-center gap-2 px-3 py-1.5 border rounded-full text-xs font-semibold ${
               isConnected
-                ? 'bg-status-green-container border-light-outline-variant text-on-status-green-container'
-                : 'bg-light-error-container border-light-outline-variant text-light-on-error-container'
+                ? 'bg-[#E6F4F0] border-[#BCE0D6] text-[#07545B]'
+                : 'bg-[#FEE4E2] border-[#FECDCA] text-[#B42318]'
             }`}
           >
             <span
-              className={`w-2 h-2 rounded-full ${isConnected ? 'bg-status-green animate-pulse' : 'bg-light-error'}`}
+              className={`w-2 h-2 rounded-full ${isConnected ? 'bg-[#0E7C66] animate-pulse' : 'bg-[#B42318]'}`}
             />
             <span>{isConnected ? 'TrustEngine API v1: Online' : 'TrustEngine API: Offline'}</span>
           </div>
         )}
 
+        {/* Date pill (tablet) */}
+        <span className="hidden md:inline-flex xl:hidden items-center px-2.5 py-1 rounded-full bg-[#F5F7FB] border border-[#E3E8F0] text-[11px] font-medium text-[#7B8492]">
+          {formattedDate}
+        </span>
+
+        {/* Notification Icon */}
+        <button
+          type="button"
+          onClick={onNotificationClick}
+          aria-label="Notifications"
+          title="Notifications"
+          className="hidden sm:inline-flex relative items-center justify-center w-9 h-9 rounded-full bg-[#F5F7FB] border border-[#E3E8F0] text-[#7B8492] hover:text-[#5948D6] hover:bg-[#EFEDFC] transition-colors cursor-pointer"
+        >
+          <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+            notifications
+          </span>
+        </button>
+
         {/* User Profile Pill */}
-        <div className="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-[#EDF7FF] border border-[#D6E8F8]">
-          <div className="w-8 h-8 rounded-full bg-[#153F34] text-white flex items-center justify-center text-xs font-bold">
+        <div className="inline-flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-full bg-[#F5F7FB] border border-[#E3E8F0]">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#5948D6] to-[#07545B] text-white flex items-center justify-center text-xs font-bold">
             {initials}
           </div>
           <div className="hidden sm:block text-left leading-tight">
-            <p className="text-xs font-bold text-[#25332F]">{studentName || 'User'}</p>
-            <p className="text-[11px] font-medium text-[#7A8984] capitalize">
+            <p className="text-xs font-bold text-[#18212B]">{studentName || 'User'}</p>
+            <p className="text-[11px] font-medium text-[#7B8492] capitalize">
               {userRole || 'Student'}
             </p>
           </div>
@@ -105,7 +147,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <button
               type="button"
               onClick={onLogout}
-              className="ml-1 px-2.5 py-1 rounded-md border border-light-outline-variant text-xs font-semibold text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary transition-colors cursor-pointer"
+              className="ml-1 px-2.5 py-1 rounded-lg border border-[#E3E8F0] bg-white text-xs font-semibold text-[#18212B] hover:bg-[#EFEDFC] hover:text-[#5948D6] hover:border-[#DDD8FA] transition-colors cursor-pointer"
             >
               Sign Out
             </button>
