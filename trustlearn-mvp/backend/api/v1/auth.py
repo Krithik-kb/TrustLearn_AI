@@ -6,6 +6,7 @@ from backend.auth.dependencies import AuthenticatedSession, get_current_session,
 from backend.auth.repository import authenticate_user, create_session, revoke_session
 from backend.auth.security import (
     SESSION_COOKIE_NAME,
+    get_cookie_samesite,
     get_session_ttl_minutes,
     is_cookie_secure,
 )
@@ -48,7 +49,7 @@ def login_v1(
         key=SESSION_COOKIE_NAME,
         value=raw_token,
         httponly=True,
-        samesite="lax",
+        samesite=get_cookie_samesite(),
         secure=is_cookie_secure(),
         max_age=max_age,
         path="/",
@@ -76,7 +77,12 @@ def logout_v1(
     """Revoke the active server-side session and clear the HttpOnly session cookie."""
     raw_token = request.cookies.get(SESSION_COOKIE_NAME, "")
     revoke_session(raw_token)
-    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", samesite="lax")
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        path="/",
+        samesite=get_cookie_samesite(),
+        secure=is_cookie_secure(),
+    )
     return LogoutResponseV1(status="logged_out", message="Session terminated successfully.")
 
 

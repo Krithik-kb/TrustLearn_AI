@@ -12,6 +12,8 @@ SALT_BYTES = 16
 SESSION_COOKIE_NAME = "trustlearn_session"
 CSRF_HEADER_NAME = "X-CSRF-Token"
 DEFAULT_SESSION_TTL_MINUTES = 480
+COOKIE_SAMESITE_ENV_VAR = "TRUSTLEARN_COOKIE_SAMESITE"
+ALLOWED_COOKIE_SAMESITE = frozenset({"lax", "strict", "none"})
 
 
 def get_session_ttl_minutes() -> int:
@@ -27,6 +29,26 @@ def get_session_ttl_minutes() -> int:
 def is_cookie_secure() -> bool:
     """Return whether Secure cookie attribute should be enabled."""
     return os.getenv("TRUSTLEARN_COOKIE_SECURE", "false").strip().lower() in {"1", "true", "yes"}
+
+
+def get_cookie_samesite() -> str:
+    """Return validated SameSite attribute for the session cookie.
+
+    Reads TRUSTLEARN_COOKIE_SAMESITE (defaults to "lax"). Allows only "lax",
+    "strict", and "none". Rejects "none" unless TRUSTLEARN_COOKIE_SECURE=true.
+    """
+    raw = os.getenv(COOKIE_SAMESITE_ENV_VAR, "lax").strip().lower()
+    value = raw or "lax"
+    if value not in ALLOWED_COOKIE_SAMESITE:
+        raise ValueError(
+            f"Invalid {COOKIE_SAMESITE_ENV_VAR} value '{raw}'. "
+            "Allowed values are: 'lax', 'strict', 'none'."
+        )
+    if value == "none" and not is_cookie_secure():
+        raise ValueError(
+            f"{COOKIE_SAMESITE_ENV_VAR}='none' requires TRUSTLEARN_COOKIE_SECURE=true."
+        )
+    return value
 
 
 def hash_password(password: str) -> str:
