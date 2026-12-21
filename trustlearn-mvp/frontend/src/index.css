@@ -100,6 +100,134 @@ body {
   animation: streak-flame-ember 2.2s ease-out 0.7s infinite;
 }
 
+/* =========================================================
+   TrustLearn 3D Login Scene — Pure CSS 3D & Subtle Parallax
+   ========================================================= */
+@keyframes tl-float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0px, 40px) rotateZ(-2deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 52px) rotateZ(1.5deg);
+  }
+}
+
+@keyframes tl-float-mid {
+  0%, 100% {
+    transform: translate3d(0, 0px, 70px) rotateY(-8deg) rotateX(6deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 84px) rotateY(4deg) rotateX(2deg);
+  }
+}
+
+@keyframes tl-float-reverse {
+  0%, 100% {
+    transform: translate3d(0, 0px, 30px) rotateZ(3deg);
+  }
+  50% {
+    transform: translate3d(0, 12px, 42px) rotateZ(-2deg);
+  }
+}
+
+@keyframes tl-orbit-spin {
+  from {
+    transform: rotateZ(0deg);
+  }
+  to {
+    transform: rotateZ(360deg);
+  }
+}
+
+@keyframes tl-pulse-soft {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+
+.tl-login-stage {
+  perspective: 1400px;
+}
+
+.tl-login-scene {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.tl-3d-float-slow {
+  animation: tl-float-slow 7s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.tl-3d-float-mid {
+  animation: tl-float-mid 5.8s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.tl-3d-float-reverse {
+  animation: tl-float-reverse 6.6s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.tl-3d-orbit {
+  animation: tl-orbit-spin 28s linear infinite;
+}
+
+.tl-3d-pulse {
+  animation: tl-pulse-soft 5s ease-in-out infinite;
+}
+
+.tl-login-glass {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 24px 60px rgba(24, 33, 43, 0.08),
+    0 6px 20px rgba(89, 72, 214, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tl-login-glass:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 28px 68px rgba(24, 33, 43, 0.1),
+    0 10px 26px rgba(89, 72, 214, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.tl-login-grid-bg {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(89, 72, 214, 0.11), transparent 42%),
+    radial-gradient(circle at 82% 78%, rgba(7, 84, 91, 0.1), transparent 44%),
+    radial-gradient(circle at 55% 42%, rgba(245, 217, 78, 0.12), transparent 36%),
+    linear-gradient(rgba(89, 72, 214, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(89, 72, 214, 0.04) 1px, transparent 1px);
+  background-size: auto, auto, auto, 44px 44px, 44px 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-3d-float-slow,
+  .tl-3d-float-mid,
+  .tl-3d-float-reverse,
+  .tl-3d-orbit,
+  .tl-3d-pulse {
+    animation: none !important;
+  }
+
+  .tl-login-scene,
+  .tl-login-glass {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
 .app-container {
   max-width: 1280px;
   margin: 0 auto;

@@ -32,20 +32,20 @@
     "engagement_lift_vs_random": null
   },
   "latency_profile": {
-    "mean_ms": 210.25,
-    "min_ms": 126.01,
-    "max_ms": 355.59,
-    "p50_ms": 207.99,
-    "p95_ms": 291.61,
-    "p95_seconds": 0.29161,
-    "p99_ms": 355.59,
+    "mean_ms": 165.63,
+    "min_ms": 118.7,
+    "max_ms": 269.85,
+    "p50_ms": 158.54,
+    "p95_ms": 218.23,
+    "p95_seconds": 0.21823,
+    "p99_ms": 269.85,
     "official_requirement": "< 1.0 second (p95)",
     "requirement_satisfied": true,
-    "latency_compliance_note": "p95 recommendation latency is 291.61 ms (0.29161 seconds), which easily satisfies the official PS-4 requirement of < 1.0 second."
+    "latency_compliance_note": "p95 recommendation latency is 218.23 ms (0.21823 seconds), which easily satisfies the official PS-4 requirement of < 1.0 second."
   },
   "resource_footprint": {
     "incremental_traced_heap_alloc_mb": 0.21,
-    "measured_process_rss_mb": 113.9,
+    "measured_process_rss_mb": 116.82,
     "official_ram_limit_mb": 4096.0,
     "ram_limit_compliant": true,
     "latency_p95_compliant": true,

@@ -330,16 +330,16 @@
   },
   "hallucination_probability_disclaimer": "hallucination_probability represents a transparent system-estimated hallucination risk score, NOT a statistically calibrated probability.",
   "latency_profile": {
-    "mean_ms": 37.59,
-    "min_ms": 30.35,
-    "max_ms": 68.57,
-    "p50_ms": 34.66,
-    "p95_ms": 47.12,
-    "p95_seconds": 0.04712,
-    "p99_ms": 68.57,
+    "mean_ms": 46.47,
+    "min_ms": 30.07,
+    "max_ms": 75.04,
+    "p50_ms": 44.65,
+    "p95_ms": 66.85,
+    "p95_seconds": 0.06685,
+    "p99_ms": 75.04,
     "official_requirement": "< 10.0 seconds",
     "requirement_satisfied": true,
-    "latency_compliance_note": "p95 latency is 47.12 ms (0.04712 seconds), which easily satisfies the official PS-2 requirement of < 10.0 seconds."
+    "latency_compliance_note": "p95 latency is 66.85 ms (0.06685 seconds), which easily satisfies the official PS-2 requirement of < 10.0 seconds."
   },
   "error_analysis": {
     "total_errors": 1,

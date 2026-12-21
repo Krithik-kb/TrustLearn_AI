@@ -25,10 +25,10 @@
   },
   "ranking_quality_limitations": "Independent held-out human relevance judgments for M7 (P@5, R@5, NDCG@10) are not present in learning_content.csv (which has no claims column or independent relevance labels); no synthetic relevance labels are fabricated here. Synthetic weakness-derived IR diagnostics for PS-4 alone are reported with circularity disclosures in scripts/eval_ps4.py.",
   "latency_profile": {
-    "mean_ms": 1379.8,
-    "median_ms": 1383.81,
-    "p95_ms": 1722.09,
-    "max_ms": 1730.23
+    "mean_ms": 997.76,
+    "median_ms": 986.96,
+    "p95_ms": 1122.43,
+    "max_ms": 1136.82
   },
   "student_summaries": [
     {

@@ -1,138 +1,301 @@
-# TrustLearn MVP
-
-TrustLearn is an offline-first, CPU-only educational AI platform integrating **PS-2 (AI Hallucination Detection & Reliability Verification)** and **PS-4 (Personalized Learning Recommendations & Adaptive Learning)**.
-
-By pairing student mastery tracking, prerequisite-aware learning paths, and server-graded assessments with claim-level factual verification and TrustScore safety penalties, TrustLearn recommends content tailored to individual knowledge gaps while flagging unsupported, misleading, or contradicted statements.
-
----
-
-## Architecture
-
-See the full vector diagram in [`docs/architecture_diagram.pdf`](docs/architecture_diagram.pdf) and exported API contract in [`docs/openapi.json`](docs/openapi.json) (`34` paths, FastAPI `v0.7.0`).
-
-```text
-React + TypeScript + Vite Frontend
-              |
-              v
-FastAPI Backend & Security Layer (HttpOnly cookie, CSRF, PBKDF2-310k, RBAC, rate limits)
-   |-- PS-4 Engine: personalization_service, curriculum_path_service, content_representation_service
-   |-- PS-2 Engine: response_analyzer, clause_verifier, evidence_retriever, internal_contradiction_service, citation_validator, trustscore_service
-   `-- Integration: ranking_service, integration_service, tutor_service (pre-delivery verification)
-              |
-              v
-SQLite (Schema v10, persistent volume) + Production Evidence Corpus (datasets/evidence.csv, 95 records)
-```
-
----
-
-## Verified Current Metrics (2026-12-20)
-
-Metrics are strictly separated between **development/diagnostic benchmarks** and **official held-out evaluation**.
-
-### PS-2 — AI Hallucination Detection
-| Evaluation Set | Classification | Key Result |
-| :--- | :--- | :--- |
-| `datasets/verification_benchmark.csv` (30 cases) | Development benchmark | **96.67%** accuracy, **0.00%** supported FPR, **1.0000** contradicted recall |
-| `datasets/verification_benchmark_v2.csv` (32 cases) | Held-out local gold-span benchmark | **100.00%** accuracy, **1.0000** exact-offset+label span F1 |
-| `tests/data/independent_challenge_dataset.json` (72 claims) | Independent local challenge (`scripts/eval_p3_generalisation.py`) | **83.33%** accuracy, **0.8148** macro F1, **5/5** edge-case suite |
-| Containerized `/api/v1/verify` latency (20 calls) | Live Docker runtime | Mean `84.06 ms`, **P95 `98.15 ms`** (requirement: `< 10 s`) |
-
-> **Honesty note:** `hallucination_probability` and `reliability_score` are deterministic heuristic scores, **not** statistically calibrated neural probabilities.
-
-### PS-4 — Personalized Recommendations & Adaptation
-| Metric | Value | Classification |
-| :--- | :--- | :--- |
-| Macro Precision@5 / Recall@5 / NDCG@10 | **0.4286 / 0.6838 / 0.9295** | Development diagnostics (weakness-derived labels) |
-| Containerized `/api/v1/recommend` latency (25 calls) | Mean `45.81 ms`, **P95 `50.71 ms`** | Live Docker runtime (requirement: `< 1 s`) |
-| Container RAM (pre-load / post-load) | **57.63 MiB / 56.21 MiB** | Live Docker runtime (requirement: `<= 4 GB`) |
-| Official AMYPO held-out labels & engagement replay | **PENDING_OFFICIAL_DATA** | No official `engagement_logs.csv` or mentor ratings fabricated |
-
-### Automated Tests & Build
-- **Backend pytest suite:** `304 passed`
-- **Frontend Vitest suite:** `47 passed` (`9` test files)
-- **Frontend TypeScript + Vite build:** Passed (`tsc -b && vite build`)
-
----
-
-## Key Official & Platform Endpoints
-
-| Method | Path | Purpose |
-| :--- | :--- | :--- |
-| `POST` | `/api/v1/verify` | Claim-level verification, spans, citations, TrustScore & verdict |
-| `POST` | `/api/v1/verify/document` | PDF/DOCX/TXT upload verification (5 MB chunked limit) |
-| `POST` | `/api/v1/verify/url` | SSRF-guarded external URL verification |
-| `POST` | `/api/v1/verify/pre-delivery` | Pre-delivery gate for AI tutor responses |
-| `POST` | `/api/v1/recommend` | Top-k personalized, TrustScore-ranked recommendations |
-| `GET` | `/api/v1/students/{student_id}/mastery` | Student mastery profile and weakness breakdown |
-| `PUT/GET` | `/api/v1/students/{student_id}/goals` | Persisted student topic goals |
-| `GET` | `/api/v1/students/{student_id}/recommendation-history` | Persisted recommendation history |
-| `GET/POST` | `/api/v1/students/{student_id}/assessments` | Server-graded assessments updating SQLite mastery |
-| `POST` | `/api/v1/auth/login`, `/logout`, `GET /me` | Cookie session + CSRF authentication |
-| `GET` | `/api/v1/health` | Service health status |
-
-Full schema: [`docs/openapi.json`](docs/openapi.json).
-
----
-
 ## Local Setup & Quickstart
 
-### Prerequisites
-- Python 3.11+ (Docker image uses `python:3.11-slim`)
-- Node.js 18+ (for frontend development/build)
-- Docker Desktop / Docker Engine (for containerized execution)
+This section explains how to install, configure, run, and test TrustLearn MVP on a local Windows, Linux, or macOS machine.
 
-### 1. Backend (Local Python)
-```bash
-cd trustlearn-mvp
-python -m venv venv
-.\venv\Scripts\activate      # Linux/macOS: source venv/bin/activate
-pip install -r requirements.txt
-uvicorn backend.main:app --reload --port 8000
+There are two ways to run the application:
+
+- **Option A — Docker Compose (Recommended):** Start the containerized backend with one command. Run the frontend separately using Vite.
+- **Option B — Local Development:** Run the FastAPI backend and React frontend directly on your machine.
+
+Choose one backend execution method. Do not start both methods simultaneously on port 8000.
+
+### 1. Prerequisites
+
+| Software | Required version | Purpose |
+|---|---|---|
+| Python | 3.11 or newer | Backend development |
+| Node.js | 18 or newer | Frontend development |
+| npm | Included with Node.js | Frontend dependencies |
+| Git | Latest stable | Clone the repository |
+| Docker Desktop / Docker Engine | Latest stable | Containerized execution |
+
+Verify the installations:
+
+**Windows PowerShell:**
+```powershell
+git --version
+py --version
+node --version
+npm --version
+docker --version
+docker compose version
 ```
 
-### 2. Frontend (Local Vite)
+Docker is required only if you choose Option A.
+
+### 2. Download the Repository
+
+Clone the repository:
+
 ```bash
-cd trustlearn-mvp/frontend
-npm install
+git clone https://github.com/Krithik-kb/TrustLearn_AI.git
+cd TrustLearn_AI/trustlearn-mvp
+```
+
+All subsequent commands assume that the terminal is inside the `trustlearn-mvp` directory.
+
+### 3. Option A — Run Using Docker Compose (Recommended)
+
+Docker Compose starts the containerized FastAPI backend with its configured dependencies, environment, health check, and persistent SQLite volume.
+
+**Step 1: Build and start the backend**
+
+```bash
+docker compose up -d --build
+```
+
+**Step 2: Verify the container**
+
+```bash
+docker compose ps
+```
+
+**Step 3: Check backend health**
+
+Windows PowerShell:
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
+```
+
+Linux/macOS:
+```bash
+curl http://127.0.0.1:8000/api/v1/health
+```
+
+Expected response:
+```json
+{
+  "status": "healthy",
+  "service": "trustlearn-backend",
+  "version": "0.7.0"
+}
+```
+
+**Step 4: Start the frontend**
+
+Open a second terminal:
+
+```bash
+cd frontend
+npm ci
+```
+
+Create `frontend/.env.local` with:
+
+```env
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
-### 3. Tests & Reproducible Evaluations
-```bash
-# Backend & frontend tests
-pytest -v
-cd frontend && npm test -- --run && npm run build
+Open the application:
 
-# Reproducible evaluation harnesses (do not overwrite benchmarks)
+http://localhost:5173
+
+The frontend communicates with the Dockerized backend through the configured API base URL.
+
+**Useful Docker commands**
+
+View backend logs:
+```bash
+docker compose logs -f
+```
+
+Stop the application:
+```bash
+docker compose down
+```
+
+Restart the backend:
+```bash
+docker compose restart
+```
+
+To preserve student data, do not use `docker compose down -v`. Removing the volume deletes the persisted SQLite database.
+
+### 4. Option B — Run Without Docker (Local Development)
+
+Use this method when developing or debugging the backend and frontend independently.
+
+#### Step 1: Set up the Python backend
+
+From the `trustlearn-mvp` directory, create a virtual environment:
+
+**Windows PowerShell:**
+```powershell
+py -3.11 -m venv .venv
+```
+
+Install backend dependencies:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Start the FastAPI server:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host localhost --port 8000
+```
+
+**Linux/macOS:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python -m uvicorn backend.main:app --reload --host localhost --port 8000
+```
+
+The backend is now available at:
+
+- API base URL: http://localhost:8000
+- Health check: http://localhost:8000/api/v1/health
+- Interactive API documentation: http://localhost:8000/docs
+
+Keep this terminal running.
+
+#### Step 2: Set up the React frontend
+
+Open a second terminal.
+
+Navigate to the frontend directory:
+
+```bash
+cd trustlearn-mvp/frontend
+```
+
+Install dependencies:
+
+```bash
+npm ci
+```
+
+Create or update `frontend/.env.local`:
+
+```env
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Start the Vite development server:
+
+```bash
+npm run dev
+```
+
+Open:
+
+http://localhost:5173
+
+Keep both frontend and backend terminals running while using the application.
+
+### 5. Running Tests
+
+Run the backend test suite from the `trustlearn-mvp` directory:
+
+```bash
+python -m pytest -v
+```
+
+Run frontend tests:
+
+```bash
+cd frontend
+npm test -- --run
+```
+
+Verify frontend TypeScript and production build:
+
+```bash
+npm run build
+```
+
+### 6. Running Evaluation Harnesses
+
+Run the evaluation scripts from the `trustlearn-mvp` root directory:
+
+**PS-2 — Hallucination Detection**
+```bash
 python scripts/eval_ps2.py
-python scripts/eval_ps4.py
-python scripts/eval_p3_generalisation.py          # read-only stdout check
 ```
 
-### 4. Local Docker Deployment (Verified)
+**PS-4 — Personalized Recommendation Evaluation**
 ```bash
-cd trustlearn-mvp
-docker compose up -d --build
-curl http://127.0.0.1:8000/api/v1/health
+python scripts/eval_ps4.py
 ```
-- Container binds strictly to **`127.0.0.1:8000`** as non-root `uid=999(trustlearn)`.
-- SQLite data persists in named volume `trustlearn-mvp_trustlearn_data` (schema `v10`).
-- Local API docs: `http://127.0.0.1:8000/docs`.
 
-### 5. Production Compose (Fail-Closed HTTPS Template)
-`docker-compose.prod.yml` + `deploy/Caddyfile` require a real domain and populated `.env` (copied from `.env.production.example`). Public HTTPS/TLS deployment has **not** been executed in this local environment. See [`docs/PRODUCTION_DEPLOYMENT.md`](docs/PRODUCTION_DEPLOYMENT.md).
+**P3 — Independent Generalization Challenge**
+```bash
+python scripts/eval_p3_generalisation.py
+```
 
----
+The evaluation scripts generate diagnostic reports under `reports/`.
 
-## Submission Package Index
+Do not overwrite or modify the original benchmark datasets when reproducing evaluations.
 
-- **Architecture Diagram:** [`docs/architecture_diagram.pdf`](docs/architecture_diagram.pdf)
-- **OpenAPI Specification:** [`docs/openapi.json`](docs/openapi.json)
-- **Model & Technique Card:** [`docs/MODEL_AND_TECHNIQUE_CARD.md`](docs/MODEL_AND_TECHNIQUE_CARD.md)
-- **PS-2 Evaluation Report:** [`reports/ps2_evaluation.md`](reports/ps2_evaluation.md) | P3 Check: [`reports/p3_evaluation.md`](reports/p3_evaluation.md)
-- **PS-4 Evaluation Report:** [`reports/ps4_evaluation.md`](reports/ps4_evaluation.md) | Ranking: [`reports/ranking_evaluation.md`](reports/ranking_evaluation.md)
-- **Docker Acceptance Report:** [`docs/DOCKER_DEPLOYMENT_ACCEPTANCE.md`](docs/DOCKER_DEPLOYMENT_ACCEPTANCE.md)
-- **Demo Video Script & Shot List:** [`docs/DEMO_VIDEO_SCRIPT.md`](docs/DEMO_VIDEO_SCRIPT.md)
-- **One-Page Final Summary:** [`docs/ONE_PAGE_SUMMARY.md`](docs/ONE_PAGE_SUMMARY.md)
-- **Requirements Traceability:** [`docs/TRUSTLEARN_REQUIREMENTS_TRACEABILITY.md`](docs/TRUSTLEARN_REQUIREMENTS_TRACEABILITY.md)
-- **Final Acceptance Report:** [`docs/FINAL_SUBMISSION_ACCEPTANCE.md`](docs/FINAL_SUBMISSION_ACCEPTANCE.md)
+Official AMYPO held-out evaluation and engagement results remain pending until the official evaluation data is supplied.
+
+### 7. Configuration Reference
+
+| Variable | Purpose |
+|---|---|
+| `VITE_API_BASE_URL` | Frontend URL used to communicate with the backend |
+| `DATASETS_DIR` | Location of backend CSV datasets |
+| `TRUSTLEARN_DB_PATH` | SQLite database file location |
+| `TRUSTLEARN_COOKIE_SECURE` | Enables Secure session cookies |
+| `TRUSTLEARN_COOKIE_SAMESITE` | Configures session-cookie SameSite policy |
+| `TRUSTLEARN_CORS_ORIGINS` | Permitted frontend origins |
+
+Local development should use the local API URL. Production environment variables must be configured separately on the deployment platform.
+
+### 8. Troubleshooting
+
+**Backend does not start**
+- Verify the Python version.
+- Confirm backend dependencies were installed.
+- Check whether port 8000 is already in use.
+- Ensure the terminal is running from the `trustlearn-mvp` root directory.
+
+**Frontend cannot connect to the backend**
+- Confirm the backend health endpoint returns a healthy response.
+- Check `frontend/.env.local`.
+- Ensure `VITE_API_BASE_URL` points to the correct backend URL.
+- Restart Vite after changing environment variables.
+
+**Docker container fails to start**
+- Confirm Docker Desktop or Docker Engine is running.
+- Check container logs using `docker compose logs -f`.
+- Check whether port 8000 is already occupied.
+
+**Frontend changes are not reflected**
+- Stop and restart the Vite development server.
+- Rebuild the frontend if necessary.
+
+### 9. Production Deployment
+
+For production deployment, use the dedicated configuration and instructions in:
+
+- `docker-compose.prod.yml`
+- `deploy/Caddyfile`
+- `.env.production.example`
+- `docs/PRODUCTION_DEPLOYMENT.md`
+
+Production deployment requires HTTPS, a real domain, and correctly configured environment variables.
+
+The local development instructions above do not configure a public production deployment.

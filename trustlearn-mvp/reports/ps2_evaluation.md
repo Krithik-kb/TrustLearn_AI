@@ -60,12 +60,12 @@
 ---
 
 ## 5. Latency & Performance Profile
-- **Average Latency**: `37.59 ms`
-- **p50 Latency**: `34.66 ms`
-- **p95 Latency**: `47.12 ms` (`0.04712 seconds`)
-- **p99 Latency**: `68.57 ms`
+- **Average Latency**: `46.47 ms`
+- **p50 Latency**: `44.65 ms`
+- **p95 Latency**: `66.85 ms` (`0.06685 seconds`)
+- **p99 Latency**: `75.04 ms`
 - **Official Requirement**: `< 10.0 seconds`
-- **Compliance Status**: **PASSED** (p95 latency is 47.12 ms (0.04712 seconds), which easily satisfies the official PS-2 requirement of < 10.0 seconds.)
+- **Compliance Status**: **PASSED** (p95 latency is 66.85 ms (0.06685 seconds), which easily satisfies the official PS-2 requirement of < 10.0 seconds.)
 
 ---
 

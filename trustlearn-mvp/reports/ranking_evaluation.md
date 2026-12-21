@@ -22,7 +22,7 @@
 - Independent held-out human relevance judgments for M7 (P@5, R@5, NDCG@10) are not present in learning_content.csv (which has no claims column or independent relevance labels); no synthetic relevance labels are fabricated here. Synthetic weakness-derived IR diagnostics for PS-4 alone are reported with circularity disclosures in scripts/eval_ps4.py.
 
 ## 5. Latency Profile
-- **Mean**: `1379.8 ms` | **Median**: `1383.81 ms` | **p95**: `1722.09 ms` | **Max**: `1730.23 ms`
+- **Mean**: `997.76 ms` | **Median**: `986.96 ms` | **p95**: `1122.43 ms` | **Max**: `1136.82 ms`
 
 ---
 *Report generated deterministically by `scripts/eval_ranking.py`.*
